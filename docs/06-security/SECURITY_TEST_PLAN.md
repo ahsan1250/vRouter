@@ -36,7 +36,7 @@ are automated where possible and run in CI or a dedicated security lab.
 | SEC-T-22 | D-04 BGP flood | Send 1M prefixes | BGP tester | Max-prefix shutdown; alarm |
 | SEC-T-23 | D-05 log flood | 500K events/s | Generator | Bounded memory; drop-oldest; forwarding |
 | SEC-T-24 | D-06 API flood | 10K req/s | hey/k6 | 429; service responsive |
-| SEC-T-25 | E-01 CLI injection | Inject `;`, `|`, `$()` | CLI tests | Rejected as invalid token; no shell |
+| SEC-T-25 | E-01 CLI injection | Inject `;`, `&#124;`, `$()` | CLI tests | Rejected as invalid token; no shell |
 | SEC-T-26 | E-02 path traversal | `../` in API fields | API tests | Rejected by schema |
 | SEC-T-27 | E-03 FFI corruption | Fuzz DPI boundary | cargo-fuzz/ASan | No memory error |
 | SEC-T-28 | E-04 container escape | N/A for dataplane; test mgmt container | CIS benchmark | No privileged container |

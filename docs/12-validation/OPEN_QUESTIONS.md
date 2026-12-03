@@ -1,6 +1,6 @@
 # Open Questions and Decisions Required
 
-> Document ID: VROUTER-VAL-003 | Version: 0.2.0-audit | Status: Draft for owner review
+> Document ID: VROUTER-VAL-003 | Version: 0.2.1-audit | Status: Draft for owner review
 > Phase: 4 | Last updated: 2026-12-03
 
 **No default in this document is an approved decision.** A recommendation is a proposal. A question
@@ -103,10 +103,10 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G4/G6 |
 | Owner | Legal/Compliance + Performance |
-| Status | OPEN — block/binding is the lab default, not an approved compliance mode |
+| Status | OPEN — block/binding is the lab default; ADR-0010 is an operational logging choice, not legal approval |
 | Prior review | Revise (2026-12-03) |
 | Question | Does the regulator require per-flow NAPT logging, or are PBA/DET44 block/binding records sufficient? If per-flow is required, for which subscribers, time windows, and retention? |
-| Technical finding | `CGNAT_LOGGING.md` section 3.1 compares both modes. PBA and DET44 log block/binding events; per-flow NAPT logs two events per flow. `MEMORY_BUDGET.md` section 7.1 shows 50K events/s for 30 days is about 39 TB raw at 300 B/record, versus about 1.8 GB for PBA-only planning. `PBA.md` and `DET44.md` state that block/binding plus session records can resolve an outside tuple; `DET44.md` explicitly says legal review may still require per-flow logs. No measured dataplane cost or legal acceptance exists. |
+| Technical finding | `CGNAT_LOGGING.md` section 3.1 compares both modes. PBA and DET44 log block/binding events; per-flow NAPT logs two events per flow. `MEMORY_BUDGET.md` section 7.1 shows 50K events/s for 30 days is about 39 TB raw at 300 B/record, versus about 1.8 GB for PBA-only planning. `PBA.md` and `DET44.md` state that block/binding plus session records can resolve an outside tuple; `DET44.md` explicitly says legal review may still require per-flow logs. `ADR-0010` says block records are mandatory, but that is an operational PBA requirement, not a legal sufficiency decision. No measured dataplane cost or legal acceptance exists. |
 | Recommended decision | Keep block/binding as the default lab mode. Implement per-flow as a bounded, explicitly sized optional mode with sampling and retention controls. Do not declare per-flow mandatory or optional until Legal/Compliance and Performance approve the comparison. |
 | Reasoning and trade-offs | Block/binding preserves traceability at low volume and low cost. Per-flow gives the strongest connection-level evidence but raises storage by orders of magnitude, increases dataplane/collector CPU, and raises loss risk during churn. A hybrid mode (per-flow for selected subscribers/time windows) may satisfy both, but it must be legally accepted and operationally bounded. |
 | Dependencies | Q-01 (retention), Q-10/Q-23 (pipeline capacity), Q-29 (IPv6 logging) |
@@ -154,13 +154,13 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G0 for v1 scope; POST-GA for the HA feature |
 | Owner | Product/Architecture |
-| Status | OPEN — single-node is proposed, not an approved product scope |
+| Status | OPEN — ADR-0021 accepts single-node v1; the product-owner ratification record is missing |
 | Prior review | Revise (2026-12-03) |
 | Question | Is single-node v1 acceptable, and what state ownership, persistence, recovery, failure-domain, and future synchronization commitments must v1 make so HA is not prohibitively difficult later? |
-| Technical finding | `ADR-0021` selects single-node v1 and documents future HA state classes and synchronization principles. `PROCESS_ARCHITECTURE.md` defines process restart and A/B upgrade. `ADR-0007` makes the Subscriber Service authoritative with 30 s checkpoints. The full ownership/persistence/recovery matrix, RPO/RTO, and versioned future sync interfaces are not yet specified. |
+| Technical finding | `ADR-0021` selects single-node v1 and documents future HA state classes and synchronization principles. `PROCESS_ARCHITECTURE.md` defines process restart and A/B upgrade. `ADR-0007` makes the Subscriber Service authoritative with 30 s checkpoints. `FAILURE_RECOVERY_MATRIX.md` now records the failure behavior, but the full ownership/persistence/recovery matrix, RPO/RTO, and versioned future sync interfaces are still not approved. The accepted ADR and this OPEN question are an approval-record conflict, not a design conflict. |
 | Recommended decision | Confirm single-node v1 with no HA claim. Approve the state ownership and persistence matrix in `TECHNICAL_RECOMMENDATIONS.md` section 6 before G0. Require versioned future sync interfaces and a new HA ADR before any HA implementation. |
 | Reasoning and trade-offs | Single-node shortens v1 but drops sessions on node loss. If state ownership and recovery boundaries are not separated now, future HA requires invasive redesign. Documenting HA hooks does not make v1 HA. |
-| Dependencies | Q-24 (state model and sync interfaces), Q-15 (upgrade), Q-16 (backup) |
+| Dependencies | Q-15 (upgrade), Q-16 (backup); Q-24 is a joint state-model decision, with Q-05 posture first |
 | If unresolved | Product may promise HA that v1 cannot deliver; future HA cost and risk increase; node-loss SLA remains undefined. |
 | References | `../10-decisions/ADR-0021.md`; `../10-decisions/ADR-0007.md`; `../01-architecture/PROCESS_ARCHITECTURE.md` section 4; `../00-overview/SYSTEM_SCOPE.md` A-01 |
 
@@ -256,10 +256,10 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G3 |
 | Owner | Product/IPv6 |
-| Status | OPEN — native dual-stack is proposed, not an approved product scope |
+| Status | OPEN — ADR-0022 accepts native dual-stack; the product-owner ratification record is missing |
 | Prior review | Change (2026-12-03) |
 | Question | Is native dual-stack IPv6 a core v1 requirement, with NAT64/DNS64/464XLAT as separately scoped transition features? |
-| Technical finding | `ADR-0022` selects native dual-stack core plus 464XLAT/NAT64/DNS64. `SYSTEM_SCOPE.md` A-02 and `PRODUCT_REQUIREMENTS.md` FR-001/101/102/103/104/201/202/205/503/504 align. `IPV6.md` covers forwarding, ND/RA, DHCPv6/PD, dual-stack, routing, ACL/QoS, and NAT64. The transition features are not decomposed into separate requirements, logging schema, performance targets, or acceptance tests. |
+| Technical finding | `ADR-0022` selects native dual-stack core plus 464XLAT/NAT64/DNS64. `SYSTEM_SCOPE.md` A-02 and `PRODUCT_REQUIREMENTS.md` FR-001/101/102/103/104/201/202/205/503/504 align. `IPV6.md` covers forwarding, ND/RA, DHCPv6/PD, dual-stack, routing, ACL/QoS, and NAT64. The transition features are not decomposed into separate requirements, logging schema, performance targets, or acceptance tests. The accepted ADR and this OPEN question are an approval-record conflict, not a design conflict. |
 | Recommended decision | Approve native dual-stack IPv6, including BGP/OSPFv3/IS-IS, PPPoE IPv6CP, IPoE, DHCPv6/PD, RADIUS IPv6 attributes/accounting, IPv6 subscriber management, ACL/QoS, ND/RA, and session lifecycle, as mandatory v1. Scope NAT64/DNS64/464XLAT separately under Q-19. |
 | Reasoning and trade-offs | Native dual-stack is required by operators and is already the architecture. Restricting IPv6 to transition mechanisms would be a major redesign. Separating transition features keeps their extra logging/performance scope bounded. |
 | Dependencies | Q-19 (transition features), Q-20 (IPv6 lifecycle/scale), Q-29 (RADIUS IPv6) |
@@ -344,7 +344,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Status | OPEN — technical baseline proposed; RPO/RTO not approved |
 | Prior review | Revise (2026-12-03) |
 | Question | What are the required RPO/RTO and retention for configuration, subscriber/NAT checkpoints, audit anchors, and logs, and what restore evidence is required? |
-| Technical finding | `RETENTION_POLICY.md` section 2.1 requires change-triggered plus daily full backups, encryption, manifest, monthly restore tests, and separate log retention/RPO. `SECURITY_ARCHITECTURE.md` section 5.2 defines backup encryption. RPO/RTO are explicitly `TBD`. |
+| Technical finding | `RETENTION_POLICY.md` section 2.1 requires change-triggered plus daily full backups, encryption, manifest, monthly restore tests, and separate log retention/RPO. `SECURITY_ARCHITECTURE.md` section 5.2 defines backup encryption. RPO/RTO are explicitly `TBD`. `FAILURE_RECOVERY_MATRIX.md` records provisional RPO/RTO per failure, but no restore drill or measurement exists. |
 | Recommended decision | Approve the technical backup baseline. SRE/Legal set RPO/RTO per data class. Require a monthly restore drill and a manifest/hash check. Do not claim a recovery objective without evidence. |
 | Reasoning and trade-offs | Change-triggered backups reduce config loss but increase I/O. Daily full backups are simpler but have a larger RPO. Logs and config have different legal/operational value. |
 | Dependencies | Q-01 (retention), Q-04 (keys), Q-27 (legal hold) |
@@ -381,7 +381,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Technical finding | `INTEGRATION_TEST_STRATEGY.md` section 4.1 requires FreeRADIUS plus at least two commercial implementations. `SYSTEM_TEST_STRATEGY.md` S-05 requires the same. `RADIUS.md` supports RFC 2865/2866/2868/2869/3579/5176. No vendor names, versions, dictionaries, or results exist. |
 | Recommended decision | Product/QA select two commercial vendors from the target market. Execute the matrix for auth, accounting, CoA, DM, failover, and IPv6 attributes. Attach results to G3. Do not release on FreeRADIUS alone. |
 | Reasoning and trade-offs | Vendor attribute quirks and CoA/DM behavior vary. A named matrix is the only credible interop claim. |
-| Dependencies | Q-29 (IPv6 attributes) |
+| Dependencies | Q-29 (IPv6 attributes); vendor selection and IPv6 case definition are a joint deliverable |
 | If unresolved | Interop failures in deployment; support escalations; G3 cannot close. |
 | References | `../09-testing/INTEGRATION_TEST_STRATEGY.md` section 4.1; `../09-testing/SYSTEM_TEST_STRATEGY.md` S-05; `../02-subsystems/RADIUS.md`; `TECHNICAL_RECOMMENDATIONS.md` section 8 |
 
@@ -446,7 +446,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Status | PROPOSED — exact BOM not defined |
 | Prior review | New audit |
 | Question | What exact R640 BOM, PCIe slot/riser map, CPU, DIMM population, NIC count/ports, and NUMA layout define each supported configuration? |
-| Technical finding | R640 has up to 3 PCIe Gen3 x16 slots, 6 memory channels per CPU, 24 DIMMs, and 48 PCIe 3.0 lanes per CPU. Before this audit, the repository said "2 x Intel Xeon Gold 8280" at 2.4 GHz; 8280 is Xeon Platinum at 2.7 GHz, and the reference docs were corrected. "128 GB, 6 channels per socket" is not a valid population with standard DIMMs; 8 x 16 GB gives 128 GB at 4 channels/socket, while 12 x 16 GB gives 192 GB at 6 channels/socket. "2 x 100G" is ambiguous between two single-port NICs and one dual-port NIC. A single Gen3 x16 slot cannot carry two 100G ports at full bidirectional rate; it can carry one 100G full-duplex port or a 200G aggregate (100G in + 100G out). |
+| Technical finding | R640 has up to 3 PCIe Gen3 x16 slots, 6 memory channels per CPU, 24 DIMMs, and 48 PCIe 3.0 lanes per CPU. Before this audit, the repository said "2 x Intel Xeon Gold 8280" at 2.4 GHz; 8280 is Xeon Platinum at 2.7 GHz, and the reference docs were corrected. "128 GB, 6 channels per socket" is not a valid population with standard DIMMs; 8 x 16 GB gives 128 GB at 4 channels/socket, while 12 x 16 GB gives 192 GB at 6 channels/socket. "2 x 100G" is ambiguous between two single-port NICs and one dual-port NIC. A single Gen3 x16 slot is about 126 Gbps: it cannot carry one 100G full-duplex port (200 Gbps total), a 200G aggregate, or two 100G ports at full bidirectional rate. The 200G aggregate needs two Gen3 x16 slots or one Gen4 x16; 2 x 100G full duplex needs four Gen3 x16 slots or two Gen4 x16 and is outside the R640 Gen3 reference. |
 | Recommended decision | Define exact BOMs and slot/NUMA maps. Correct the CPU name/frequency and memory population. State whether 2 x 100G means two single-port NICs or one dual-port NIC. Validate PCIe link speed/width and NUMA locality for each BOM. |
 | Reasoning and trade-offs | PCIe and NUMA placement determine achievable throughput. A dual-port NIC in one slot and two single-port NICs across two CPUs have different bandwidth and locality. Memory channels affect packet-processing performance. |
 | Dependencies | Q-08 (NIC), Q-14 (sizing), Q-30 (firmware) |
@@ -466,7 +466,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Technical finding | `ADR-0015` lists the options and selects a broker abstraction, but no measured comparison exists. `CGNAT_LOGGING.md` defines ring -> collector -> broker -> ClickHouse and a disk spool. `MEMORY_BUDGET.md` budgets 8 GB for the broker. No sync DB/broker write is allowed in the fast path. |
 | Recommended decision | Execute the comparison plan in `TECHNICAL_RECOMMENDATIONS.md` section 5.3 at 1K/10K/50K/100K events/s. Select the sink at G0. Keep the broker optional and the WAL mandatory for durability. |
 | Reasoning and trade-offs | A broker adds durability and replay but also operations and license risk. WAL plus direct sink is simpler but must prove replay and recovery. Native queues alone lose data on crash. |
-| Dependencies | Q-02 (per-flow volume), Q-10 (buffer technology) |
+| Dependencies | Q-02 (per-flow volume); Q-10 is the downstream product selection, not a prerequisite |
 | If unresolved | G0 cannot select the pipeline; capacity and operations plans remain speculative. |
 | References | `../10-decisions/ADR-0014.md`; `../10-decisions/ADR-0015.md`; `../07-compliance/CGNAT_LOGGING.md`; `../05-performance/MEMORY_BUDGET.md` section 7; `TECHNICAL_RECOMMENDATIONS.md` section 5 |
 
@@ -480,7 +480,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Status | PROPOSED — matrix proposed; no HA implementation |
 | Prior review | New audit |
 | Question | Who owns each state class, how is it persisted and recovered, what are the failure domains, and what versioned interfaces will future HA use? |
-| Technical finding | `ADR-0021` lists state classes and future sync principles. `ADR-0007` defines subscriber ownership/checkpointing. `PROCESS_ARCHITECTURE.md` defines restart and upgrade. There is no complete state ownership/persistence/recovery matrix, no RPO/RTO, no versioned sync interface, and no failure-domain table. |
+| Technical finding | `ADR-0021` lists state classes and future sync principles. `ADR-0007` defines subscriber ownership/checkpointing. `PROCESS_ARCHITECTURE.md` defines restart and upgrade. `FAILURE_RECOVERY_MATRIX.md` defines the current failure domains and provisional RPO/RTO, but there is no approved state ownership/persistence/recovery matrix, no measured RPO/RTO, no versioned sync interface, and no fencing design. |
 | Recommended decision | Approve the state ownership and persistence matrix in `TECHNICAL_RECOMMENDATIONS.md` section 6. Define versioned checkpoint/config/lease/NAT journal/fencing interfaces. Keep all sync out of the packet path. Require a new ADR before HA implementation. |
 | Reasoning and trade-offs | Single-node v1 is acceptable only if state ownership and recovery are explicit. Without this, future HA requires invasive changes. |
 | Dependencies | Q-05 (HA posture), Q-15 (upgrade), Q-16 (backup) |
@@ -568,7 +568,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Technical finding | `RADIUS.md` supports `Framed-IPv6-Prefix`, `Delegated-IPv6-Prefix`, `NAS-IPv6-Address`, and IPv6 accounting. `PRODUCT_REQUIREMENTS.md` FR-203/205 cover auth/accounting and DHCPv6/PD. `INTEGRATION_TEST_STRATEGY.md` section 4.1 requires a vendor matrix but does not list IPv6 attribute cases. |
 | Recommended decision | Add IPv6 attributes, PD, IPv6-only/dual-stack, interim accounting, CoA/DM, and failover to the RADIUS matrix. Test against FreeRADIUS and two commercial vendors. |
 | Reasoning and trade-offs | IPv6 attribute handling and accounting differ across vendors. A generic auth test is insufficient. |
-| Dependencies | Q-11 (IPv6 core), Q-18 (vendor matrix), Q-20 (IPv6 lifecycle) |
+| Dependencies | Q-11 (IPv6 core), Q-20 (IPv6 lifecycle); Q-18 vendor matrix is a joint deliverable, not a prerequisite |
 | If unresolved | IPv6 subscribers may authenticate but fail accounting/PD; G3 cannot claim IPv6 readiness. |
 | References | `../02-subsystems/RADIUS.md` sections 3 and 5; `../00-overview/PRODUCT_REQUIREMENTS.md` FR-203/205; `../09-testing/INTEGRATION_TEST_STRATEGY.md` section 4.1; `TECHNICAL_RECOMMENDATIONS.md` section 8 |
 
@@ -609,6 +609,38 @@ recommendations for the others are in `TECHNICAL_RECOMMENDATIONS.md`.
 Q-03 and Q-28 are deferred. They require owner approval only if a legal mandate or contract applies
 before release.
 
+### 6.1 Decision clusters and sequencing
+
+Several questions are mutually dependent. They must be decided as a cluster; treating them as a strict
+one-way chain creates circular waits.
+
+| Cluster | Questions | Why they are coupled | Proposed sequence |
+|---|---|---|---|
+| Performance | Q-06, Q-07, Q-21, Q-22 | The measurement basis needs the hardware; the matrix needs the basis; the hardware choice needs the target | Q-22 BOM -> Q-06/Q-07 definitions -> Q-21 matrix -> approval |
+| HA and recovery | Q-05, Q-24, Q-15, Q-16 | Posture needs state ownership; recovery targets need the state model; upgrade needs both | Q-05 posture -> Q-24 state model -> Q-15/Q-16 targets |
+| Event pipeline | Q-10, Q-23, Q-02 | Product selection needs the comparison; comparison needs event volume; volume needs the logging decision | Q-02 volume -> Q-23 comparison -> Q-10 product |
+| IPv6 and AAA | Q-11, Q-18, Q-19, Q-20, Q-29 | The vendor matrix needs IPv6 cases; the IPv6 cases need the vendor matrix | Q-11 scope -> Q-19/Q-20/Q-29 cases -> Q-18 vendor execution |
+| Hardware | Q-08, Q-14, Q-22, Q-30 | The BOM, NIC support, firmware and sizing study all constrain one another | Q-08/Q-30 candidate matrix -> Q-22 BOM -> Q-14 sizing study |
+
+The dependencies in the individual entries remain useful, but they are not a strict DAG. The cluster
+sequence above is the recommended order for owner decisions.
+
+### 6.2 Cross-document feasibility evidence
+
+The Phase 4 review added five documents. They do not approve any question:
+
+- `CROSS_DOCUMENT_FEASIBILITY_AUDIT.md` (VROUTER-VAL-005) records the engineering findings.
+- `../05-performance/RESOURCE_RECONCILIATION.md` (VROUTER-PF-006) reconciles 64 GB, 77 GB and 96 GB.
+- `../01-architecture/FAILURE_RECOVERY_MATRIX.md` (VROUTER-AR-008) records failure behavior and
+  provisional RPO/RTO.
+- `../04-dataplane/VPP_CAPABILITY_GAP_MATRIX.md` (VROUTER-DP-008) separates VPP native support from
+  custom vRouter work.
+- `ADR_CONSISTENCY_REPORT.md` (VROUTER-VAL-006) records ADR/question conflicts and ratification gaps.
+
+The review found that Q-05 and Q-11 conflict with accepted ADR-0021 and ADR-0022 at the approval-record
+level, not at the design level. Q-02 conflicts with the wording of ADR-0010. These questions remain open
+until the named owner records a decision or the ADR is reopened.
+
 ## 7. Decision log
 
 Resolved questions move to an ADR or the relevant design document with a date and owner. This file
@@ -628,6 +660,11 @@ not an approval record.
 ## Related documents
 
 - `TECHNICAL_RECOMMENDATIONS.md` (VROUTER-VAL-004)
+- `CROSS_DOCUMENT_FEASIBILITY_AUDIT.md` (VROUTER-VAL-005)
+- `ADR_CONSISTENCY_REPORT.md` (VROUTER-VAL-006)
 - `DOCUMENTATION_VALIDATION.md`, `COMPLETENESS_MATRIX.md`
+- `../05-performance/RESOURCE_RECONCILIATION.md`
+- `../01-architecture/FAILURE_RECOVERY_MATRIX.md`
+- `../04-dataplane/VPP_CAPABILITY_GAP_MATRIX.md`
 - `../10-decisions/ADR_INDEX.md`
 - `../11-implementation/ACCEPTANCE_GATES.md`, `../11-implementation/IMPLEMENTATION_ROADMAP.md`

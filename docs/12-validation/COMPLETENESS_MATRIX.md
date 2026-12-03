@@ -1,6 +1,6 @@
 # Completeness Matrix
 
-> Document ID: VROUTER-VAL-002 | Version: 0.2.0-audit | Status: Draft for owner review
+> Document ID: VROUTER-VAL-002 | Version: 0.2.1-audit | Status: Draft for owner review
 > Phase: 4 | Last updated: 2026-12-03
 
 **Presence of a document is not approval.** This matrix records whether the required design material
@@ -11,18 +11,18 @@ exists and whether the evidence behind it is complete. It does not declare the a
 | Section | Required | Present | Documentation status | Decision/evidence status |
 |---|---|---:|---|---|
 | 00 Overview | Vision, scope, requirements, glossary | 4 | Present | Scope assumptions open (A-01..A-08) |
-| 01 Architecture | System, control plane, dataplane, HAL, process, dependencies, data flow | 7 | Present | HA future interfaces and exact BOM open |
+| 01 Architecture | System, control plane, dataplane, HAL, process, dependencies, data flow, failure recovery | 8 | Present | HA future interfaces, exact BOM and failure RPO/RTO open |
 | 02 Subsystems | 18 subsystem designs | 18 | Present | IPv6 transition decomposition and RADIUS IPv6 matrix open |
 | 03 Interfaces | API catalog, contracts, internal, events, CLI, REST, gRPC, errors | 8 + OpenAPI + 13 protos | Present | Contracts compile; no implementation evidence |
-| 04 Dataplane | Pipeline, memory, RX/TX, queues, NUMA, session, FIB | 7 | Present | Design only; no measurements |
-| 05 Performance | Requirements, CPU, memory, benchmark, scaling | 5 | Present | Partial — pps arithmetic corrected; benchmark model and targets unverified |
+| 04 Dataplane | Pipeline, memory, RX/TX, queues, NUMA, session, FIB, VPP capability | 8 | Present | Design only; VPP/DPDK capability gaps and no measurements |
+| 05 Performance | Requirements, CPU, memory, benchmark, scaling, resource reconciliation | 6 | Present | Partial — 64/77/96 GB and per-port 100G feasibility unresolved |
 | 06 Security | Threat model, architecture, trust boundaries, test plan | 4 | Present | Design only; no penetration test |
 | 07 Compliance | PTA, CGNAT logging, audit, retention | 4 | Present | Partial — legal retention, per-flow, residency, hold open |
 | 08 Management | CLI, GUI, SNMP, telemetry | 4 | Present | SNMP PEN placeholder; no MIB registration |
 | 09 Testing | Unit, integration, system, performance, failure | 5 | Present | Plans only; no test execution |
 | 10 Decisions | 20 mandatory + 3 scope ADRs + index | 24 | Present | 23 ADRs; some revised; HA/IPv6 transition gaps |
 | 11 Implementation | Blueprint, modules, roadmap, risks, traceability, gates | 6 | Present | G0 blocked by open decisions |
-| 12 Validation | Validation, completeness, open questions, technical recommendations | 4 | Present | 30 open questions; none approved |
+| 12 Validation | Validation, completeness, open questions, technical recommendations, feasibility audit, ADR consistency | 6 | Present | 30 open questions; 0 approved; material feasibility findings open |
 
 ## 2. Coverage by requirement group
 
@@ -56,6 +56,13 @@ exists and whether the evidence behind it is complete. It does not declare the a
 | G-13 | SNMP enterprise number is an unregistered placeholder | MIB distribution invalid | Platform | G6 |
 | G-14 | Upgrade/rollback and backup RPO/RTO lack drill evidence | SLA and data-loss risk | SRE | G6/G8 |
 | G-15 | No benchmark records, implementation, or test evidence exist | No performance or product claim | Eng/QA | G1+ |
+| G-16 | 64 GB is a runtime-only target but is used as if it could host the 77 GB all-in-one stack; 77 GB is a floor and summed peaks reach ~105 GB | Wrong appliance sizing; 96 GB ceiling unsafe at peak | Platform/Performance | G0/G1 |
+| G-17 | 36-worker model is valid only for 56-core 8280/8276; a single 100G port at 64 B cannot be served by 18 local workers at the 290-cycle budget | Per-port 100G target and NUMA-local rule conflict | Platform/Performance | G0/G1 |
+| G-18 | Failure recovery lacked a full matrix and RPO/RTO; `SYSTEM_ARCHITECTURE` overstates no-reauth recovery | Recovery and SLA promises inconsistent | Architecture/SRE | G0/G6 |
+| G-19 | 200 Gbps definitions, stale pps warning, and the 8.3 Mpps per-queue claim conflict with the 4.13 Mpps budget | Ambiguous acceptance criteria | Performance/QA | G1/G7 |
+| G-20 | VPP/DPDK capability assumptions are not separated from custom BNG work | Schedule and custom-plugin effort underestimated | Dataplane/Architecture | G0/G7 |
+| G-21 | ADR-0021/Q-05 and ADR-0022/Q-11 disagree on approval status; Q-10/Q-23 and Q-18/Q-29 are circular | G0/G3 cannot close cleanly; decision sequencing unclear | Product/Architecture | G0/G3 |
+| G-22 | PCIe Gen3 x16 is ~126 Gbps; one slot cannot carry a 100G full-duplex port or a 200G aggregate; 2 x 100G full duplex needs four Gen3 x16 slots or two Gen4 x16 | Reference R640 cannot measure the 400G stretch target; 200G aggregate needs two x16 slots | Platform | G0/G1 |
 
 ## 4. Known omissions (intentional)
 
@@ -77,4 +84,9 @@ approved or complete design.
 
 - `OPEN_QUESTIONS.md` (VROUTER-VAL-003)
 - `TECHNICAL_RECOMMENDATIONS.md` (VROUTER-VAL-004)
+- `CROSS_DOCUMENT_FEASIBILITY_AUDIT.md` (VROUTER-VAL-005)
+- `ADR_CONSISTENCY_REPORT.md` (VROUTER-VAL-006)
 - `DOCUMENTATION_VALIDATION.md` (VROUTER-VAL-001)
+- `../05-performance/RESOURCE_RECONCILIATION.md` (VROUTER-PF-006)
+- `../01-architecture/FAILURE_RECOVERY_MATRIX.md` (VROUTER-AR-008)
+- `../04-dataplane/VPP_CAPABILITY_GAP_MATRIX.md` (VROUTER-DP-008)

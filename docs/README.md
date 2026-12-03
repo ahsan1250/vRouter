@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.2.0-audit | Status: Design baseline for review; implementation not started | Updated: 2026-12-03
+> Version: 0.2.1-audit | Status: Design baseline for review; implementation not started | Updated: 2026-12-03
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
@@ -34,24 +34,25 @@ decisions, and implementation planning.
 | NOC/operations | [CLI](03-interfaces/CLI_SPECIFICATION.md) | [SNMP](08-management/SNMP_ARCHITECTURE.md), [Telemetry](08-management/TELEMETRY.md) |
 | Compliance | [PTA](07-compliance/PTA_REQUIREMENTS.md) | [CGNAT logging](07-compliance/CGNAT_LOGGING.md), [Retention](07-compliance/RETENTION_POLICY.md) |
 | QA | [Test strategy](09-testing/SYSTEM_TEST_STRATEGY.md) | [Failure tests](09-testing/FAILURE_TEST_STRATEGY.md), [Benchmarks](05-performance/BENCHMARK_PLAN.md) |
+| Design reviewer | [Feasibility audit](12-validation/CROSS_DOCUMENT_FEASIBILITY_AUDIT.md) | [Resources](05-performance/RESOURCE_RECONCILIATION.md), [Failure recovery](01-architecture/FAILURE_RECOVERY_MATRIX.md), [VPP gaps](04-dataplane/VPP_CAPABILITY_GAP_MATRIX.md), [ADR consistency](12-validation/ADR_CONSISTENCY_REPORT.md) |
 
 ## Document map
 
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, control plane, dataplane, HAL, process, dependencies, data flow | 7 |
+| [01 Architecture](01-architecture/) | System, control plane, dataplane, HAL, process, dependencies, data flow, failure recovery | 8 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL | 18 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
-| [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
-| [05 Performance](05-performance/) | Requirements, CPU, memory, benchmarks, scaling | 5 |
+| [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB, VPP capability | 8 |
+| [05 Performance](05-performance/) | Requirements, CPU, memory, benchmarks, scaling, resource reconciliation | 6 |
 | [06 Security](06-security/) | Threat model, architecture, trust boundaries, test plan | 4 |
 | [07 Compliance](07-compliance/) | PTA, CGNAT logging, audit, retention | 4 |
 | [08 Management](08-management/) | CLI, web GUI, SNMP, telemetry | 4 |
 | [09 Testing](09-testing/) | Unit, integration, system, performance, failure | 5 |
 | [10 Decisions](10-decisions/) | 23 ADRs + index | 24 |
 | [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates | 6 |
-| [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations | 4 |
+| [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations, feasibility audit, ADR consistency | 6 |
 
 ## Design invariants
 
