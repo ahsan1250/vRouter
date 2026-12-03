@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+enum MetricType {
+  METRIC_UNSPECIFIED = 0;
+  METRIC_COUNTER = 1;
+  METRIC_GAUGE = 2;
+  METRIC_HISTOGRAM = 3;
+}
+
+message Counter {
+  string name = 1;
+  MetricType type = 2;
+  double value = 3;
+  map<string, string> labels = 4;
+  google.protobuf.Timestamp timestamp = 5;
+}
+
+message Snapshot {
+  uint64 sequence = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  repeated Counter counters = 3;
+}
+
+message StreamRequest {
+  uint32 interval_seconds = 1;
+  repeated string filters = 2;
+  string resume_token = 3;
+}
+
+message ReadCountersRequest {
+  string scope = 1;
+  repeated string names = 2;
+}
+
+message ReadCountersResponse {
+  repeated Counter counters = 1;
+}
+
+service TelemetryService {
+  rpc Stream(StreamRequest) returns (stream Snapshot);
+  rpc GetSnapshot(StreamRequest) returns (Snapshot);
+  rpc ReadCounters(ReadCountersRequest) returns (ReadCountersResponse);
+}

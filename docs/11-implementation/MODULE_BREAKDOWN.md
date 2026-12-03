@@ -1,0 +1,73 @@
+# Module Breakdown
+
+> Document ID: VROUTER-IM-002 | Version: 0.1.0-draft | Status: Draft for review
+> Phase: 3 | Last updated: 2026-12-03
+
+LOC values are rough planning estimates, not commitments. Owners are roles, not named people.
+
+## 1. Control-plane crates
+
+| Module | Responsibility | Depends on | Est. LOC | Owner |
+|---|---|---|---:|---|
+| `vrouter-common` | IDs, errors, time, config types, tracing | - | 6,000 | Platform |
+| `vrouter-config` | Candidate/running/startup, validate, commit, rollback | common, dp | 10,000 | Config |
+| `vrouter-routing` | RIB, FIB shadow, VRF, policy, redistribution | common, dp | 14,000 | Routing |
+| `vrouter-bgp` | BGP FSM, attributes, policy, GR | routing | 18,000 | Routing |
+| `vrouter-ospf` | OSPFv2/v3, LSDB, SPF | routing | 12,000 | Routing |
+| `vrouter-isis` | IS-IS L1/L2, SPF | routing | 10,000 | Routing |
+| `vrouter-bfd` | BFD v1, echo, timers | routing | 3,000 | Routing |
+| `vrouter-subscriber` | Session manager, pools, timers, checkpoint | common, dp, radius | 16,000 | Subscriber |
+| `vrouter-pppoe` | PPPoE discovery, PPP FSM, LCP/auth/IPCP | subscriber | 9,000 | Subscriber |
+| `vrouter-ipoe` | IPoE, DHCPv4/v6 client, PD | subscriber | 8,000 | Subscriber |
+| `vrouter-radius` | RADIUS auth/accounting/CoA/DM, failover | common | 7,000 | AAA |
+| `vrouter-policy` | NAT/QoS/ACL models, validation, install | common, dp | 12,000 | Policy |
+| `vrouter-dp` | VPP API client, stage/apply/abort, reconcile | common | 10,000 | Dataplane |
+| `vrouter-telemetry` | Counter cache, SNMP, health, alarms | common, dp | 9,000 | Observability |
+| `vrouter-log` | Ring drain, normalize, broker abstraction, ClickHouse, chain | common | 10,000 | Compliance |
+| `vrouter-api` | REST/OpenAPI, gRPC, WebSocket, OIDC, RBAC | all | 12,000 | Management |
+| `vrouter-cli` | Parser, registry, modes, renderer | api | 8,000 | Management |
+| `vrouter-hwprobe` | CPU/NUMA/NIC discovery, hwcaps | common | 3,000 | Platform |
+
+## 2. Dataplane plugins (C)
+
+| Module | Responsibility | Est. LOC | Owner |
+|---|---|---:|---|
+| `bng-input` | Access decap, session classify, punt rules | 4,000 | Dataplane |
+| `bng-subscriber` | Session tables, feature bitmaps, counters | 6,000 | Dataplane |
+| `bng-pba` | Block/port allocation, logging records | 5,000 | Dataplane |
+| `bng-hqos` | 3-level scheduler, token buckets, DRR | 9,000 | Dataplane |
+| `bng-output` | Rewrite, encap, counters | 3,000 | Dataplane |
+
+## 3. Frontend and packaging
+
+| Module | Responsibility | Est. LOC | Owner |
+|---|---|---:|---|
+| `web` | React UI, charts, config diff, compliance UI | 25,000 | Frontend |
+| `deploy` | systemd units, A/B upgrade, packaging | 3,000 | Platform |
+| `tests` | Lab harness, traffic, protocol simulators | 15,000 | QA |
+
+## 4. Total estimate
+
+| Area | LOC |
+|---|---:|
+| Rust control plane | ~184,000 |
+| C plugins | ~27,000 |
+| Frontend | ~25,000 |
+| Tests/tools | ~15,000 |
+| **Total** | **~251,000** |
+
+This excludes generated code and vendored dependencies.
+
+## 5. Dependency rules
+
+- `common` depends on no service crate.
+- Protocol crates depend on `routing`, not vice versa.
+- `api` depends on service clients, never on their internals.
+- `dp` is the only crate that links the VPP API.
+- `log` and `telemetry` are consumers, never in the forwarding path.
+- No circular crate dependencies; enforced in CI.
+
+## 6. Related documents
+
+- `IMPLEMENTATION_BLUEPRINT.md`, `IMPLEMENTATION_ROADMAP.md`
+- `../01-architecture/DEPENDENCY_MAP.md`

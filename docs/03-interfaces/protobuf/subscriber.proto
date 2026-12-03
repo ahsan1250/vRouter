@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+enum SessionState {
+  SESSION_UNSPECIFIED = 0;
+  SESSION_PENDING = 1;
+  SESSION_AUTHENTICATING = 2;
+  SESSION_INSTALLING = 3;
+  SESSION_ACTIVE = 4;
+  SESSION_TERMINATING = 5;
+  SESSION_FAILED = 6;
+}
+
+message Session {
+  string session_id = 1;
+  string subscriber_id = 2;
+  string username = 3;
+  string nas_id = 4;
+  AccessType access = 5;
+  string vrf = 6;
+  repeated string ipv4 = 7;
+  repeated string ipv6 = 8;
+  repeated string delegated_prefixes = 9;
+  string qos_policy = 10;
+  string acl_policy = 11;
+  string nat_policy = 12;
+  SessionState state = 13;
+  google.protobuf.Timestamp started_at = 14;
+  uint64 input_octets = 15;
+  uint64 output_octets = 16;
+  string interface = 17;
+  string client_mac = 18;
+}
+
+message SessionSummary {
+  uint64 total = 1;
+  uint64 pppoe = 2;
+  uint64 ipoe = 3;
+  uint64 dual_stack = 4;
+  double setup_rate = 5;
+  double teardown_rate = 6;
+}
+
+message ListSessionsRequest {
+  string state = 1;
+  string interface = 2;
+  string username = 3;
+  Pagination page = 4;
+}
+
+message ListSessionsResponse {
+  repeated Session items = 1;
+  PageInfo page = 2;
+  SessionSummary summary = 3;
+}
+
+message GetSessionRequest {
+  string session_id = 1;
+}
+
+message DisconnectRequest {
+  string session_id = 1;
+  string reason = 2;
+  string actor = 3;
+}
+
+message DisconnectResponse {
+  string operation_id = 1;
+}
+
+message GetSummaryRequest {}
+
+message PppoeStats {
+  uint64 padi_rx = 1;
+  uint64 pado_tx = 2;
+  uint64 padr_rx = 3;
+  uint64 pads_tx = 4;
+  uint64 padt_rx = 5;
+  uint64 auth_success = 6;
+  uint64 auth_failure = 7;
+  uint64 auth_timeout = 8;
+}
+
+message IpoeStats {
+  uint64 discover_rx = 1;
+  uint64 offer_tx = 2;
+  uint64 request_rx = 3;
+  uint64 ack_tx = 4;
+  uint64 release_rx = 5;
+  uint64 leases_active = 6;
+  uint64 pd_active = 7;
+}
+
+message ListPoolsRequest {
+  string vrf = 1;
+}
+
+message Pool {
+  string name = 1;
+  string vrf = 2;
+  string prefix = 3;
+  uint64 total = 4;
+  uint64 used = 5;
+  double utilization = 6;
+}
+
+message ListPoolsResponse {
+  repeated Pool items = 1;
+}
+
+message WatchSessionsRequest {
+  string filter = 1;
+}
+
+message SessionEvent {
+  string event_type = 1;
+  Session session = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+}
+
+service SubscriberService {
+  rpc List(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc Get(GetSessionRequest) returns (Session);
+  rpc Disconnect(DisconnectRequest) returns (DisconnectResponse);
+  rpc GetSummary(GetSummaryRequest) returns (SessionSummary);
+  rpc GetPppoeStats(GetSummaryRequest) returns (PppoeStats);
+  rpc GetIpoeStats(GetSummaryRequest) returns (IpoeStats);
+  rpc ListPools(ListPoolsRequest) returns (ListPoolsResponse);
+  rpc Watch(WatchSessionsRequest) returns (stream SessionEvent);
+}

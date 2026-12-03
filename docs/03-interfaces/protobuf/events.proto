@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "subscriber.proto";
+import "routing.proto";
+import "nat.proto";
+import "config.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message Event {
+  string event_id = 1;
+  string event_type = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+  string source_service = 4;
+  uint64 generation = 5;
+  string subject = 6;
+  Severity severity = 7;
+  string correlation_id = 8;
+  string causation_id = 9;
+  uint32 schema_version = 10;
+  oneof payload {
+    SessionEvent session = 20;
+    RouteEvent route = 21;
+    NatBinding nat = 22;
+    CgnatBinding cgnat = 23;
+    ConfigEvent config = 24;
+    HealthEvent health = 25;
+  }
+}
+
+message HealthEvent {
+  string service = 1;
+  string status = 2;
+  string reason = 3;
+}
+
+message PublishRequest {
+  Event event = 1;
+}
+
+message PublishResponse {
+  string event_id = 1;
+}
+
+message SubscribeRequest {
+  string filter = 1;
+  string resume_token = 2;
+}
+
+message SnapshotRequest {
+  string subject = 1;
+}
+
+message SnapshotResponse {
+  string subject = 1;
+  string state_json = 2;
+  uint64 generation = 3;
+}
+
+service EventService {
+  rpc Publish(PublishRequest) returns (PublishResponse);
+  rpc Subscribe(SubscribeRequest) returns (stream Event);
+  rpc GetSnapshot(SnapshotRequest) returns (SnapshotResponse);
+}

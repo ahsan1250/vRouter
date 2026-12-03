@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+// Error is the canonical error payload for internal and external APIs.
+message Error {
+  string code = 1;          // VR-<DOMAIN>-<NNNN>
+  string message = 2;
+  string detail = 3;
+  bool retryable = 4;
+  string trace_id = 5;
+  map<string, string> details = 6;
+}
+
+message Pagination {
+  string cursor = 1;
+  uint32 limit = 2;
+}
+
+message PageInfo {
+  string next_cursor = 1;
+  uint64 total = 2;
+}
+
+message Generation {
+  uint64 generation = 1;
+}
+
+enum Afi {
+  AFI_UNSPECIFIED = 0;
+  AFI_IPV4 = 1;
+  AFI_IPV6 = 2;
+}
+
+enum AccessType {
+  ACCESS_UNSPECIFIED = 0;
+  ACCESS_PPPOE = 1;
+  ACCESS_IPOE = 2;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO = 1;
+  SEVERITY_WARNING = 2;
+  SEVERITY_MAJOR = 3;
+  SEVERITY_CRITICAL = 4;
+}
+
+message VrfRef {
+  string name = 1;
+  uint32 id = 2;
+}
+
+message TimestampRange {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+}

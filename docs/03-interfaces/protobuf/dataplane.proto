@@ -1,0 +1,176 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "subscriber.proto";
+import "qos.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+enum DpObjectType {
+  DP_OBJECT_UNSPECIFIED = 0;
+  DP_OBJECT_INTERFACE = 1;
+  DP_OBJECT_ROUTE = 2;
+  DP_OBJECT_SESSION = 3;
+  DP_OBJECT_NAT = 4;
+  DP_OBJECT_PBA = 5;
+  DP_OBJECT_DET44 = 6;
+  DP_OBJECT_QOS = 7;
+  DP_OBJECT_ACL = 8;
+  DP_OBJECT_VRF = 9;
+}
+
+enum DpOp {
+  DP_OP_UNSPECIFIED = 0;
+  DP_OP_CREATE = 1;
+  DP_OP_UPDATE = 2;
+  DP_OP_DELETE = 3;
+}
+
+message DpInterface {
+  string name = 1;
+  string vrf = 2;
+  uint32 mtu = 3;
+  bool admin_up = 4;
+  repeated string addresses = 5;
+  uint32 vlan = 6;
+}
+
+message DpRoute {
+  string vrf = 1;
+  Afi afi = 2;
+  string prefix = 3;
+  repeated string next_hops = 4;
+  uint32 metric = 5;
+}
+
+message DpSession {
+  Session session = 1;
+  uint64 qos_handle = 2;
+  uint64 acl_handle = 3;
+  uint64 nat_handle = 4;
+}
+
+message DpNatBinding {
+  string id = 1;
+  string vrf = 2;
+  string inside_ip = 3;
+  string outside_ip = 4;
+  uint32 inside_port = 5;
+  uint32 outside_port = 6;
+  string protocol = 7;
+  string mode = 8;
+}
+
+message DpPbaBlock {
+  string outside_ip = 1;
+  uint32 block_index = 2;
+  uint32 block_size = 3;
+  string subscriber_id = 4;
+}
+
+message DpDet44Binding {
+  string subscriber_id = 1;
+  string inside_ip = 2;
+  string outside_ip = 3;
+  uint32 range_start = 4;
+  uint32 range_end = 5;
+}
+
+message DpQosHierarchy {
+  string subscriber_id = 1;
+  uint64 handle = 2;
+  repeated QosClass classes = 3;
+}
+
+message DpQosClass {
+  string name = 1;
+  uint64 cir_bps = 2;
+  uint64 pir_bps = 3;
+  uint32 priority = 4;
+  uint32 weight = 5;
+}
+
+message DpAcl {
+  string name = 1;
+  string type = 2;
+  string default_action = 3;
+  string rules_json = 4;
+}
+
+message DpVrf {
+  string name = 1;
+  uint32 id = 2;
+}
+
+message DpObject {
+  string object_id = 1;
+  DpObjectType type = 2;
+  uint64 generation = 3;
+  uint64 version = 4;
+  DpOp op = 5;
+  oneof payload {
+    DpInterface interface = 10;
+    DpRoute route = 11;
+    DpSession session = 12;
+    DpNatBinding nat = 13;
+    DpPbaBlock pba = 14;
+    DpDet44Binding det44 = 15;
+    DpQosHierarchy qos = 16;
+    DpAcl acl = 17;
+    DpVrf vrf = 18;
+  }
+}
+
+message StageRequest {
+  string txn_id = 1;
+  uint64 generation = 2;
+  repeated DpObject objects = 3;
+}
+
+message StageResponse {
+  repeated string staged_ids = 1;
+  repeated Error errors = 2;
+}
+
+message ApplyRequest {
+  string txn_id = 1;
+}
+
+message ApplyResponse {
+  repeated string applied_ids = 1;
+  repeated Error errors = 2;
+}
+
+message AbortRequest {
+  string txn_id = 1;
+}
+
+message ReconcileRequest {
+  uint64 generation = 1;
+  string scope = 2;
+}
+
+message ReconcileResponse {
+  uint64 applied = 1;
+  uint64 removed = 2;
+  uint64 errors = 3;
+}
+
+message DumpRequest {
+  string scope = 1;
+}
+
+message DumpResponse {
+  repeated DpObject objects = 1;
+}
+
+service DataplaneService {
+  rpc Stage(StageRequest) returns (StageResponse);
+  rpc Apply(ApplyRequest) returns (ApplyResponse);
+  rpc Abort(AbortRequest) returns (google.protobuf.Empty);
+  rpc Reconcile(ReconcileRequest) returns (ReconcileResponse);
+  rpc Dump(DumpRequest) returns (DumpResponse);
+}

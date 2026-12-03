@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message InterfaceCounters {
+  uint64 rx_packets = 1;
+  uint64 tx_packets = 2;
+  uint64 rx_bytes = 3;
+  uint64 tx_bytes = 4;
+  uint64 rx_drops = 5;
+  uint64 tx_drops = 6;
+  uint64 errors = 7;
+}
+
+message Interface {
+  string name = 1;
+  string state = 2;
+  uint32 mtu = 3;
+  string mac = 4;
+  uint32 vlan = 5;
+  repeated string addresses = 6;
+  InterfaceCounters counters = 7;
+}
+
+message ListInterfacesRequest {
+  Pagination page = 1;
+}
+
+message ListInterfacesResponse {
+  repeated Interface items = 1;
+  PageInfo page = 2;
+}
+
+message GetInterfaceRequest {
+  string name = 1;
+}
+
+message GetCountersRequest {
+  string name = 1;
+  string interval = 2;
+}
+
+message CounterSeries {
+  google.protobuf.Timestamp timestamp = 1;
+  InterfaceCounters counters = 2;
+}
+
+message GetCountersResponse {
+  repeated CounterSeries series = 1;
+}
+
+message WatchInterfacesRequest {}
+
+service InterfaceService {
+  rpc List(ListInterfacesRequest) returns (ListInterfacesResponse);
+  rpc Get(GetInterfaceRequest) returns (Interface);
+  rpc GetCounters(GetCountersRequest) returns (GetCountersResponse);
+  rpc Watch(WatchInterfacesRequest) returns (stream Interface);
+}

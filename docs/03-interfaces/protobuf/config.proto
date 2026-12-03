@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+service ConfigService {
+  rpc GetCandidate(GetConfigRequest) returns (Config);
+  rpc ApplyCandidate(ApplyCandidateRequest) returns (Config);
+  rpc Validate(ValidateRequest) returns (ValidationResult);
+  rpc Commit(CommitRequest) returns (CommitResult);
+  rpc Rollback(RollbackRequest) returns (Config);
+  rpc GetRunning(GetConfigRequest) returns (Config);
+  rpc GetStartup(GetConfigRequest) returns (Config);
+  rpc Watch(WatchConfigRequest) returns (stream ConfigEvent);
+}
+
+message GetConfigRequest {
+  string vrf = 1;
+}
+
+message Config {
+  uint64 generation = 1;
+  string config_json = 2;
+  string diff = 3;
+  google.protobuf.Timestamp committed_at = 4;
+}
+
+message ApplyCandidateRequest {
+  uint64 base_generation = 1;
+  string config_json = 2;
+  string actor = 3;
+}
+
+message ValidateRequest {
+  string config_json = 1;
+}
+
+message ValidationResult {
+  bool valid = 1;
+  repeated ValidationError errors = 2;
+}
+
+message ValidationError {
+  string code = 1;
+  string object_path = 2;
+  string field = 3;
+  string message = 4;
+}
+
+message CommitRequest {
+  string txn_id = 1;
+  string message = 2;
+  uint64 base_generation = 3;
+  uint32 confirmed_minutes = 4;
+  string actor = 5;
+}
+
+message ServiceResult {
+  string service = 1;
+  bool ok = 2;
+  string error_code = 3;
+  string detail = 4;
+  uint64 duration_ms = 5;
+}
+
+message CommitResult {
+  uint64 generation = 1;
+  repeated ServiceResult results = 2;
+  string audit_id = 3;
+}
+
+message RollbackRequest {
+  uint64 generation = 1;
+  string reason = 2;
+  string actor = 3;
+}
+
+message WatchConfigRequest {
+  uint64 from_generation = 1;
+}
+
+message ConfigEvent {
+  uint64 generation = 1;
+  string event_type = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+}

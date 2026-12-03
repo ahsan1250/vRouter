@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message QosClass {
+  string name = 1;
+  uint64 cir_bps = 2;
+  uint64 pir_bps = 3;
+  uint64 cbs_bytes = 4;
+  uint64 pbs_bytes = 5;
+  uint32 priority = 6;
+  uint32 weight = 7;
+  uint32 queue_limit_bytes = 8;
+  string match_dscp = 9;
+  string match_acl = 10;
+}
+
+message QosPolicy {
+  string name = 1;
+  repeated QosClass classes = 2;
+}
+
+message ListPoliciesRequest {}
+
+message ListPoliciesResponse {
+  repeated QosPolicy items = 1;
+}
+
+message GetInterfaceStatsRequest {
+  string interface = 1;
+}
+
+message QosQueueStats {
+  string queue = 1;
+  uint64 packets = 2;
+  uint64 bytes = 3;
+  uint64 drops = 4;
+  uint64 depth_bytes = 5;
+}
+
+message QosInterfaceStats {
+  string interface = 1;
+  string policy = 2;
+  repeated QosQueueStats queues = 3;
+}
+
+service QosService {
+  rpc ListPolicies(ListPoliciesRequest) returns (ListPoliciesResponse);
+  rpc GetInterfaceStats(GetInterfaceStatsRequest) returns (QosInterfaceStats);
+}
