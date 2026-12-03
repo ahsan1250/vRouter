@@ -1,0 +1,1239 @@
+openapi: 3.1.0
+info:
+  title: vRouter API
+  version: 1.0.0
+  description: |
+    Carrier-grade vRouter/vBNG/BRAS management API. This contract covers system,
+    interfaces, routing, subscribers, NAT/CGNAT, QoS, ACL, configuration, audit,
+    compliance, and diagnostics. Errors use the VR-* registry.
+  contact:
+    name: vRouter Platform Team
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: https://{appliance}/api/v1
+    variables:
+      appliance:
+        default: vrouter.example.net
+security:
+  - bearerAuth: []
+  - mtls: []
+tags:
+  - name: system
+  - name: interfaces
+  - name: routing
+  - name: subscribers
+  - name: nat
+  - name: qos
+  - name: acl
+  - name: config
+  - name: auth
+  - name: audit
+  - name: compliance
+  - name: diagnostics
+paths:
+  /system/version:
+    get:
+      operationId: getVersion
+      tags: [system]
+      responses:
+        "200":
+          description: Version information
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Version"}
+        default: {$ref: "#/components/responses/Error"}
+  /system/health:
+    get:
+      operationId: getHealth
+      tags: [system]
+      responses:
+        "200":
+          description: Health status
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Health"}
+        default: {$ref: "#/components/responses/Error"}
+  /system/resources:
+    get:
+      operationId: getResources
+      tags: [system]
+      responses:
+        "200":
+          description: Resource usage
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Resources"}
+        default: {$ref: "#/components/responses/Error"}
+  /system/processes:
+    get:
+      operationId: listProcesses
+      tags: [system]
+      responses:
+        "200":
+          description: Process list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Process"}
+        default: {$ref: "#/components/responses/Error"}
+  /system/hardware:
+    get:
+      operationId: getHardware
+      tags: [system]
+      responses:
+        "200":
+          description: Hardware capability model
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+  /system/dataplane/stats:
+    get:
+      operationId: getDataplaneStats
+      tags: [system]
+      responses:
+        "200":
+          description: Dataplane counters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items: {type: object, additionalProperties: true}
+                  interfaces:
+                    type: array
+                    items: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+  /interfaces:
+    get:
+      operationId: listInterfaces
+      tags: [interfaces]
+      parameters:
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: Interfaces
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Interface"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /interfaces/{name}:
+    get:
+      operationId: getInterface
+      tags: [interfaces]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: Interface detail
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Interface"}
+        "404": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+  /interfaces/{name}/counters:
+    get:
+      operationId: getInterfaceCounters
+      tags: [interfaces]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: {type: string}
+        - name: interval
+          in: query
+          schema: {type: string, enum: [1s, 5s, 1m, 5m]}
+      responses:
+        "200":
+          description: Interface counters
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Counters"}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/ipv4/routes:
+    get:
+      operationId: getIpv4Routes
+      tags: [routing]
+      parameters:
+        - name: vrf
+          in: query
+          schema: {type: string}
+        - name: prefix
+          in: query
+          schema: {type: string}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: IPv4 routes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Route"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/ipv6/routes:
+    get:
+      operationId: getIpv6Routes
+      tags: [routing]
+      parameters:
+        - name: vrf
+          in: query
+          schema: {type: string}
+        - name: prefix
+          in: query
+          schema: {type: string}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: IPv6 routes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Route"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/bgp/peers:
+    get:
+      operationId: getBgpPeers
+      tags: [routing]
+      responses:
+        "200":
+          description: BGP peers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/BgpPeer"}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/bgp/peers/{peer}/reset:
+    post:
+      operationId: resetBgpPeer
+      tags: [routing]
+      parameters:
+        - name: peer
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: {type: string, maxLength: 256}
+      responses:
+        "202":
+          description: Reset accepted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Operation"}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/ospf/neighbors:
+    get:
+      operationId: getOspfNeighbors
+      tags: [routing]
+      responses:
+        "200":
+          description: OSPF neighbors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/isis/neighbors:
+    get:
+      operationId: getIsisNeighbors
+      tags: [routing]
+      responses:
+        "200":
+          description: IS-IS neighbors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+  /routing/vrfs:
+    get:
+      operationId: listVrfs
+      tags: [routing]
+      responses:
+        "200":
+          description: VRFs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Vrf"}
+        default: {$ref: "#/components/responses/Error"}
+  /subscribers:
+    get:
+      operationId: listSubscribers
+      tags: [subscribers]
+      parameters:
+        - name: state
+          in: query
+          schema: {type: string, enum: [active, terminating, pending, failed]}
+        - name: interface
+          in: query
+          schema: {type: string}
+        - name: username
+          in: query
+          schema: {type: string}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: Subscriber sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Session"}
+                  cursor: {type: string}
+                  summary: {$ref: "#/components/schemas/SessionSummary"}
+        default: {$ref: "#/components/responses/Error"}
+  /subscribers/{id}:
+    get:
+      operationId: getSubscriber
+      tags: [subscribers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: Session detail
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SessionDetail"}
+        "404": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+  /subscribers/{id}/disconnect:
+    post:
+      operationId: disconnectSubscriber
+      tags: [subscribers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: {type: string, maxLength: 256}
+      responses:
+        "202":
+          description: Disconnect accepted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Operation"}
+        default: {$ref: "#/components/responses/Error"}
+  /subscribers/summary:
+    get:
+      operationId: getSubscriberSummary
+      tags: [subscribers]
+      responses:
+        "200":
+          description: Session summary
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SessionSummary"}
+        default: {$ref: "#/components/responses/Error"}
+  /subscribers/pools:
+    get:
+      operationId: listPools
+      tags: [subscribers]
+      responses:
+        "200":
+          description: Address pools
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Pool"}
+        default: {$ref: "#/components/responses/Error"}
+  /nat/translations:
+    get:
+      operationId: listNatTranslations
+      tags: [nat]
+      parameters:
+        - name: vrf
+          in: query
+          schema: {type: string}
+        - name: inside
+          in: query
+          schema: {type: string}
+        - name: outside
+          in: query
+          schema: {type: string}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: NAT translations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/NatBinding"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /nat/cgnat/bindings:
+    get:
+      operationId: getCgnatBindings
+      tags: [nat]
+      parameters:
+        - name: subscriber
+          in: query
+          schema: {type: string}
+        - name: outside
+          in: query
+          schema: {type: string}
+      responses:
+        "200":
+          description: CGNAT bindings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/CgnatBinding"}
+        default: {$ref: "#/components/responses/Error"}
+  /nat/cgnat/stats:
+    get:
+      operationId: getCgnatStats
+      tags: [nat]
+      responses:
+        "200":
+          description: CGNAT statistics
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CgnatStats"}
+        default: {$ref: "#/components/responses/Error"}
+  /nat/static:
+    get:
+      operationId: listStaticMappings
+      tags: [nat]
+      responses:
+        "200":
+          description: Static mappings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/StaticMapping"}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      operationId: createStaticMapping
+      tags: [nat]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StaticMapping"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/StaticMapping"}
+        default: {$ref: "#/components/responses/Error"}
+  /qos/policies:
+    get:
+      operationId: listQosPolicies
+      tags: [qos]
+      responses:
+        "200":
+          description: QoS policies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/QosPolicy"}
+        default: {$ref: "#/components/responses/Error"}
+  /qos/interfaces/{name}:
+    get:
+      operationId: getQosInterface
+      tags: [qos]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: QoS interface stats
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+  /acl/policies:
+    get:
+      operationId: listAclPolicies
+      tags: [acl]
+      responses:
+        "200":
+          description: ACL policies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/AclPolicy"}
+        default: {$ref: "#/components/responses/Error"}
+  /config/candidate:
+    get:
+      operationId: getCandidate
+      tags: [config]
+      responses:
+        "200":
+          description: Candidate config
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Config"}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      operationId: applyCandidate
+      tags: [config]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_generation, config]
+              properties:
+                base_generation: {type: integer, format: int64}
+                config: {type: object, additionalProperties: true}
+      responses:
+        "200":
+          description: Candidate updated
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Config"}
+        "409": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+  /config/validate:
+    post:
+      operationId: validateConfig
+      tags: [config]
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ValidationResult"}
+        default: {$ref: "#/components/responses/Error"}
+  /config/commit:
+    post:
+      operationId: commitConfig
+      tags: [config]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: {type: string, maxLength: 512}
+                confirmed_minutes: {type: integer, minimum: 1, maximum: 60}
+      responses:
+        "200":
+          description: Commit result
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CommitResult"}
+        default: {$ref: "#/components/responses/Error"}
+  /config/rollback:
+    post:
+      operationId: rollbackConfig
+      tags: [config]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [generation]
+              properties:
+                generation: {type: integer, format: int64}
+      responses:
+        "200":
+          description: Rollback result
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Config"}
+        default: {$ref: "#/components/responses/Error"}
+  /config/running:
+    get:
+      operationId: getRunning
+      tags: [config]
+      responses:
+        "200":
+          description: Running config
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Config"}
+        default: {$ref: "#/components/responses/Error"}
+  /config/startup:
+    get:
+      operationId: getStartup
+      tags: [config]
+      responses:
+        "200":
+          description: Startup config
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Config"}
+        default: {$ref: "#/components/responses/Error"}
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string, format: password}
+                mfa: {type: string}
+      responses:
+        "200":
+          description: Tokens
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Tokens"}
+        "401": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+  /auth/refresh:
+    post:
+      operationId: refresh
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh]
+              properties:
+                refresh: {type: string}
+      responses:
+        "200":
+          description: New token
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Tokens"}
+        default: {$ref: "#/components/responses/Error"}
+  /auth/users:
+    get:
+      operationId: listUsers
+      tags: [auth]
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/User"}
+        default: {$ref: "#/components/responses/Error"}
+  /auth/roles:
+    get:
+      operationId: listRoles
+      tags: [auth]
+      responses:
+        "200":
+          description: Roles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Role"}
+        default: {$ref: "#/components/responses/Error"}
+  /logs:
+    get:
+      operationId: queryLogs
+      tags: [system]
+      parameters:
+        - name: level
+          in: query
+          schema: {type: string, enum: [debug, info, warning, error, critical]}
+        - name: since
+          in: query
+          schema: {type: string, format: date-time}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: Logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+  /audit/records:
+    get:
+      operationId: queryAudit
+      tags: [audit]
+      parameters:
+        - name: actor
+          in: query
+          schema: {type: string}
+        - name: action
+          in: query
+          schema: {type: string}
+        - name: since
+          in: query
+          schema: {type: string, format: date-time}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: Audit records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/AuditRecord"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /audit/verify:
+    post:
+      operationId: verifyAudit
+      tags: [audit]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, to]
+              properties:
+                from: {type: string, format: date-time}
+                to: {type: string, format: date-time}
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: {type: boolean}
+                  broken_at: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /compliance/query:
+    post:
+      operationId: queryCompliance
+      tags: [compliance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                subscriber: {type: string}
+                inside_ip: {type: string}
+                outside_ip: {type: string}
+                outside_port: {type: integer}
+                from: {type: string, format: date-time}
+                to: {type: string, format: date-time}
+      responses:
+        "200":
+          description: Compliance records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/ComplianceRecord"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /compliance/export:
+    post:
+      operationId: exportCompliance
+      tags: [compliance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format]
+              properties:
+                format: {type: string, enum: [csv, jsonl, parquet]}
+                query: {type: object, additionalProperties: true}
+      responses:
+        "202":
+          description: Export accepted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Operation"}
+        default: {$ref: "#/components/responses/Error"}
+  /diagnostics/ping:
+    post:
+      operationId: ping
+      tags: [diagnostics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target]
+              properties:
+                target: {type: string}
+                count: {type: integer, minimum: 1, maximum: 20}
+                size: {type: integer, minimum: 64, maximum: 9000}
+      responses:
+        "200":
+          description: Ping results
+          content:
+            application/json:
+              schema: {type: object, additionalProperties: true}
+        default: {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    mtls:
+      type: mutualTLS
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      schema: {type: string}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 1000, default: 100}
+  responses:
+    Error:
+      description: Error
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Error"}
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        type: {type: string}
+        title: {type: string}
+        status: {type: integer}
+        code: {type: string, pattern: "^VR-[A-Z]+-[0-9]{4}$"}
+        message: {type: string}
+        detail: {type: string}
+        instance: {type: string}
+        trace_id: {type: string}
+        retryable: {type: boolean}
+    Version:
+      type: object
+      properties:
+        version: {type: string}
+        build: {type: string}
+        vpp: {type: string}
+        dpdk: {type: string}
+        uptime_s: {type: integer, format: int64}
+    Health:
+      type: object
+      properties:
+        status: {type: string, enum: [ok, degraded, critical]}
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              status: {type: string}
+              generation: {type: integer, format: int64}
+        alarms:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    Resources:
+      type: object
+      properties:
+        cpu:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              percent: {type: number}
+        memory:
+          type: object
+          properties:
+            total_bytes: {type: integer, format: int64}
+            used_bytes: {type: integer, format: int64}
+        hugepages:
+          type: object
+          properties:
+            total: {type: integer}
+            free: {type: integer}
+    Process:
+      type: object
+      properties:
+        name: {type: string}
+        pid: {type: integer}
+        state: {type: string}
+        cpu_percent: {type: number}
+        memory_bytes: {type: integer, format: int64}
+        restarts: {type: integer}
+    Interface:
+      type: object
+      properties:
+        name: {type: string}
+        state: {type: string, enum: [up, down, admin_down]}
+        mtu: {type: integer}
+        mac: {type: string}
+        vlan: {type: integer}
+        addresses:
+          type: array
+          items: {type: string}
+        counters: {$ref: "#/components/schemas/Counters"}
+    Counters:
+      type: object
+      properties:
+        rx_packets: {type: integer, format: int64}
+        tx_packets: {type: integer, format: int64}
+        rx_bytes: {type: integer, format: int64}
+        tx_bytes: {type: integer, format: int64}
+        rx_drops: {type: integer, format: int64}
+        tx_drops: {type: integer, format: int64}
+        errors: {type: integer, format: int64}
+    Route:
+      type: object
+      properties:
+        vrf: {type: string}
+        prefix: {type: string}
+        source: {type: string, enum: [connected, static, bgp, ospf, isis]}
+        next_hops:
+          type: array
+          items:
+            type: object
+            properties:
+              address: {type: string}
+              interface: {type: string}
+              metric: {type: integer}
+        admin_distance: {type: integer}
+        metric: {type: integer}
+        age_s: {type: integer, format: int64}
+    BgpPeer:
+      type: object
+      properties:
+        peer: {type: string}
+        remote_as: {type: integer}
+        state: {type: string}
+        uptime_s: {type: integer, format: int64}
+        prefixes_received: {type: integer}
+        prefixes_sent: {type: integer}
+    Vrf:
+      type: object
+      properties:
+        name: {type: string}
+        id: {type: integer}
+        rd: {type: string}
+        interfaces: {type: array, items: {type: string}}
+        routes: {type: integer}
+        sessions: {type: integer}
+    Session:
+      type: object
+      properties:
+        id: {type: string}
+        subscriber_id: {type: string}
+        username: {type: string}
+        access: {type: string, enum: [pppoe, ipoe]}
+        state: {type: string}
+        vrf: {type: string}
+        ipv4: {type: array, items: {type: string}}
+        ipv6: {type: array, items: {type: string}}
+        delegated_prefixes: {type: array, items: {type: string}}
+        interface: {type: string}
+        started_at: {type: string, format: date-time}
+    SessionDetail:
+      allOf:
+        - {$ref: "#/components/schemas/Session"}
+        - type: object
+          properties:
+            accounting:
+              type: object
+              properties:
+                input_octets: {type: integer, format: int64}
+                output_octets: {type: integer, format: int64}
+                session_time_s: {type: integer, format: int64}
+            policy:
+              type: object
+              properties:
+                qos: {type: string}
+                acl: {type: string}
+                nat: {type: string}
+    SessionSummary:
+      type: object
+      properties:
+        total: {type: integer}
+        pppoe: {type: integer}
+        ipoe: {type: integer}
+        dual_stack: {type: integer}
+        setup_rate: {type: number}
+        teardown_rate: {type: number}
+    Pool:
+      type: object
+      properties:
+        name: {type: string}
+        vrf: {type: string}
+        prefix: {type: string}
+        total: {type: integer}
+        used: {type: integer}
+        utilization: {type: number}
+    NatBinding:
+      type: object
+      properties:
+        id: {type: string}
+        vrf: {type: string}
+        inside_ip: {type: string}
+        outside_ip: {type: string}
+        inside_port: {type: integer}
+        outside_port: {type: integer}
+        protocol: {type: string}
+        mode: {type: string, enum: [basic, napt, pba, det44, static]}
+        state: {type: string}
+    CgnatBinding:
+      type: object
+      properties:
+        subscriber_id: {type: string}
+        inside_ip: {type: string}
+        outside_ip: {type: string}
+        block_start: {type: integer}
+        block_end: {type: integer}
+        allocated_at: {type: string, format: date-time}
+        released_at: {type: string, format: date-time}
+    CgnatStats:
+      type: object
+      properties:
+        pools:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              outside_ips: {type: integer}
+              blocks_used: {type: integer}
+              blocks_total: {type: integer}
+              port_utilization: {type: number}
+        exhausted_events: {type: integer, format: int64}
+        log_loss_percent: {type: number}
+    StaticMapping:
+      type: object
+      required: [name, mode, inside, outside]
+      properties:
+        name: {type: string}
+        mode: {type: string, enum: [one_to_one, subnet, range]}
+        inside: {type: string}
+        outside: {type: string}
+        port_range: {type: string}
+        enabled: {type: boolean}
+    QosPolicy:
+      type: object
+      properties:
+        name: {type: string}
+        classes:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              cir_bps: {type: integer, format: int64}
+              pir_bps: {type: integer, format: int64}
+              priority: {type: integer}
+              weight: {type: integer}
+    AclPolicy:
+      type: object
+      properties:
+        name: {type: string}
+        type: {type: string, enum: [ipv4, ipv6, mac]}
+        default_action: {type: string, enum: [permit, deny]}
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              sequence: {type: integer}
+              action: {type: string}
+              match: {type: string}
+              counters: {type: object, additionalProperties: true}
+    Config:
+      type: object
+      properties:
+        generation: {type: integer, format: int64}
+        config: {type: object, additionalProperties: true}
+        diff: {type: string}
+    ValidationResult:
+      type: object
+      properties:
+        valid: {type: boolean}
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              code: {type: string}
+              object_path: {type: string}
+              message: {type: string}
+    CommitResult:
+      type: object
+      properties:
+        generation: {type: integer, format: int64}
+        audit_id: {type: string}
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              service: {type: string}
+              ok: {type: boolean}
+              error_code: {type: string}
+              duration_ms: {type: integer}
+    Tokens:
+      type: object
+      properties:
+        token: {type: string}
+        refresh: {type: string}
+        expires_in: {type: integer}
+    User:
+      type: object
+      properties:
+        username: {type: string}
+        roles: {type: array, items: {type: string}}
+        enabled: {type: boolean}
+        last_login: {type: string, format: date-time}
+    Role:
+      type: object
+      properties:
+        name: {type: string}
+        permissions: {type: array, items: {type: string}}
+    AuditRecord:
+      type: object
+      properties:
+        id: {type: string}
+        event_time: {type: string, format: date-time}
+        actor: {type: string}
+        action: {type: string}
+        object: {type: string}
+        result: {type: string}
+        record_hash: {type: string}
+        prev_hash: {type: string}
+    ComplianceRecord:
+      type: object
+      properties:
+        event_id: {type: string}
+        event_type: {type: string}
+        event_time: {type: string, format: date-time}
+        subscriber_id: {type: string}
+        session_id: {type: string}
+        inside_ip: {type: string}
+        outside_ip: {type: string}
+        inside_port: {type: integer}
+        outside_port: {type: integer}
+        protocol: {type: string}
+        integrity_hash: {type: string}
+    Operation:
+      type: object
+      properties:
+        operation_id: {type: string}
+        status: {type: string, enum: [accepted, running, completed, failed]}
+        created_at: {type: string, format: date-time}

@@ -1,0 +1,106 @@
+# Documentation Validation
+
+> Document ID: VROUTER-VAL-001 | Version: 0.2.0-audit | Status: Draft for owner review
+> Phase: 4 | Last updated: 2026-12-03
+
+## 1. Scope
+
+This report validates the design documentation set: internal consistency, link integrity, contract
+syntax, identifier hygiene, and coverage against the product requirements. It does not validate an
+implementation, because none exists.
+
+## 2. Method
+
+| Check | Method | Result |
+|---|---|---|
+| Markdown links | Resolve every relative link against its file | 0 broken links |
+| Document IDs | Extract `Document ID` and detect duplicates | 0 duplicates |
+| Error codes | Extract `VR-*` codes, compare to registry | 75 used, 75 registered, 0 unknown |
+| Protobuf syntax | Compile all 13 files with `grpc_tools.protoc` | 0 errors, 0 warnings |
+| OpenAPI syntax | Parse YAML, count paths/operations/schemas | 44 paths, 46 operations, 29 schemas |
+| Operation IDs | Detect duplicate `operationId` | 0 duplicates |
+| ADR coverage | Verify 20 mandatory + scope ADRs | 23 ADRs + index present |
+| Requirement traceability | Map FR/NFR to design/API/test | 78/78 traced at document level |
+| Directory coverage | Compare planned sections to present docs | 12/12 sections present |
+| Open-question audit | Classify every question against scope, ADRs, performance, hardware, tests and legal inputs | 30 questions: 18 retained, 12 new; 0 approved defaults |
+
+## 3. Findings and corrections
+
+| ID | Finding | Severity | Resolution |
+|---|---|---|---|
+| V-01 | `config.proto` used `Timestamp` without import | High | Import added; recompiled clean |
+| V-02 | `dataplane.proto` missing `Empty` and `qos.proto` imports | High | Imports added |
+| V-03 | `events.proto` missing `config.proto` import | High | Import added |
+| V-04 | `system.proto` missing `Empty` import | High | Import added |
+| V-05 | Unused proto imports produced warnings | Low | Removed; zero-warning build |
+| V-06 | Error codes in subsystem docs used inconsistent ranges | Medium | Normalized to registry domains |
+| V-07 | Stray scratch file in `00-overview` | Low | Not present in final tree |
+| V-08 | `acl.proto` imported unused `common.proto` | Low | Removed |
+| V-09 | Reference platform said "Xeon Gold 8280" at 2.4 GHz | High | Corrected to Xeon Platinum 8280 at 2.7 GHz in performance and hardware docs |
+| V-10 | "128 GB, 6 channels per socket" is not a valid standard DIMM population | High | Corrected: exact population required; 8 x 16 GB is 128 GB at 4 channels/socket, 12 x 16 GB is 192 GB at 6 channels/socket |
+| V-11 | Performance pps targets for 128 B through 9000 B were inconsistent with 100G line-rate arithmetic | High | Corrected in `PERFORMANCE_REQUIREMENTS.md` and `BENCHMARK_PLAN.md`; values remain unverified until Q-21 approval |
+| V-12 | "2 x 100G" was ambiguous between two single-port NICs and one dual-port NIC | High | Clarified in performance/hardware text; exact BOM and slot/NUMA map still required; PCIe Gen3 x16 cannot carry two 100G ports at full bidirectional rate |
+| V-13 | Redpanda/Kafka were treated as the assumed durable buffer in several docs | Medium | Normalized to broker abstraction; Redpanda remains a candidate, not mandatory |
+
+## 4. Consistency review
+
+| Area | Check | Result |
+|---|---|---|
+| Service ownership | Each service owns one state set | Pass |
+| Data flow | No service reads another's database | Pass |
+| API naming | `api.<domain>.<verb>` consistent | Pass |
+| Event naming | `<domain>.<object>.<action>` consistent | Pass |
+| Error mapping | HTTP/gRPC mapping documented | Pass |
+| Performance claims | Targets labeled unverified | Pass |
+| Security claims | No compliance claim without legal approval | Pass |
+| HA claims | Single-node explicitly stated | Pass |
+| Firewall claims | Stateless ACL only, explicit | Pass |
+
+## 5. Residual gaps
+
+| Gap | Impact | Owner | Needed by |
+|---|---|---|---|
+| No implementation evidence | Cannot claim performance or scale | Eng | G1+ |
+| PTA retention, time accuracy, metadata/payload, legal hold and breach notification unknown | Cannot claim compliance | Legal/Compliance | G6/GA |
+| Per-flow logging impact not measured | No mandatory/optional decision | Compliance/Performance | G4/G6 |
+| NIC validation matrix incomplete | Deployment risk | Platform | G0 |
+| Exact R640 BOM, PCIe/NUMA map and DIMM population undefined | Performance may be unachievable | Platform | G0 |
+| MIB enterprise number placeholder | SNMP registration incomplete | Platform | G6 |
+| Broker license and choice unresolved | Distribution and lock-in risk | Legal/Architecture | G0 |
+| Event pipeline comparison not measured | Architecture selection unsupported | Architecture | G0 |
+| Multi-node HA absent; future sync interfaces incomplete | SLA limitation and future rework | Product/Architecture | Post-v1 |
+| Minimum sizing study not run | No minimum hardware claim | Platform | G0 |
+| IPv6 transition features not decomposed | Scope and compliance unclear | Product/IPv6 | G3/G4 |
+| IPv6 lifecycle/ND/PD scale suite missing | IPv6 field failures | IPv6/Subscriber | G3 |
+| Performance pps arithmetic corrected; benchmark model unapproved | Acceptance criteria still provisional | Performance/QA | G1 |
+| RADIUS vendor matrix not executed | Interop failures | QA/Product | G3 |
+| Upgrade/backup RPO/RTO and drills incomplete | SLA and data-loss risk | SRE | G6/G8 |
+| Benchmark hardware not reserved | Schedule risk | QA | P1 |
+
+## 5.1 Prior review record (retained)
+
+The 2026-12-03 review of the original 18 questions was: 7 Keep, 9 Revise, 2 Change. It is retained as
+history in `OPEN_QUESTIONS.md` Appendix A. It is not an approval record.
+
+## 5.2 Open-question audit outcomes (2026-12-03)
+
+The audit expanded the register from 18 to 30 questions. The 12 new questions cover IPv6 transition
+decomposition, IPv6 lifecycle/scale, the full benchmark model, exact R640 BOM/PCIe/NUMA, event pipeline
+comparison, HA state ownership and sync interfaces, PTA time accuracy, metadata vs payload, legal hold,
+breach notification, RADIUS IPv6 attributes, and DPDK/VPP/NIC firmware policy.
+
+No question was converted from a default to an approved decision. The audit found four high-severity
+documentation defects (V-09..V-12) and one medium-severity normalization (V-13). No ADR was modified;
+potential ADR refinements are listed in `TECHNICAL_RECOMMENDATIONS.md` section 10.1.
+
+## 6. Verdict
+
+The documentation set is internally consistent, contract-valid, and traceable as a **design baseline**.
+It is not an approved architecture and it is not sufficient to start G0: Q-05, Q-08, Q-10, Q-14, Q-22,
+Q-23, Q-24 and the owner approvals in `OPEN_QUESTIONS.md` section 6 must close first. It is **not**
+evidence of a working product, performance, or regulatory compliance.
+
+## 7. Related documents
+
+- `COMPLETENESS_MATRIX.md`, `OPEN_QUESTIONS.md`, `TECHNICAL_RECOMMENDATIONS.md`
+- `../11-implementation/TRACEABILITY_MATRIX.md`

@@ -1,0 +1,95 @@
+# Repository Memory
+
+## Project
+
+Carrier-grade software-defined vRouter / vBNG / BRAS. Apache-2.0. Documentation-first: the current
+phase produces design and contracts only. Do not write implementation code until the owner authorizes
+G0.
+
+## Current status
+
+- Branch `main`, single initial commit, shallow clone.
+- `docs/` contains the reviewed design baseline (100+ Markdown files, 13 protobuf files, 1 OpenAPI file).
+- No source code, build system, or tests exist.
+- `docs/12-validation/` records validation results, the decision register, and technical recommendations.
+- Open questions Q-01..Q-18 were reviewed on 2026-12-03 (7 Keep, 9 Revise, 2 Change); a full audit
+  expanded the register to Q-01..Q-30. No default is approved. See
+  `docs/12-validation/OPEN_QUESTIONS.md` and `docs/12-validation/TECHNICAL_RECOMMENDATIONS.md`.
+- G0 is blocked until the blocking questions and owner approvals in `OPEN_QUESTIONS.md` are closed.
+
+## Layout
+
+```text
+docs/00-overview/        vision, scope, requirements, glossary
+docs/01-architecture/    system and cross-cutting architecture
+docs/02-subsystems/      18 feature designs
+docs/03-interfaces/      API/CLI/event contracts + openapi/ + protobuf/
+docs/04-dataplane/       packet path, memory, queues, NUMA, lookup, FIB
+docs/05-performance/     targets, budgets, benchmarks, scaling
+docs/06-security/        threat model, boundaries, test plan
+docs/07-compliance/      PTA, CGNAT logging, audit, retention
+docs/08-management/      CLI, GUI, SNMP, telemetry
+docs/09-testing/         unit, integration, system, performance, failure
+docs/10-decisions/       ADR-0001..0023 + index
+docs/11-implementation/  blueprint, modules, roadmap, risks, traceability, gates
+docs/12-validation/      validation, completeness, open questions, technical recommendations
+```
+
+## Documentation conventions
+
+- Every document starts with `Document ID`, `Version`, `Status`, `Phase`, `Last updated`.
+- IDs: `VROUTER-<AREA>-<NNN>` (e.g., `VROUTER-IF-001`).
+- Relative links only; no absolute filesystem paths.
+- Mermaid for diagrams; no binary assets required.
+- Error codes: `VR-<DOMAIN>-<NNNN>`; every code must exist in
+  `docs/03-interfaces/ERROR_CODE_REGISTRY.md`.
+- ADRs are immutable once accepted; supersede with a new ADR.
+- Requirements use MUST/SHOULD/MAY and have a test mapping.
+
+## Validation commands
+
+```bash
+# link + duplicate ID check
+python3 - <<'PY'
+import os,re,glob,collections
+missing=[]; ids=collections.Counter()
+for f in glob.glob('docs/**/*.md',recursive=True):
+    t=open(f).read()
+    for m in re.finditer(r'\[[^\]]*\]\(([^)]+)\)',t):
+        p=m.group(1).split('#')[0]
+        if p and not p.startswith(('http','mailto:')):
+            q=os.path.normpath(os.path.join(os.path.dirname(f),p))
+            if not os.path.exists(q): missing.append((f,p))
+    ids.update(re.findall(r'Document ID:\s*([A-Z0-9-]+)',t))
+print('broken',missing); print('dups',{k:v for k,v in ids.items() if v>1})
+PY
+
+# protobuf compile
+python3 -m grpc_tools.protoc -I docs/03-interfaces/protobuf \
+  --python_out=/tmp/protoout docs/03-interfaces/protobuf/*.proto
+
+# OpenAPI parse
+python3 -c "import yaml;d=yaml.safe_load(open('docs/03-interfaces/openapi/vrouter-v1.yaml'));print(len(d['paths']))"
+```
+
+## Guardrails
+
+- Do not claim PTA compliance; retention values are legal inputs (see `OPEN_QUESTIONS.md`).
+- Do not claim measured performance; targets are unverified.
+- Do not add multi-node HA or stateful firewall without a superseding ADR.
+- Do not link GPL code into the Apache-2.0 product; FRR is arm's-length only.
+- Do not make Redpanda mandatory; use the broker abstraction and record the G0 decision.
+- Do not assert a minimum hardware configuration before the sizing study.
+- Do not assert an exact R640 BOM, PCIe/NUMA map, or DIMM population without validation.
+- Do not treat the current pps targets as valid; see `TECHNICAL_RECOMMENDATIONS.md` section 3.2.
+- Do not claim 100G per port or 200G aggregate at 64 B without a benchmark record.
+- Do not restrict IPv6 to NAT64/DNS64/464XLAT; native dual-stack is core (ADR-0022).
+- Do not claim per-flow NAT logging is mandatory or optional before the impact comparison.
+- Do not put secrets, credentials, or real subscriber data in docs or examples.
+- Keep `docs/README.md`, `TRACEABILITY_MATRIX.md`, and `ADR_INDEX.md` current when adding documents.
+
+## Next work
+
+1. Obtain owner approvals for the blocking questions in `docs/12-validation/OPEN_QUESTIONS.md`.
+2. Do not start G0 until Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 and the owner decisions are approved.
+3. Keep documentation and contracts in the same PR as any later code changes.

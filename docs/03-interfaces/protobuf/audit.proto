@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message AuditRecord {
+  string audit_id = 1;
+  google.protobuf.Timestamp event_time = 2;
+  string actor_type = 3;
+  string actor_id = 4;
+  string actor_source_ip = 5;
+  string auth_method = 6;
+  string action = 7;
+  string object_type = 8;
+  string object_id = 9;
+  string before_hash = 10;
+  string after_hash = 11;
+  string result = 12;
+  string error_code = 13;
+  string correlation_id = 14;
+  string prev_hash = 15;
+  string record_hash = 16;
+  uint32 schema_version = 17;
+}
+
+message QueryAuditRequest {
+  string actor = 1;
+  string action = 2;
+  TimestampRange range = 3;
+  Pagination page = 4;
+}
+
+message QueryAuditResponse {
+  repeated AuditRecord items = 1;
+  PageInfo page = 2;
+}
+
+message GetRecordRequest {
+  string audit_id = 1;
+}
+
+message VerifyRangeRequest {
+  TimestampRange range = 1;
+}
+
+message VerifyRangeResponse {
+  bool valid = 1;
+  string broken_at = 2;
+  uint64 checked = 3;
+}
+
+message ExportRequest {
+  string format = 1;
+  TimestampRange range = 2;
+  string actor = 3;
+}
+
+message ExportResponse {
+  string operation_id = 1;
+}
+
+service AuditService {
+  rpc Query(QueryAuditRequest) returns (QueryAuditResponse);
+  rpc GetRecord(GetRecordRequest) returns (AuditRecord);
+  rpc VerifyRange(VerifyRangeRequest) returns (VerifyRangeResponse);
+  rpc Export(ExportRequest) returns (ExportResponse);
+}

@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message AclEntry {
+  uint32 sequence = 1;
+  string action = 2;
+  string match = 3;
+  uint64 packets = 4;
+  uint64 bytes = 5;
+}
+
+message AclPolicy {
+  string name = 1;
+  string type = 2;
+  string default_action = 3;
+  repeated AclEntry entries = 4;
+}
+
+message ListAclRequest {}
+
+message ListAclResponse {
+  repeated AclPolicy items = 1;
+}
+
+message GetAclStatsRequest {
+  string name = 1;
+}
+
+message GetAclStatsResponse {
+  string name = 1;
+  repeated AclEntry entries = 2;
+}
+
+service AclService {
+  rpc ListPolicies(ListAclRequest) returns (ListAclResponse);
+  rpc GetStats(GetAclStatsRequest) returns (GetAclStatsResponse);
+}

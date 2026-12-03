@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message NextHop {
+  string address = 1;
+  string interface = 2;
+  uint32 metric = 3;
+  bool resolved = 4;
+}
+
+message Route {
+  string vrf = 1;
+  Afi afi = 2;
+  string prefix = 3;
+  string source = 4;
+  repeated NextHop next_hops = 5;
+  uint32 admin_distance = 6;
+  uint32 metric = 7;
+  string tag = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message BgpPeer {
+  string peer = 1;
+  uint32 remote_as = 2;
+  string state = 3;
+  uint64 uptime_s = 4;
+  uint64 prefixes_received = 5;
+  uint64 prefixes_sent = 6;
+  string local_address = 7;
+}
+
+message OspfNeighbor {
+  string neighbor_id = 1;
+  string area = 2;
+  string state = 3;
+  string interface = 4;
+  uint32 priority = 5;
+}
+
+message IsisNeighbor {
+  string system_id = 1;
+  string level = 2;
+  string state = 3;
+  string interface = 4;
+}
+
+message BfdSession {
+  string neighbor = 1;
+  string state = 2;
+  uint32 detection_ms = 3;
+  string interface = 4;
+}
+
+message Vrf {
+  string name = 1;
+  uint32 id = 2;
+  string rd = 3;
+  repeated string interfaces = 4;
+  uint64 routes = 5;
+  uint64 sessions = 6;
+}
+
+message ListRoutesRequest {
+  string vrf = 1;
+  Afi afi = 2;
+  string prefix = 3;
+  Pagination page = 4;
+}
+
+message ListRoutesResponse {
+  repeated Route items = 1;
+  PageInfo page = 2;
+}
+
+message ListBgpPeersRequest {
+  string vrf = 1;
+}
+
+message ListBgpPeersResponse {
+  repeated BgpPeer items = 1;
+}
+
+message ResetBgpPeerRequest {
+  string peer = 1;
+  string reason = 2;
+  string actor = 3;
+}
+
+message ResetBgpPeerResponse {
+  string operation_id = 1;
+}
+
+message ListOspfNeighborsRequest {
+  string vrf = 1;
+}
+
+message ListOspfNeighborsResponse {
+  repeated OspfNeighbor items = 1;
+}
+
+message ListIsisNeighborsRequest {
+  string vrf = 1;
+}
+
+message ListIsisNeighborsResponse {
+  repeated IsisNeighbor items = 1;
+}
+
+message ListVrfsRequest {}
+
+message ListVrfsResponse {
+  repeated Vrf items = 1;
+}
+
+message WatchRoutesRequest {
+  string vrf = 1;
+}
+
+message RouteEvent {
+  string event_type = 1;
+  Route route = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+}
+
+service RoutingService {
+  rpc ListRoutes(ListRoutesRequest) returns (ListRoutesResponse);
+  rpc ListBgpPeers(ListBgpPeersRequest) returns (ListBgpPeersResponse);
+  rpc ResetBgpPeer(ResetBgpPeerRequest) returns (ResetBgpPeerResponse);
+  rpc ListOspfNeighbors(ListOspfNeighborsRequest) returns (ListOspfNeighborsResponse);
+  rpc ListIsisNeighbors(ListIsisNeighborsRequest) returns (ListIsisNeighborsResponse);
+  rpc ListVrfs(ListVrfsRequest) returns (ListVrfsResponse);
+  rpc Watch(WatchRoutesRequest) returns (stream RouteEvent);
+}

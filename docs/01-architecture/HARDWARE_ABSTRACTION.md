@@ -1,0 +1,171 @@
+# Hardware Abstraction
+
+> Document ID: VROUTER-AR-004 | Version: 0.1.0-draft | Status: Draft for review
+> Phase: 1 | Last updated: 2026-12-03
+
+## 1. Purpose
+
+The software must not depend on one NIC model, one CPU SKU, or one PCIe layout. A hardware capability
+model is discovered at boot, validated against a support matrix, and published to the control plane.
+Unsupported combinations fail closed with a clear error rather than degrading silently.
+
+## 2. Hardware capability model
+
+`hwcaps` is a versioned JSON document produced by `vrouter-hwprobe` and consumed by `vrouter-dp` and
+`vrouter-config`:
+
+```json
+{
+  "schema_version": "1.0",
+  "platform": {"vendor": "Dell", "model": "PowerEdge R640", "bios": "x.y.z"},
+  "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "sockets": 2, "physical_cores": 48, "threads": 96,
+          "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
+  "memory": {"total_gb": 128, "channels_per_socket": 4, "dimm_population": "8 x 16 GB", "ecc": true},
+  "hugepages": {"size_1g": 8, "size_2m": 0},
+  "nics": [{"pci": "0000:3b:00.0", "driver": "vfio-pci", "model": "Intel E810-CQDA2",
+            "ports": 2, "speed_gbps": 100, "numa_node": 0, "rss_queues": 64,
+            "offloads": ["rx_checksum", "tx_checksum", "tso", "vlan_strip", "vlan_insert"]}],
+  "storage": [{"device": "/dev/nvme0n1", "model": "Dell Express Flash", "size_gb": 1920}],
+  "support_status": "unvalidated"
+}
+```
+
+The example shows 128 GB in 8 x 16 GB (4 channels per socket). A 6-channel population requires 12 DIMMs
+and a different capacity, for example 192 GB in 12 x 16 GB. The exact population is part of the support
+matrix and must not be inferred from the total capacity.
+
+## 3. Discovery sequence
+
+```mermaid
+sequenceDiagram
+  participant B as boot
+  participant H as vrouter-hwprobe
+  participant M as support matrix
+  participant D as vrouter-dp
+  B->>H: run early (before VPP)
+  H->>H: read DMI, cpuid, sysfs, lspci, ethtool
+  H->>M: match platform + NIC + firmware
+  M-->>H: supported / supported-with-limits / unvalidated / unsupported
+  H-->>B: write /run/vrouter/hwcaps.json
+  B->>D: start with hwcaps
+  D->>D: validate hugepages, IOMMU, driver binding, queue count
+  D-->>B: ready or fail with VR-HW-xxxx
+```
+
+## 4. CPU and NUMA allocation
+
+| Class | Allocation | Notes |
+|---|---|---|
+| OS and housekeeping | 2 physical cores, NUMA node 0 | Interrupts, systemd, logging |
+| Control plane | 4-8 physical cores, both nodes | Rust services, sharded by service |
+| Dataplane workers | Remaining physical cores, 1:1 with RX/TX queues | SMT disabled, isolated |
+| Management/web | Shares control-plane cores via cgroups | CPU quota, not isolation |
+| Database | 2-4 cores, local NVMe | Can be external in future |
+
+Rules:
+
+- Workers never share a physical core with control-plane or OS tasks.
+- Worker-to-NIC assignment respects NUMA node of the PCIe device.
+- Memory for a worker's mempool is allocated on its NUMA node.
+- `isolcpus`, `nohz_full`, and `rcu_nocbs` isolate worker cores.
+- IRQ affinity excludes worker cores; MSI-X vectors are bound to housekeeping cores.
+
+## 5. Hugepages and memory
+
+- 1 GB hugepages are the default for VPP buffers and session tables.
+- 2 MB hugepages are permitted for small deployments.
+- Hugepage count is computed from port count, queue count, buffer count, and table sizes; the formula
+  is in `../05-performance/MEMORY_BUDGET.md`.
+- If fewer hugepages are available than required, `vrouter-dp` fails to start with `VR-HW-1102`.
+- Hugepages are reserved at boot via kernel command line and never overcommitted.
+
+## 6. NIC support matrix (baseline)
+
+| Family | Models | Min firmware | Offloads used | Status |
+|---|---|---|---|---|
+| Intel E810 | E810-CQDA2, E810-XXVDA4 | TBD per variant | RSS, checksum, TSO, VLAN, flow director | Candidate; exact variant/PCIe/firmware/driver/DPDK validation required |
+| NVIDIA/Mellanox ConnectX-5 | MCX556A-ECAT | TBD per variant | RSS, checksum, TSO, VLAN, SR-IOV | Candidate; validation required |
+| NVIDIA/Mellanox ConnectX-6 | MCX623106AN and exact variant under test | TBD per variant | RSS, checksum, TSO, VLAN, SR-IOV | Candidate; exact variant/PCIe/firmware/driver/DPDK validation required |
+| Intel X710 | X710-DA4 | TBD per variant | RSS, checksum, VLAN | Limited (25G/10G); validation required |
+| Broadcom NetXtreme-E | BCM57414 | TBD per variant | RSS, checksum, VLAN | Evaluation only |
+
+The matrix is a candidate list, not a support commitment. Each row must record: exact model and SKU,
+PCIe generation and lane width, firmware version, kernel driver and version, DPDK version and PMD,
+queue/RSS limits, and the tested offload set. A row is "supported" only after the qualification test in
+section 10 passes and the record is attached.
+
+Firmware baselines are completed during hardware qualification; no baseline is asserted here. A NIC
+not in the matrix is `unsupported` unless an operator enables `allow_unsupported_nic` with an explicit
+audit record.
+
+## 7. PCIe and queue design
+
+- NICs are bound to `vfio-pci` for DPDK; the kernel driver is unbound.
+- Each port exposes N RX and N TX queues, where N is chosen from core count and NUMA topology.
+- Queue count is a power of two where the NIC requires it; the effective count is recorded in hwcaps.
+- RSS hash covers IPv4/IPv6 5-tuple, PPPoE session ID where supported, and VLAN.
+- Flow director/ntuple is used only for control-plane steering, not subscriber flows.
+- SR-IOV is supported for L2 wholesale handoff; VF queues are mapped to dedicated workers.
+
+## 8. Offload policy
+
+| Offload | Use | Constraint |
+|---|---|---|
+| RX checksum | Yes | Must not hide malformed packets from ACL/NAT |
+| TX checksum | Yes | Required for 100G performance |
+| TSO/GSO | Yes on egress | Must preserve per-subscriber shaping semantics |
+| VLAN strip/insert | Yes | Metadata must retain original tag for QinQ |
+| RSS | Yes | Hash must be stable across reboots for flow affinity |
+| Flow director | Control plane only | Not used to pin subscriber flows |
+| SR-IOV | L2 wholesale | No per-subscriber QoS across VF boundary |
+| MACsec | Optional | Requires NIC and license support |
+| Timestamping | Telemetry only | Not in fast path |
+
+Any offload that would bypass NAT, ACL, or QoS accounting is disabled.
+
+## 8.1 Minimum sizing study (required)
+
+The reference R640 configuration in `../05-performance/PERFORMANCE_REQUIREMENTS.md` is a measurement
+baseline, not a minimum. Minimum sizing must be derived from a study that varies:
+
+| Variable | Range to study |
+|---|---|
+| CPU cores per socket | 8, 16, 24, 28 |
+| SMT | Off for workers; on for control plane |
+| Memory | 32, 64, 128 GB |
+| NIC count and speed | 1 x 100G; 2 x 100G (two single-port or one dual-port); 2 x 25G |
+| PCIe generation/lanes | Gen3 x16, Gen4 x16, bifurcation |
+| Subscriber scale | 10K, 50K, 100K |
+| Feature mix | Routing only; +NAT; +HQoS; +logging |
+| HA/upgrade reserve | Headroom for control-plane restart and A/B slots |
+
+The study must produce a table of supported minimum, recommended, and maximum configurations, with the
+NIC PCIe requirement stated per row. Until the study is complete, no minimum is asserted.
+
+## 9. Unsupported hardware behavior
+
+| Condition | Result |
+|---|---|
+| Unsupported CPU architecture | Boot refused, `VR-HW-1101` |
+| Unsupported NIC model | Port left unbound, alarm, `VR-HW-1103` |
+| Insufficient hugepages | `vrouter-dp` refuses to start, `VR-HW-1102` |
+| IOMMU disabled | Boot refused unless `iommu=pt` validated, `VR-HW-1104` |
+| Mixed NUMA port placement | Warning; cross-node penalty documented, `VR-HW-1201` |
+| Firmware below baseline | Warning or refusal per matrix policy |
+
+## 10. Hardware qualification tests
+
+- CPU topology and isolation verification.
+- NUMA locality test: all worker buffers and queues on the local node.
+- Hugepage allocation and leak test over 72 hours.
+- NIC firmware/driver matrix test per model.
+- Offload correctness: checksum, TSO, VLAN, RSS distribution.
+- PCIe error injection (AER) and recovery.
+- Thermal/power soak at sustained 70% load.
+
+## 11. Related documents
+
+- `../05-performance/CPU_BUDGET.md`
+- `../05-performance/MEMORY_BUDGET.md`
+- `../04-dataplane/NUMA_DESIGN.md`
+- `../10-decisions/ADR-0013.md`, `ADR-0020.md`

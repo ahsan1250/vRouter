@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "google/protobuf/empty.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+message VersionInfo {
+  string version = 1;
+  string build = 2;
+  string vpp = 3;
+  string dpdk = 4;
+  uint64 uptime_s = 5;
+}
+
+message ServiceHealth {
+  string name = 1;
+  string status = 2;
+  uint64 generation = 3;
+  string reason = 4;
+}
+
+message Health {
+  string status = 1;
+  repeated ServiceHealth services = 2;
+  repeated string alarms = 3;
+}
+
+message CpuUsage {
+  uint32 id = 1;
+  double percent = 2;
+}
+
+message MemoryUsage {
+  uint64 total_bytes = 1;
+  uint64 used_bytes = 2;
+}
+
+message HugepageUsage {
+  uint64 total = 1;
+  uint64 free = 2;
+}
+
+message Resources {
+  repeated CpuUsage cpu = 1;
+  MemoryUsage memory = 2;
+  HugepageUsage hugepages = 3;
+}
+
+message Process {
+  string name = 1;
+  uint32 pid = 2;
+  string state = 3;
+  double cpu_percent = 4;
+  uint64 memory_bytes = 5;
+  uint32 restarts = 6;
+}
+
+message ListProcessesResponse {
+  repeated Process items = 1;
+}
+
+message Hardware {
+  string platform = 1;
+  string cpu = 2;
+  uint64 memory_bytes = 3;
+  repeated string nics = 4;
+  string support_status = 5;
+}
+
+message DataplaneStats {
+  repeated string nodes = 1;
+  repeated string interfaces = 2;
+}
+
+message UpgradeRequest {
+  string image_url = 1;
+  string checksum = 2;
+  string actor = 3;
+}
+
+message UpgradeResponse {
+  string operation_id = 1;
+}
+
+service SystemService {
+  rpc GetVersion(google.protobuf.Empty) returns (VersionInfo);
+  rpc GetHealth(google.protobuf.Empty) returns (Health);
+  rpc GetResources(google.protobuf.Empty) returns (Resources);
+  rpc ListProcesses(google.protobuf.Empty) returns (ListProcessesResponse);
+  rpc GetHardware(google.protobuf.Empty) returns (Hardware);
+  rpc GetDataplaneStats(google.protobuf.Empty) returns (DataplaneStats);
+  rpc Upgrade(UpgradeRequest) returns (UpgradeResponse);
+}

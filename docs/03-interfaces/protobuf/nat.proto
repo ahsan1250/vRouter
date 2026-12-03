@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+enum NatMode {
+  NAT_MODE_UNSPECIFIED = 0;
+  NAT_MODE_BASIC = 1;
+  NAT_MODE_NAPT = 2;
+  NAT_MODE_PBA = 3;
+  NAT_MODE_DET44 = 4;
+  NAT_MODE_STATIC = 5;
+}
+
+message NatBinding {
+  string id = 1;
+  string vrf = 2;
+  string inside_ip = 3;
+  string outside_ip = 4;
+  uint32 inside_port = 5;
+  uint32 outside_port = 6;
+  string protocol = 7;
+  NatMode mode = 8;
+  string state = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp last_seen = 11;
+}
+
+message CgnatBinding {
+  string subscriber_id = 1;
+  string inside_ip = 2;
+  string outside_ip = 3;
+  uint32 block_start = 4;
+  uint32 block_end = 5;
+  NatMode mode = 6;
+  google.protobuf.Timestamp allocated_at = 7;
+  google.protobuf.Timestamp released_at = 8;
+}
+
+message PbaBlock {
+  string id = 1;
+  string outside_ip = 2;
+  uint32 block_index = 3;
+  uint32 block_size = 4;
+  string subscriber_id = 5;
+  string state = 6;
+}
+
+message Det44Binding {
+  string subscriber_id = 1;
+  string inside_ip = 2;
+  string outside_ip = 3;
+  uint32 range_start = 4;
+  uint32 range_end = 5;
+  string seed_id = 6;
+}
+
+message StaticMapping {
+  string name = 1;
+  NatMode mode = 2;
+  string inside = 3;
+  string outside = 4;
+  string port_range = 5;
+  bool enabled = 6;
+}
+
+message ListTranslationsRequest {
+  string vrf = 1;
+  string inside = 2;
+  string outside = 3;
+  Pagination page = 4;
+}
+
+message ListTranslationsResponse {
+  repeated NatBinding items = 1;
+  PageInfo page = 2;
+}
+
+message ListCgnatBindingsRequest {
+  string subscriber = 1;
+  string outside = 2;
+}
+
+message ListCgnatBindingsResponse {
+  repeated CgnatBinding items = 1;
+}
+
+message PoolStats {
+  string name = 1;
+  uint64 outside_ips = 2;
+  uint64 blocks_used = 3;
+  uint64 blocks_total = 4;
+  double port_utilization = 5;
+}
+
+message CgnatStats {
+  repeated PoolStats pools = 1;
+  uint64 exhausted_events = 2;
+  double log_loss_percent = 3;
+}
+
+message ListStaticRequest {
+  string vrf = 1;
+}
+
+message ListStaticResponse {
+  repeated StaticMapping items = 1;
+}
+
+message CreateStaticRequest {
+  StaticMapping mapping = 1;
+  string actor = 2;
+}
+
+service NatService {
+  rpc ListTranslations(ListTranslationsRequest) returns (ListTranslationsResponse);
+  rpc ListCgnatBindings(ListCgnatBindingsRequest) returns (ListCgnatBindingsResponse);
+  rpc GetCgnatStats(GetCgnatStatsRequest) returns (CgnatStats);
+  rpc ListStatic(ListStaticRequest) returns (ListStaticResponse);
+  rpc CreateStatic(CreateStaticRequest) returns (StaticMapping);
+}
+
+message GetCgnatStatsRequest {}

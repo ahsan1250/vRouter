@@ -1,0 +1,116 @@
+# Traceability Matrix
+
+> Document ID: VROUTER-IM-005 | Version: 0.1.0-draft | Status: Draft for review
+> Phase: 3 | Last updated: 2026-12-03
+
+Every requirement maps to design, contract, test, and evidence. A requirement without a test is not
+implementable; a test without a requirement is either a regression test or scope creep.
+
+## 1. Functional requirements
+
+| Requirement | Design | Contract | Test | Evidence |
+|---|---|---|---|---|
+| FR-001 | 01/DATAPLANE, 05/PERF | - | TS-004, B-01..B-04 | Benchmark record |
+| FR-002 | 02/PPPOE, 04/PIPELINE | CLI, REST | TS-003 S-02 | PCAP + counters |
+| FR-003 | 04/PIPELINE | CLI | TS-002 | 9000 B test |
+| FR-004 | 04/RX_TX | - | TS-004 | Queue counters |
+| FR-005 | 01/PROCESS, 04/MEMORY | DPI | TS-005 F-09 | Recovery log |
+| FR-006 | 04/PIPELINE | Telemetry | TS-003 S-01 | Counter dump |
+| FR-007 | 02/PPPOE, 02/IPOE | REST | TS-003 S-16 | Soak report |
+| FR-101 | 02/ROUTING | Routing API | TS-003 S-06 | Route dump |
+| FR-102 | 02/BGP | Routing API | TS-002, S-06 | Peer/prefix dump |
+| FR-103 | 02/OSPF | Routing API | TS-002, S-06 | LSDB dump |
+| FR-104 | 02/ISIS | Routing API | TS-002, S-06 | LSDB dump |
+| FR-105 | 02/ROUTING | Routing API | TS-005 F-10 | BFD timeline |
+| FR-106 | 02/ROUTING | Routing API | TS-003 S-06 | ECMP hash |
+| FR-107 | 02/VRF | Routing API | TS-003 S-06 | VRF isolation |
+| FR-108 | 02/ROUTING | Config API | TS-002 | Policy tests |
+| FR-109 | 02/BGP | Routing API | TS-005 F-02 | GR test |
+| FR-110 | 05/PERF | - | TS-004 | Convergence record |
+| FR-201 | 02/PPPOE | Subscriber API | TS-002, S-02 | FSM trace |
+| FR-202 | 02/PPPOE | Subscriber API | TS-002 | Auth matrix |
+| FR-203 | 02/RADIUS | Subscriber API | TS-002 | RADIUS trace |
+| FR-204 | 02/RADIUS | Subscriber API | TS-003 S-05 | CoA test |
+| FR-205 | 02/IPOE, 02/DHCP | Subscriber API | TS-002, S-03 | Lease dump |
+| FR-206 | 02/IPOE | Subscriber API | TS-003 S-03 | Pool test |
+| FR-207 | 02/PPPOE | Subscriber API | TS-003 S-02 | Duplicate test |
+| FR-208 | 02/QOS | QoS API | TS-003 S-09 | Policy dump |
+| FR-209 | 02/PPPOE | Subscriber API | TS-003 S-02 | Timer test |
+| FR-210 | 01/PROCESS | DPI | TS-005 F-03 | Recovery log |
+| FR-211 | 05/MEMORY | - | TS-004 | Memory record |
+| FR-301 | 02/NAT44 | NAT API | TS-002, S-07 | RFC tests |
+| FR-302 | 02/CGNAT | NAT API | TS-003 S-08 | Translation test |
+| FR-303 | 02/PBA | NAT API | TS-003 S-08 | Block log |
+| FR-304 | 02/DET44 | NAT API | TS-003 S-08 | RFC 7422 |
+| FR-305 | 02/NET44 | NAT API | TS-003 S-08 | Restart test |
+| FR-306 | 02/NAT44 | NAT API | TS-003 S-08 | Exhaustion test |
+| FR-307 | 02/NAT44 | NAT API | TS-002 | Timeout test |
+| FR-308 | 07/CGNAT_LOGGING | Log API | TS-005 F-07/F-19 | Loss counter |
+| FR-401 | 02/QOS | QoS API | TS-003 S-09 | Policing test |
+| FR-402 | 02/HQOS | QoS API | TS-003 S-09 | Shaping test |
+| FR-403 | 02/HQOS | QoS API | TS-003 S-09 | Parent test |
+| FR-404 | 02/QOS | QoS API | TS-003 S-09 | Classification |
+| FR-405 | 02/HQOS | QoS API | TS-003 S-09 | Latency test |
+| FR-406 | 08/TELEMETRY | Telemetry | TS-003 S-11 | Counter dump |
+| FR-407 | 02/HQOS | QoS API | TS-003 S-09 | CoA zero-loss |
+| FR-501 | 06/SECURITY | Auth API | TS-003 S-11 | RBAC matrix |
+| FR-502 | 06/SECURITY | OpenAPI | TS-003 S-11 | TLS test |
+| FR-503 | 02/ACL | ACL API | TS-003 S-10 | ACL tests |
+| FR-504 | 06/SECURITY | - | TS-005 F-12 | CoPP test |
+| FR-505 | 01/CONTROL_PLANE | Config API | TS-002 | Commit tests |
+| FR-506 | 07/AUDIT | Audit API | TS-005 F-26 | Tamper test |
+| FR-507 | 08/CLI | CLI spec | TS-003 S-11 | Coverage matrix |
+| FR-508 | 03/REST | OpenAPI | TS-002 | Contract tests |
+| FR-509 | 08/SNMP | SNMP MIB | TS-003 S-11 | Walk/trap |
+| FR-510 | 08/TELEMETRY | Telemetry | TS-003 S-11 | Stream test |
+| FR-511 | 07/RETENTION | - | TS-005 F-21 | Clock test |
+| FR-601 | 07/PTA | Log API | TS-003 S-13 | Field check |
+| FR-602 | 07/CGNAT_LOGGING | Log API | TS-003 S-13 | Allocation check |
+| FR-603 | 07/CGNAT_LOGGING | Log API | TS-003 S-13 | Latency check |
+| FR-604 | 07/RETENTION | Config API | TS-003 S-13 | Retention test |
+| FR-605 | 07/AUDIT | Audit API | TS-005 F-26 | Chain test |
+| FR-606 | 07/PTA | Log API | TS-003 S-13 | Export check |
+
+## 2. Non-functional requirements
+
+| Requirement | Design | Test | Evidence |
+|---|---|---|---|
+| NFR-201 | 05/PERF | TS-004 B-08 | Benchmark record |
+| NFR-202 | 05/PERF | TS-004 B-01/B-01A | Benchmark record |
+| NFR-203 | 05/PERF | TS-004 B-08/B-17 | 24 h loss |
+| NFR-204 | 05/PERF | TS-004 B-13 | Latency record |
+| NFR-205 | 05/PERF | TS-004 B-14 | Jitter record |
+| NFR-206 | 05/SCALE | TS-004 B-15 | Ramp record |
+| NFR-207 | 05/SCALE | TS-004 B-16 | Churn record |
+| NFR-208 | 05/SCALE | TS-004 B-15/B-17 | Scale record |
+| NFR-209 | 01/PROCESS | TS-005 F-03 | Recovery record |
+| NFR-210 | 01/PROCESS | TS-005 F-08 | Recovery record |
+| NFR-211 | 01/CONTROL_PLANE | TS-004 B-20 | Commit time |
+| NFR-212 | 05/MEMORY | TS-004 | Memory record |
+| NFR-213 | 05/CPU_BUDGET | TS-004 | CPU record |
+| NFR-214 | 01/PROCESS | TS-003 S-16 | 30-day soak |
+| NFR-215 | 07/CGNAT_LOGGING | TS-005 F-07 | Loss record |
+| NFR-216 | 06/SECURITY | TS-003 S-10 | Security report |
+| NFR-217 | 01/PROCESS | TS-003 S-14 | Upgrade record |
+| NFR-218 | 01/PROCESS | TS-003 S-01 | Boot record |
+
+## 3. Coverage summary
+
+| Area | Requirements | Traced | Coverage |
+|---|---:|---:|---:|
+| Platform | 7 | 7 | 100% |
+| Routing | 10 | 10 | 100% |
+| Subscriber | 11 | 11 | 100% |
+| NAT | 8 | 8 | 100% |
+| QoS | 7 | 7 | 100% |
+| Security/management | 11 | 11 | 100% |
+| Compliance | 6 | 6 | 100% |
+| NFR | 18 | 18 | 100% |
+
+Traceability is complete at the document level. Implementation evidence is produced per milestone.
+
+## 4. Related documents
+
+- `../00-overview/PRODUCT_REQUIREMENTS.md`
+- `../09-testing/`
+- `ACCEPTANCE_GATES.md`
