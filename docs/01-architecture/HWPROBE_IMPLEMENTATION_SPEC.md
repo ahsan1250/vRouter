@@ -97,7 +97,9 @@ Persistent qualification evidence belongs under the support/evidence store, not 
 
 ## 4. Hardware snapshot model
 
-Schema name: `vrouter.hwcaps/v1`. The schema is versioned independently from OpenAPI and protobuf.
+Schema name: `vrouter.hwcaps/v1`. The canonical runtime-file schema is
+`hwcaps-v1.schema.json`; `hwcaps-v1.example.json` is a synthetic, unvalidated fixture only. The
+schema is versioned independently from OpenAPI and protobuf.
 
 Top-level required fields:
 
@@ -255,6 +257,8 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 - [Hardware Abstraction](HARDWARE_ABSTRACTION.md)
 - [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md)
 - [Machine-readable candidate inventory](nic-candidate-matrix.yaml)
+- [Runtime snapshot JSON Schema](hwcaps-v1.schema.json)
+- [Synthetic schema fixture](hwcaps-v1.example.json)
 - [OpenAPI](../03-interfaces/openapi/vrouter-v1.yaml)
 - [Protobuf system contract](../03-interfaces/protobuf/system.proto)
 - [Acceptance Gates](../11-implementation/ACCEPTANCE_GATES.md)
