@@ -79,8 +79,10 @@ NUMA-local memory and recovery behavior are treated as architectural requirement
 
 The current compact-appliance study uses an owner-confirmed CPU topology of **2 sockets × 14
 physical cores = 28 physical cores total**. This confirms the core topology only; the exact CPU SKU,
-memory population, SMT/BIOS configuration, NIC models, PCIe layout and NIC-to-NUMA mapping remain
-open platform inputs.
+memory population, exact NIC SKUs, PCIe layout and NIC-to-NUMA mapping remain open platform inputs.
+The selected NIC vendor envelope is standard Intel and NVIDIA/Mellanox PCIe Ethernet adapters using
+DPDK PMDs, across 10G/25G/40G/100G/200G/400G port-rate classes. This is not a certification of every
+adapter or a throughput guarantee; exact SKU/firmware/driver/PMD/PCIe/NUMA qualification is mandatory.
 
 The compact-profile target under study is:
 
@@ -146,8 +148,9 @@ reviewed and approved by their owners.
 
 The open-question register is the source of truth for unresolved decisions. Recommendations and
 proposed ADRs are not approvals. In particular, the compact 2 × 14 CPU topology is confirmed, while
-the exact platform BOM, performance feasibility and cross-domain policy precedence still require
-validation or owner decisions.
+the exact platform BOM and NIC SKU/PCIe/NUMA qualification, performance feasibility and cross-domain
+policy precedence still require validation or owner decisions. The vendor/speed-class NIC envelope
+and RADIUS group v1 design have been recorded; exact NIC support records and contract CI evidence remain gated.
 
 No source code, installable image or benchmark result should be inferred from the presence of design
 documents or interface contracts.
