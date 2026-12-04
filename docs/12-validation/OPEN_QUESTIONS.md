@@ -1,6 +1,6 @@
 # Open Questions and Decisions Required
 
-> Document ID: VROUTER-VAL-003 | Version: 0.2.0-audit | Status: Draft for owner review
+> Document ID: VROUTER-VAL-003 | Version: 0.3.0-draft | Status: Decision closure proposal for owner review
 > Phase: 4 | Last updated: 2026-12-03
 
 **No default in this document is an approved decision.** A recommendation is a proposal. A question
@@ -9,9 +9,9 @@ declare the architecture complete.
 
 ## 1. Purpose
 
-This is the single backlog for unresolved design inputs. It replaces the previous 18-question table with
-a 30-question audit that covers compliance, IPv6, performance, hardware, event pipeline, HA, operations,
-and interoperability. The previous review record is retained in Appendix A.
+This is the single backlog for unresolved design inputs. It now tracks Q-01 through Q-39 across compliance,
+IPv6, performance, hardware, event pipeline, HA, operations, interoperability, subscriber policy, ASN
+classification and firewall scope. The previous review record is retained in Appendix A.
 
 The audit was performed against the complete repository: `00-overview`, `01-architecture`,
 `02-subsystems`, `03-interfaces`, `04-dataplane`, `05-performance`, `06-security`, `07-compliance`,
@@ -50,14 +50,14 @@ exactly one **decision class** and exactly one **gate status**.
 | Q-02 | Per-flow vs block/binding NAT logging | HYBRID DECISION | BLOCKING — G4/G6 | Legal/Compliance + Performance | OPEN | Revise |
 | Q-03 | Lawful access procedure and authority authentication | OWNER DECISION | POST-GA | Legal/Security | DEFERRED | Keep |
 | Q-04 | Data residency, encryption and key management | OWNER DECISION | BLOCKING — G6/GA | Legal/Security | OPEN | Keep |
-| Q-05 | Multi-node HA requirement and v1 posture | HYBRID DECISION | BLOCKING — G0 (v1 scope); POST-GA (HA feature) | Product/Architecture | OPEN | Revise |
+| Q-05 | Multi-node HA requirement and v1 posture | HYBRID DECISION | BLOCKING — G0 (state model); POST-GA (HA feature) | Product/Architecture | RESOLVED BY ADR-0021 — single-node v1 | Revise |
 | Q-06 | 200 Gbps measurement basis | ENGINEERING DECISION | BLOCKING — G1 | Performance/QA | PROPOSED | Revise |
 | Q-07 | 64-byte per-port vs aggregate target | ENGINEERING DECISION | BLOCKING — G1 | Performance/QA | PROPOSED | Revise |
 | Q-08 | Supported NIC list, firmware and DPDK | ENGINEERING DECISION | BLOCKING — G0 | Platform | PROPOSED | Revise |
 | Q-09 | SNMP enterprise number | OWNER DECISION | BLOCKING — G6 | Platform | OPEN | Change |
 | Q-10 | Durable log buffer technology | ENGINEERING DECISION | BLOCKING — G0 | Architecture | PROPOSED | Revise |
-| Q-11 | IPv6 scope: native core vs transition | HYBRID DECISION | BLOCKING — G3 | Product/IPv6 | OPEN | Change |
-| Q-12 | Stateful firewall roadmap | OWNER DECISION | POST-GA | Product/Security | DEFERRED | Keep |
+| Q-11 | IPv6 scope: native core vs transition | HYBRID DECISION | BLOCKING — G3 | Product/IPv6 | RESOLVED BY ADR-0022 — native dual-stack core | Change |
+| Q-12 | Stateful firewall roadmap | OWNER DECISION | POST-GA | Product/Security | RESOLVED BY ADR-0023 — stateless ACL v1; stateful deferred | Keep |
 | Q-13 | ML/AI features | OWNER DECISION | POST-GA | Product | DEFERRED | Keep |
 | Q-14 | Minimum hardware sizing | ENGINEERING DECISION | BLOCKING — G0 | Platform/Performance | PROPOSED | Revise |
 | Q-15 | Upgrade window and rollback | HYBRID DECISION | BLOCKING — G8 | SRE/Product | PROPOSED | Revise |
@@ -597,9 +597,9 @@ recommendations for the others are in `TECHNICAL_RECOMMENDATIONS.md`.
 | Owner | Questions requiring approval |
 |---|---|
 | Legal/Compliance | Q-01, Q-04, Q-25, Q-26, Q-27, Q-28 |
-| Product | Q-05, Q-11, Q-12, Q-13, Q-17 |
+| Product | Q-13, Q-17, Q-32, Q-33, Q-34, Q-37 |
 | Legal/Compliance + Performance + Product | Q-02 |
-| Product/Architecture | Q-24 |
+| Product/Architecture | Q-24, Q-39 |
 | Platform | Q-09 |
 | SRE + Product | Q-15 |
 | SRE + Legal/Compliance | Q-16 |
@@ -609,7 +609,7 @@ recommendations for the others are in `TECHNICAL_RECOMMENDATIONS.md`.
 | Product/Performance | Q-32 |
 | Product/Subscriber | Q-33 |
 | Product/Routing | Q-34 |
-| Product/Security | Q-35, Q-36 |
+| Product/Security | Q-36 |
 | Product/QoS | Q-37 |
 | Platform | Q-38 |
 | Product/Architecture/Security/QoS | Q-39 |
@@ -619,8 +619,11 @@ before release.
 
 ## 7. Decision log
 
-Resolved questions move to an ADR or the relevant design document with a date and owner. This file
-remains the backlog for unresolved inputs. A question is not resolved by editing a default.
+Q-05, Q-11 and Q-12 are resolved by accepted ADRs (ADR-0021, ADR-0022 and ADR-0023). Q-35 is the same
+stateful-firewall scope question and is resolved by ADR-0023. Q-31's 2 x 14 physical-core topology and
+Q-32's desired CPU objectives are owner-confirmed inputs, but their hardware/performance feasibility is
+not established. Recommended defaults for all remaining questions are consolidated in
+`DECISION_CLOSURE_PLAN.md`. A question is not approved merely because a recommendation was documented.
 
 ## Appendix A — Prior review record (2026-12-03, retained)
 
@@ -636,6 +639,7 @@ not an approval record.
 ## Related documents
 
 - `TECHNICAL_RECOMMENDATIONS.md` (VROUTER-VAL-004)
+- `DECISION_CLOSURE_PLAN.md` (VROUTER-VAL-005)
 - `DOCUMENTATION_VALIDATION.md`, `COMPLETENESS_MATRIX.md`
 - `../10-decisions/ADR_INDEX.md`
 - `../11-implementation/ACCEPTANCE_GATES.md`, `../11-implementation/IMPLEMENTATION_ROADMAP.md`
@@ -654,9 +658,12 @@ not an approval record.
 | Q-36 | What concurrent firewall-flow capacity and new-connection rate are required in addition to 100K subscribers? | OWNER | Product/Performance | Yes |
 | Q-37 | Is ingress shaping/queueing required in addition to UP ingress policing and DOWN egress HQoS? | OWNER | Product/QoS | Yes |
 
-Q-31 is partially resolved: the owner confirmed 2 sockets x 14 physical cores (28 total). Exact CPU SKU, RAM/DIMM population, SMT policy, BIOS/NUMA mode and NIC/PCIe placement remain open. Q-32 through Q-37 remain open; no defaults are approved. The 28-core CPU objectives remain aspirational until
-the hardware BOM and reproducible benchmarks close. Stateful firewall remains outside approved v1 scope
-until Q-35 and ADR-0024 are accepted.
+Q-31 is partially resolved: the owner confirmed 2 sockets x 14 physical cores (28 total). Exact CPU SKU,
+RAM/DIMM population, SMT policy, BIOS/NUMA mode and NIC/PCIe placement remain open. Q-32's desired CPU
+objectives are confirmed as owner targets, but remain aspirational and unverified. Q-33 through Q-39 have
+recommended engineering baselines in DECISION_CLOSURE_PLAN.md; they are not approved until the relevant
+owners ratify them. Q-35 is resolved by accepted ADR-0023: stateless ACL only in v1; ADR-0024 remains
+unapproved and stateful firewall remains excluded.
 
 
 ### Q-38 — Compact appliance NIC-to-socket and PCIe topology
