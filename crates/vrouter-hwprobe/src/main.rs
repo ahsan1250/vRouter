@@ -29,6 +29,8 @@ struct Args {
     matrix_envelope: Option<PathBuf>,
     #[arg(long, default_value = "/etc/vrouter/trust")]
     trusted_key_dir: PathBuf,
+    #[arg(long, default_value = "/var/lib/vrouter/hw-support-matrix-state.json")]
+    matrix_state: PathBuf,
 }
 
 fn main() -> Result<()> {
@@ -47,7 +49,11 @@ fn run_host(args: Args) -> Result<()> {
 
     let inventory = discovery::discover(&args.sysfs_root, &args.proc_root)?;
     let matrix = match args.matrix_envelope.as_deref() {
-        Some(path) => matrix::verify_envelope(path, &args.trusted_key_dir)?,
+        Some(path) => {
+            let verified = matrix::verify_envelope(path, &args.trusted_key_dir)?;
+            matrix::check_and_persist_generation(&verified, &args.matrix_state)?;
+            verified
+        }
         None => matrix::MatrixMetadata::not_installed(),
     };
     let generation = snapshot::next_generation(&args.output);
