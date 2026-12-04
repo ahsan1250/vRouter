@@ -1,7 +1,7 @@
 # QoS Subsystem
 
 > Document ID: VROUTER-SS-QOS-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Scope
 
@@ -153,4 +153,7 @@ The initial contract requires one unambiguous authoritative Filter-Id per sessio
 immutable versioned policy handles at session activation; never do a string/database/RADIUS lookup per
 packet. CoA stages both directions and swaps one generation atomically. If either side fails, retain
 the complete old bundle and NAK; partial directional updates are prohibited. See
-`RADIUS_FILTER_ID_POLICY_MODEL.md` and `QOS_POLICY_NAMING_STANDARD.md`.
+`RADIUS_FILTER_ID_POLICY_MODEL.md` and `POLICY_PRECEDENCE.md`.
+
+
+Policy conflict resolution and the proposed class-selection order are documented in `POLICY_PRECEDENCE.md`; owner approval remains pending (Q-39).
