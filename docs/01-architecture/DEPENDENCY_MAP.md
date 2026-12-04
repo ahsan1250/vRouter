@@ -55,18 +55,28 @@ flowchart LR
 
 ## 3. Startup order
 
+Hardware discovery has a host-only preflight phase and a VPP-runtime phase. The same Rust
+`vrouter-hwprobe` binary runs in two systemd modes so NIC admission is decided before forwarding.
+
 | Order | Unit | Waits for | Readiness signal |
 |---:|---|---|---|
-| 1 | `vrouter-dp` | hugepages, IOMMU, NIC binding | ports up, stats segment, API socket |
-| 2 | `postgresql` | storage | `pg_isready` |
-| 3 | `vrouter-config` | `vrouter-dp`, PostgreSQL | config loaded, generation N |
-| 4 | `vrouter-routing` | `vrouter-config` | RIB initialized, FIB reconciled |
-| 5 | `vrouter-subscriber` | `vrouter-config` | pools loaded, sessions restored |
-| 6 | `vrouter-policy` | `vrouter-config` | policy objects loaded, NAT reconciled |
-| 7 | `redpanda`, `clickhouse`, `victoriametrics` | storage | service-specific health |
-| 8 | `vrouter-telemetry` | `vrouter-dp`, metrics backends | counters flowing |
-| 9 | `vrouter-log` | broker, ClickHouse | consumer lag within bound |
-| 10 | `vrouter-api` | all critical services | health gate passes |
+| 1 | `vrouter-hwprobe-preflight` | kernel sysfs/netlink, signed support matrix | Host PCI/CPU/NUMA snapshot; only exact preflight-approved NICs listed |
+| 2 | `vrouter-dp` | hugepages, IOMMU, host preflight | VPP API/plugin available; forwarding admission held |
+| 3 | `vrouter-hwprobe` runtime phase | VPP binary API socket and `vrouter-hwcap` plugin | Exact DPDK runtime tuple validated; final hwcaps snapshot published |
+| 4 | `vrouter-dp` ready | runtime hardware admission | Only supported ports enabled; stats/API ready |
+| 5 | `postgresql` | storage | `pg_isready` |
+| 6 | `vrouter-config` | hardware-ready `vrouter-dp`, PostgreSQL | config loaded, generation N |
+| 7 | `vrouter-routing` | `vrouter-config` | RIB initialized, FIB reconciled |
+| 8 | `vrouter-subscriber` | `vrouter-config` | pools loaded, sessions restored |
+| 9 | `vrouter-policy` | `vrouter-config` | policy objects loaded, NAT reconciled |
+| 10 | `redpanda`, `clickhouse`, `victoriametrics` | storage | service-specific health |
+| 11 | `vrouter-telemetry` | `vrouter-dp`, metrics backends | counters flowing |
+| 12 | `vrouter-log` | broker, ClickHouse | consumer lag within bound |
+| 13 | `vrouter-api` | all critical services | health gate passes |
+
+The preflight phase is read-only and cannot bind or configure a NIC. The runtime phase reads DPDK
+capabilities through VPP; it never starts a second DPDK EAL against VPP-owned devices. Candidate,
+unvalidated and unsupported adapters are excluded from production dataplane attach.
 
 ## 4. Runtime call matrix
 
