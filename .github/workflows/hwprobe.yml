@@ -21,6 +21,8 @@ on:
       - "docs/01-architecture/hwcaps-v1.schema.json"
       - "docs/01-architecture/support-matrix-v1.schema.json"
       - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
+      - "docs/12-validation/DOCUMENTATION_VALIDATION.md"
+      - "docs/README.md"
       - "vpp-plugin/**"
       - ".github/workflows/hwprobe.yml"
   workflow_dispatch:
