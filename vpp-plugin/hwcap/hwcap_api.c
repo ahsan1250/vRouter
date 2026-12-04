@@ -53,6 +53,7 @@ vl_api_hwcap_dump_t_handler(vl_api_hwcap_dump_t *mp)
         clib_memcpy(reply->pci_bdf, ports[i].pci_bdf, sizeof(reply->pci_bdf));
         clib_memcpy(reply->device_name, ports[i].device_name, sizeof(reply->device_name));
         clib_memcpy(reply->driver_name, ports[i].driver_name, sizeof(reply->driver_name));
+        clib_memcpy(reply->dpdk_pmd, ports[i].dpdk_pmd, sizeof(reply->dpdk_pmd));
         clib_memcpy(reply->dpdk_version, ports[i].dpdk_version, sizeof(reply->dpdk_version));
         reply->pci_bdf_known = ports[i].pci_bdf_known;
         reply->link_state_known = ports[i].link_state_known;
