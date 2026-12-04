@@ -163,3 +163,33 @@ Still required: OpenAPI 3.1 parser/linter validation, `protoc` compilation of al
 validation, API catalog parity, and cross-document link/consistency checks. Do not mark this
 expansion validated until those checks pass. No source code, generated stubs, service implementation
 or runtime tests were added.
+
+
+## 5.6 NIC support envelope and contract-validation automation (2026-12-04)
+
+The project owner confirmed the standard PCIe NIC vendor envelope as Intel and NVIDIA/Mellanox,
+with DPDK-supported port-rate classes of 10G, 25G, 40G, 100G, 200G and 400G. This is not a blanket
+SKU certification. The exact model, firmware/NVM/DDP, kernel/RDMA driver, PMD, DPDK/VPP release,
+PCIe negotiated width, NUMA locality, queues, optics and offloads must pass per-SKU qualification.
+400G is a NVIDIA/Mellanox candidate class; Intel E830 is a 200G candidate family. The hardware
+capability REST/gRPC contracts now expose structured NIC identity, port speeds, PMD/binding mode,
+PCIe/NUMA details and qualification status.
+
+The RADIUS group v1 design approval (Q-40) was explicitly recorded by project-owner direction on
+2026-12-04. The v1 design fixes one auth and one accounting endpoint per group, IP-literal endpoints,
+attachment-scoped 802.1Q/QinQ matches, no implicit default group, session pinning, global Filter-ID
+semantics, and auth-endpoint-only CoA/Disconnect authorization. Formal schema validation is a
+separate engineering evidence gate; Q-40 owner approval does not authorize source implementation.
+
+A repeatable workflow was added at `.github/workflows/contracts.yml` with:
+- OpenAPI 3.1 parser/validator execution.
+- Compilation of all 14 protobuf files with `protoc`.
+- Buf lint and protobuf breaking-change checks against the push base.
+- OpenAPI breaking-change comparison against the push base using `oasdiff`.
+
+**Execution status: configured, not yet observed passing.** The repository's Actions API currently
+reports zero runs for this workflow. Therefore OpenAPI validation, protobuf compilation and
+compatibility checks must not be marked passed until a workflow run produces green results. The
+workflow is intended to run on contract pushes and pull requests; if repository Actions policy or
+permissions suppress the run, an authorized maintainer must dispatch/enable it and attach the run
+URL to this record.
