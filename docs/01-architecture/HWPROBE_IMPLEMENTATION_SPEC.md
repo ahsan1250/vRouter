@@ -75,18 +75,24 @@ availability flag.
 
 ### 3.3 Snapshot and reconciliation
 
-1. Collect host inventory and support-matrix version/digest.
-2. Start or query VPP; collect DPDK/PMD runtime inventory.
-3. Join records by exact PCI BDF and physical-port mapping, never by interface name alone.
-4. Validate duplicate/missing BDFs, port mapping ambiguity, stale data and version mismatches.
-5. Match each device against exact matrix identity and complete compatibility tuple.
-6. Assign status and explicit reasons at adapter and per-port level.
-7. Atomically write the JSON snapshot using temp file + fsync + rename.
-8. Publish the same snapshot through the Rust hardware service and telemetry.
-9. Re-run on boot, VPP restart, device hotplug/reset, link/firmware/driver change, and explicit
-   administrator rescan. A periodic low-frequency reconciliation detects stale observations.
+1. **Host preflight mode:** collect PCI/CPU/NUMA/driver/firmware facts and verify the signed release
+   support matrix before VPP can claim a forwarding NIC.
+2. Atomically write `/run/vrouter/hwcaps-host.json`; this provisional host snapshot is not a
+   dataplane-ready state.
+3. Start VPP only with the exact preflight-approved BDF allow-list; keep forwarding admission held.
+4. **Runtime mode:** query the VPP-owned `vrouter-hwcap` plugin for DPDK/PMD runtime facts.
+5. Join host and runtime records by exact PCI BDF and physical-port mapping, never by interface name alone.
+6. Validate duplicate/missing BDFs, port mapping ambiguity, stale data and version mismatches.
+7. Match each device against exact matrix identity and complete compatibility tuple; assign adapter
+   and per-port status plus explicit reasons.
+8. Atomically write `/run/vrouter/hwcaps.json` using temp file + fsync + rename, then return the
+   final qualified BDF/port allow-list to `vrouter-dp` for forwarding admission.
+9. Publish the same final snapshot through the Rust hardware service and telemetry.
+10. Re-run on boot, VPP restart, device hotplug/reset, link/firmware/driver change, and explicit
+    administrator rescan. A periodic low-frequency reconciliation detects stale observations.
 
-Snapshot path: `/run/vrouter/hwcaps.json` (runtime-only; regenerated after reboot).
+`/run/vrouter/hwcaps-host.json` is the host-only preflight snapshot. `/run/vrouter/hwcaps.json` is
+ the final runtime-qualified snapshot; both are runtime-only and regenerated after reboot.
 Persistent qualification evidence belongs under the support/evidence store, not in `/run`.
 
 ## 4. Hardware snapshot model
@@ -148,7 +154,9 @@ remain unbound to the vRouter dataplane by default. No automatic fallback to a d
 driver binding or reduced feature set is permitted.
 
 The probe is read-only. It never rebinds devices, flashes firmware, loads DDP, changes FEC/autoneg,
-creates VFs, configures queues, changes offloads or resets a NIC. A separate privileged provisioning
+creates VFs, configures queues, changes offloads or resets a NIC. The preflight systemd mode must
+complete before `vrouter-dp`; the runtime mode starts after VPP exposes its binary API. The VPP
+process may be alive while forwarding admission is held. A separate privileged provisioning
 workflow may perform those actions after explicit operator approval and audit.
 
 ## 6. Driver-specific rules
