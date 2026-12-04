@@ -49,8 +49,8 @@
 | api.aaa.radiusGroups.list | GET /aaa/radius-groups | Subscriber/AAA | viewer | No | 60/min |
 | api.aaa.radiusGroups.get | GET /aaa/radius-groups/{name} | Subscriber/AAA | viewer | No | 120/min |
 | api.aaa.radiusGroups.create | POST /aaa/radius-groups | Subscriber/AAA | engineer | Yes | 10/min |
-| api.aaa.radiusGroups.update | PUT /aaa/radius-groups/{name} | Subscriber/AAA | engineer | Yes | 10/min |
-| api.aaa.radiusGroups.delete | DELETE /aaa/radius-groups/{name} | Subscriber/AAA | engineer | Yes | 10/min |
+| api.aaa.radiusGroups.update | PUT /aaa/radius-groups/{name} (expected_generation) | Subscriber/AAA | engineer | Yes | 10/min |
+| api.aaa.radiusGroups.delete | DELETE /aaa/radius-groups/{name}?expected_generation=... | Subscriber/AAA | engineer | Yes | 10/min |
 | api.aaa.radiusGroups.test | POST /aaa/radius-groups/{name}/test | Subscriber/AAA | engineer | Yes | 6/min |
 | api.nat.listTranslations | GET /nat/translations | NAT | viewer | No | 60/min |
 | api.nat.getCgnatBindings | GET /nat/cgnat/bindings | NAT | viewer | No | 60/min |
