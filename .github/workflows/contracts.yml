@@ -12,6 +12,8 @@ on:
       - "docs/01-architecture/nic-candidate-matrix.yaml"
       - "docs/01-architecture/hwcaps-v1.schema.json"
       - "docs/01-architecture/hwcaps-v1.example.json"
+      - "docs/01-architecture/support-matrix-v1.schema.json"
+      - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
       - "docs/00-overview/PRODUCT_REQUIREMENTS.md"
       - ".github/workflows/contracts.yml"
   pull_request:
@@ -19,6 +21,10 @@ on:
       - "docs/03-interfaces/openapi/**"
       - "docs/03-interfaces/protobuf/**"
       - "docs/01-architecture/HARDWARE_ABSTRACTION.md"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "docs/01-architecture/hwcaps-v1.example.json"
+      - "docs/01-architecture/support-matrix-v1.schema.json"
+      - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
       - "docs/00-overview/PRODUCT_REQUIREMENTS.md"
       - ".github/workflows/contracts.yml"
   workflow_dispatch:
