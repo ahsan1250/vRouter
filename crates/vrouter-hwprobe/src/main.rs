@@ -256,7 +256,8 @@ fn run_admission_check(args: Args) -> Result<()> {
     let generated_at = chrono::DateTime::parse_from_rfc3339(generated_at)
         .context("runtime snapshot generated_at is not RFC3339")?;
     let age = chrono::Utc::now().signed_duration_since(generated_at.with_timezone(&chrono::Utc));
-    if age.num_seconds() < -5 || age.num_seconds() > args.max_snapshot_age_seconds as i64 {
+    let max_age = args.max_snapshot_age_seconds.min(i64::MAX as u64) as i64;
+    if age.num_seconds() < -5 || age.num_seconds() > max_age {
         bail!("runtime admission snapshot is stale or has a future timestamp");
     }
 
@@ -276,4 +277,21 @@ fn run_admission_check(args: Args) -> Result<()> {
 
     println!("forwarding admission verified for {} exact PCI BDF(s)", expected.len());
     Ok(())
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_only_canonical_pci_bdfs() {
+        assert!(valid_pci_bdf("0000:3b:00.0"));
+        assert!(valid_pci_bdf("ffff:ff:1f.7"));
+        assert!(!valid_pci_bdf("0000:3b:20.0"));
+        assert!(!valid_pci_bdf("0000:3b:00.8"));
+        assert!(!valid_pci_bdf("3b:00.0"));
+        assert!(!valid_pci_bdf("0000:3b:00"));
+        assert!(!valid_pci_bdf("0000:3b:00.0/"));
+    }
 }
