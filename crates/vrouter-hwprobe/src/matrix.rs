@@ -135,7 +135,7 @@ pub fn check_and_persist_generation(matrix: &MatrixMetadata, state_path: &Path) 
     let parent = state_path.parent().context("anti-rollback state path has no parent")?;
     fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
     let lock_path = state_path.with_extension("lock");
-    let lock_file = fs::OpenOptions::new().read(true).write(true).create(true).open(&lock_path)
+    let lock_file = fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(&lock_path)
         .with_context(|| format!("open support-matrix state lock {}", lock_path.display()))?;
     lock_file.lock_exclusive().context("lock support-matrix anti-rollback state")?;
 
