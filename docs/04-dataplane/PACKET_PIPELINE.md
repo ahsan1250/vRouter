@@ -248,3 +248,22 @@ needed for accounting.
 - `SESSION_LOOKUP.md`, `FIB_DESIGN.md`
 - `../01-architecture/DATAPLANE_ARCHITECTURE.md`
 - `../05-performance/CPU_BUDGET.md`
+
+---
+
+## 8. Directional policy and ASN classification clarification
+
+Both subscriber UP and DOWN policies are resolved at session installation. UP means subscriber-to-
+network ingress and applies ingress policing/classification; DOWN means network-to-subscriber egress
+and applies shaping/HQoS. Ingress queueing is a separate capability and is not implied by policing.
+Never infer subscriber direction from physical NIC RX/TX naming.
+
+RADIUS Filter-Id resolves to immutable UP/DOWN handles; no per-packet string, RADIUS, API or database
+lookup. ASN classification is derived from a generation-tagged prefix-to-origin-AS map built from the
+accepted BGP RIB. The packet path uses a compact classification result; it must not parse AS_PATH or
+query the RIB per packet. Handle MOAS, anycast/CDN, unknown origins, route withdrawals and VRF scope
+explicitly. ASN is not an application identity or security trust assertion.
+
+Share parsed tuple, VRF, subscriber, ASN class, firewall decision, NAT binding and QoS class metadata
+across stages; avoid repeated parsing and independent duplicate classification. See the proposed ASN
+and firewall architecture documents.
