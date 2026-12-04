@@ -81,8 +81,11 @@ The current compact-appliance study uses an owner-confirmed CPU topology of **2 
 physical cores = 28 physical cores total**. This confirms the core topology only; the exact CPU SKU,
 memory population, exact NIC SKUs, PCIe layout and NIC-to-NUMA mapping remain open platform inputs.
 The selected NIC vendor envelope is standard Intel and NVIDIA/Mellanox PCIe Ethernet adapters using
-DPDK PMDs, across 10G/25G/40G/100G/200G/400G port-rate classes. This is not a certification of every
-adapter or a throughput guarantee; exact SKU/firmware/driver/PMD/PCIe/NUMA qualification is mandatory.
+DPDK PMDs, across 10G/25G/40G/100G/200G/400G port-rate classes. Exact candidate SKUs and the NIC-Q-001..014
+qualification plan are documented in [NIC Qualification Matrix](docs/01-architecture/NIC_QUALIFICATION_MATRIX.md).
+The Rust hardware inventory design and per-port API contract are documented in
+[HWPROBE Implementation Specification](docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md). No SKU is
+certified until its exact PCI/firmware/driver/PMD/VPP/PCIe/NUMA tuple passes qualification.
 
 The compact-profile target under study is:
 
