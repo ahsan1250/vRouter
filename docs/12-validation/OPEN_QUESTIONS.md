@@ -9,7 +9,7 @@ declare the architecture complete.
 
 ## 1. Purpose
 
-This is the single backlog for unresolved design inputs. It now tracks Q-01 through Q-40 across compliance,
+This is the single backlog for unresolved design inputs. It tracks Q-01 through Q-40, including resolved decisions, across compliance,
 IPv6, performance, hardware, event pipeline, HA, operations, interoperability, subscriber policy, ASN
 classification and firewall scope. The previous review record is retained in Appendix A.
 
