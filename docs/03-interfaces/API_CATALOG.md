@@ -105,3 +105,17 @@
 - `SERVICE_CONTRACTS.md`, `INTERNAL_APIS.md`, `EVENT_CATALOG.md`
 - `REST_API_SPECIFICATION.md`, `GRPC_SPECIFICATION.md`, `ERROR_CODE_REGISTRY.md`
 - `openapi/vrouter-v1.yaml`, `protobuf/`
+
+
+## RADIUS group management API (proposed)
+
+| Operation | Method/path | Purpose |
+|---|---|---|
+| `api.aaa.radiusGroups.list` | GET `/aaa/radius-groups` | List named groups and health summary |
+| `api.aaa.radiusGroups.get` | GET `/aaa/radius-groups/{name}` | Read endpoint and VLAN-match configuration (secrets redacted) |
+| `api.aaa.radiusGroups.create` | POST `/aaa/radius-groups` | Create group with auth/acct endpoints and VLAN matches |
+| `api.aaa.radiusGroups.update` | PUT `/aaa/radius-groups/{name}` | Update group; validate match conflicts |
+| `api.aaa.radiusGroups.delete` | DELETE `/aaa/radius-groups/{name}` | Delete only when no active references or with explicit safe handling |
+| `api.aaa.radiusGroups.test` | POST `/aaa/radius-groups/{name}/test` | Test auth or accounting endpoint |
+
+These are proposed API resources, not yet added to the OpenAPI contract. API and protobuf schemas must be updated together before implementation.
