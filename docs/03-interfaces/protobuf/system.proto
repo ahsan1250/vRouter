@@ -61,12 +61,54 @@ message ListProcessesResponse {
   repeated Process items = 1;
 }
 
+enum NicSupportStatus {
+  NIC_SUPPORT_STATUS_UNSPECIFIED = 0;
+  NIC_SUPPORT_STATUS_SUPPORTED = 1;
+  NIC_SUPPORT_STATUS_SUPPORTED_WITH_LIMITS = 2;
+  NIC_SUPPORT_STATUS_CANDIDATE = 3;
+  NIC_SUPPORT_STATUS_UNVALIDATED = 4;
+  NIC_SUPPORT_STATUS_UNSUPPORTED = 5;
+}
+
+enum NicBindingMode {
+  NIC_BINDING_MODE_UNSPECIFIED = 0;
+  NIC_BINDING_MODE_VFIO_PCI = 1;
+  NIC_BINDING_MODE_UIO = 2;
+  NIC_BINDING_MODE_MLX5_BIFURCATED = 3;
+}
+
+message NicCapability {
+  string vendor = 1;
+  string model = 2;
+  string pci_bdf = 3;
+  string pci_device_id = 4;
+  uint32 port_count = 5;
+  repeated uint32 supported_port_speeds_gbps = 6;
+  repeated uint32 negotiated_port_speeds_gbps = 7;
+  uint32 pcie_generation = 8;
+  uint32 pcie_lanes = 9;
+  uint32 numa_node = 10;
+  string kernel_driver = 11;
+  string driver_version = 12;
+  string dpdk_pmd = 13;
+  string dpdk_version = 14;
+  string vpp_version = 15;
+  NicBindingMode binding_mode = 16;
+  string firmware_version = 17;
+  uint32 rx_queues = 18;
+  uint32 tx_queues = 19;
+  repeated string offloads = 20;
+  NicSupportStatus support_status = 21;
+  string qualification_record = 22;
+}
+
 message Hardware {
   string platform = 1;
   string cpu = 2;
   uint64 memory_bytes = 3;
-  repeated string nics = 4;
+  repeated string nics = 4; // Legacy display field; nic_capabilities is authoritative.
   string support_status = 5;
+  repeated NicCapability nic_capabilities = 6;
 }
 
 message DataplaneStats {
