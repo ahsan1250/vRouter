@@ -58,7 +58,7 @@ impl VppApiClient {
                 let _ = child.kill();
                 let _ = child.wait();
                 let _ = stdout_reader.join();
-                let (_, error_bytes) = stderr_reader.join()
+                let (_, error_bytes, _) = stderr_reader.join()
                     .unwrap_or_else(|_| (Ok(0), Vec::new(), false));
                 bail!(
                     "VPP binary API request timed out after {:?}: {}",
