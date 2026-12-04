@@ -7,6 +7,9 @@ on:
       - "docs/03-interfaces/openapi/**"
       - "docs/03-interfaces/protobuf/**"
       - "docs/01-architecture/HARDWARE_ABSTRACTION.md"
+      - "docs/01-architecture/NIC_QUALIFICATION_MATRIX.md"
+      - "docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md"
+      - "docs/01-architecture/nic-candidate-matrix.yaml"
       - "docs/00-overview/PRODUCT_REQUIREMENTS.md"
       - ".github/workflows/contracts.yml"
   pull_request:
@@ -50,6 +53,34 @@ jobs:
 
       - name: Validate OpenAPI 3.1
         run: openapi-spec-validator docs/03-interfaces/openapi/vrouter-v1.yaml
+
+      - name: Validate machine-readable NIC candidate matrix
+        run: |
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+
+          path = Path("docs/01-architecture/nic-candidate-matrix.yaml")
+          matrix = yaml.safe_load(path.read_text())
+          assert matrix["schema"] == "vrouter.nic-candidate-matrix/v1"
+          assert matrix["status"] == "candidate_inventory_only"
+          assert matrix["qualification_policy"]["candidate_dataplane_attach_allowed"] is False
+          devices = matrix["devices"]
+          assert devices, "NIC candidate list must not be empty"
+          allowed_speeds = {10, 25, 40, 50, 100, 200, 400}
+          seen = set()
+          for item in devices:
+              sku = item["product_sku"]
+              assert sku not in seen, f"duplicate SKU: {sku}"
+              seen.add(sku)
+              assert item["vendor"] in {"Intel", "NVIDIA"}
+              assert item["qualification_status"] == "candidate"
+              assert item["allow_dataplane_attach"] is False
+              assert set(item["candidate_port_speeds_gbps"]) <= allowed_speeds
+              assert item["pci_identity"]["status"] == "capture_from_physical_adapter"
+              assert item["source_refs"]
+          print(f"Validated {len(devices)} candidate NIC SKUs; none is production-approved.")
+          PY
 
       - name: Install Protocol Buffers compiler
         run: |
