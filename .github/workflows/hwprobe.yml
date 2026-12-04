@@ -1,0 +1,44 @@
+name: Hardware probe build and tests
+
+on:
+  push:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/vrouter-hwprobe/**"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "vpp-plugin/**"
+      - ".github/workflows/hwprobe.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/vrouter-hwprobe/**"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "vpp-plugin/**"
+      - ".github/workflows/hwprobe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hwprobe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust hwprobe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Unit and schema tests
+        run: cargo test --workspace --all-targets
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
