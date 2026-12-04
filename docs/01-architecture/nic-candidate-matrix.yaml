@@ -43,7 +43,8 @@ devices:
     product_sku: X710-DA2
     port_count: 2
     pmd: i40e
-    candidate_port_speeds_gbps: [1, 10]
+    candidate_port_speeds_gbps: [10]
+    additional_lower_speed_modes_gbps: [1]
     pcie:
       generation: 3
       lanes: 8
@@ -67,7 +68,8 @@ devices:
     product_sku: XXV710-DA2
     port_count: 2
     pmd: i40e
-    candidate_port_speeds_gbps: [1, 10, 25]
+    candidate_port_speeds_gbps: [10, 25]
+    additional_lower_speed_modes_gbps: [1]
     pcie:
       generation: 3
       lanes: 8
