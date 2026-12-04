@@ -75,7 +75,10 @@ hwcap_dpdk_snapshot(hwcap_port_t *ports, uint32_t capacity, uint32_t *count)
         if (pmd != NULL && strncmp(pmd, "net_", 4) == 0)
             pmd += 4;
         copy_text(out->dpdk_pmd, sizeof(out->dpdk_pmd), pmd);
-        copy_text(out->dpdk_version, sizeof(out->dpdk_version), rte_version());
+        const char *dpdk_version = rte_version();
+        if (dpdk_version != NULL && strncmp(dpdk_version, "DPDK ", 5) == 0)
+            dpdk_version += 5;
+        copy_text(out->dpdk_version, sizeof(out->dpdk_version), dpdk_version);
         out->max_rx_queues = info.max_rx_queues;
         out->max_tx_queues = info.max_tx_queues;
         out->speed_capa = info.speed_capa;
