@@ -196,8 +196,8 @@ workflow may perform those actions after explicit operator approval and audit.
 | Matrix signature/digest invalid | Reject matrix; retain last-known-good only if policy permits; do not promote new devices | `VR-HW-1106` |
 | Host/DPDK BDF join ambiguous | Mark inventory incomplete; refuse affected device | `VR-HW-1107` |
 | Required DPDK runtime data unavailable | Mark runtime state unknown; no production attach | `VR-HW-1108` |
-| PCIe link below qualified minimum | Mark limited/unsupported per exact row; alarm | `VR-HW-1201` |
-| NUMA node unknown | Do not claim locality; apply row-specific deny/limit | `VR-HW-1202` |
+| PCIe link below qualified minimum | Mark limited/unsupported per exact row; alarm | `VR-HW-1202` |
+| NUMA node unknown | Do not claim locality; apply row-specific deny/limit | `VR-HW-1203` |
 | Stale snapshot | Alarm and fail startup if age exceeds configured policy | `VR-HW-1109` |
 
 New error codes must be registered in `docs/03-interfaces/ERROR_CODE_REGISTRY.md` before
