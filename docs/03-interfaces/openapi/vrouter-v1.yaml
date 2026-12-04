@@ -470,7 +470,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/RadiusGroupWrite"}
+            schema: {$ref: "#/components/schemas/RadiusGroupUpdate"}
       responses:
         "200":
           description: Group updated in candidate configuration
@@ -484,9 +484,14 @@ paths:
     delete:
       operationId: deleteRadiusGroup
       tags: [aaa]
+      parameters:
+        - name: expected_generation
+          in: query
+          required: true
+          schema: {type: integer, format: int64, minimum: 0}
       responses:
         "204":
-          description: Group deleted from candidate configuration; active-session pinning is preserved
+          description: Group deleted from candidate configuration only when no active sessions reference it
         "404": {$ref: "#/components/responses/Error"}
         "409": {$ref: "#/components/responses/Error"}
         default: {$ref: "#/components/responses/Error"}
@@ -1393,6 +1398,22 @@ components:
           items: {$ref: "#/components/schemas/RadiusVlanMatch"}
       additionalProperties: false
       description: Secret values are not accepted; provide a secret_ref or tls_profile reference.
+    RadiusGroupUpdate:
+      type: object
+      required: [name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches, expected_generation]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"}
+        authentication: {$ref: "#/components/schemas/RadiusServerEndpoint"}
+        accounting: {$ref: "#/components/schemas/RadiusServerEndpoint"}
+        authentication_settings: {$ref: "#/components/schemas/RadiusAuthenticationSettings"}
+        accounting_settings: {$ref: "#/components/schemas/RadiusAccountingSettings"}
+        vlan_matches:
+          type: array
+          minItems: 1
+          items: {$ref: "#/components/schemas/RadiusVlanMatch"}
+        expected_generation: {type: integer, format: int64, minimum: 0}
+      additionalProperties: false
+      description: Full replacement of the named group at the supplied expected configuration generation.
     RadiusGroupTestRequest:
       type: object
       required: [endpoint]
