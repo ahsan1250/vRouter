@@ -81,7 +81,7 @@ jobs:
           BASELINE_SHA: 430438f64537ec3541dcfeaed7b3bd2dcc51dca30fa6cc2bddc32c9cb94d67e9
         run: |
           set -euo pipefail
-          buf breaking . --against ".git#ref=${BASELINE_SHA},subdir=docs/03-interfaces/protobuf"
+          buf breaking . --against "https://github.com/ahsan1250/vRouter/archive/${BASELINE_SHA}.zip#strip_components=1,subdir=docs/03-interfaces/protobuf"
 
       - name: Check protobuf compatibility against change base
         if: github.event_name == 'push' || github.event_name == 'pull_request'
@@ -90,7 +90,7 @@ jobs:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          buf breaking . --against ".git#ref=${BASE_SHA},subdir=docs/03-interfaces/protobuf"
+          buf breaking . --against "https://github.com/ahsan1250/vRouter/archive/${BASE_SHA}.zip#strip_components=1,subdir=docs/03-interfaces/protobuf"
 
       - name: Set up Go for OpenAPI compatibility checker
         uses: actions/setup-go@v5
