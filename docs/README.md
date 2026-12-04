@@ -77,8 +77,8 @@ See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 ## Next step
 
 Resolve the blocking questions in [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) and obtain owner
-approvals. Do not start G0 until Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24 are approved and the owner
-decisions in section 6 of that document are recorded. The technical analysis is in
+approvals. For the compact 2 x 14 appliance profile, also resolve Q-31 through Q-39 (Q-31 core topology is partially resolved) and the owner
+decisions in section 6 of that document are recorded. Review POLICY_PRECEDENCE.md before approving cross-domain QoS/security behavior. The technical analysis is in
 [TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md).
 
 ## License
