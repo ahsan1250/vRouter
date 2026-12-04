@@ -5,7 +5,7 @@
 
 ## 1. Design goals
 
-The complete vRouter control plane is written in Rust. There are no C/C++ control-plane services. This applies to every service listed in this document, the API gateway, CLI, hardware-probe orchestration and dp-agent. It must:
+The complete vRouter control plane is written in Rust. There are no C/C++ control-plane services. Hardware inventory normalization, matrix verification and qualification status are Rust-owned; a narrow read-only C plugin inside VPP exposes DPDK ethdev facts only. This applies to every service listed in this document, the API gateway, CLI, hardware-probe orchestration and dp-agent. It must:
 
 - own all authoritative state and survive dataplane restarts;
 - serialize state changes through a single writer per object;
@@ -42,6 +42,7 @@ All control-plane business logic, state machines, protocol control, management e
 | Event Manager | `vrouter-telemetry` | Event bus fan-out, subscriptions | `EventService` | All domain events |
 | Telemetry Manager | `vrouter-telemetry` | Counters, histograms, alarms, SNMP | `TelemetryService` | `telemetry.*` |
 | System Health Manager | `vrouter-telemetry` | Health gates, watchdog, resource alarms | `SystemService` | `system.health.*` |
+| Hardware Inventory Manager | `vrouter-hwprobe` | Host/PCI/NUMA inventory, signed support matrix, DPDK/VPP runtime capability join and hardware snapshot | `SystemService.GetHardware` | `system.hardware.inventory.*` |
 | Compliance Logger | `vrouter-log` | Session/NAT logs, lookup index, integrity | `AuditService` | `compliance.record.*` |
 
 ## 4. Concurrency model
