@@ -14,6 +14,7 @@ typedef struct {
     char pci_bdf[HWCAP_BDF_LEN];
     char device_name[HWCAP_NAME_LEN];
     char driver_name[HWCAP_DRIVER_LEN];
+  char dpdk_pmd[16];
     char dpdk_version[HWCAP_VERSION_LEN];
     uint32_t max_rx_queues;
     uint32_t max_tx_queues;
