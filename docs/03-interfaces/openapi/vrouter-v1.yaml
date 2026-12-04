@@ -24,6 +24,7 @@ tags:
   - name: interfaces
   - name: routing
   - name: subscribers
+  - name: aaa
   - name: nat
   - name: qos
   - name: acl
@@ -406,6 +407,110 @@ paths:
                   items:
                     type: array
                     items: {$ref: "#/components/schemas/Pool"}
+        default: {$ref: "#/components/responses/Error"}
+  /aaa/radius-groups:
+    get:
+      operationId: listRadiusGroups
+      tags: [aaa]
+      parameters:
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: Named RADIUS groups; endpoint secrets are never returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/RadiusGroup"}
+                  cursor: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      operationId: createRadiusGroup
+      tags: [aaa]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RadiusGroupWrite"}
+      responses:
+        "201":
+          description: Group created in candidate configuration
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RadiusGroup"}
+        "409": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+  /aaa/radius-groups/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"}
+    get:
+      operationId: getRadiusGroup
+      tags: [aaa]
+      responses:
+        "200":
+          description: Named RADIUS group; endpoint secrets are redacted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RadiusGroup"}
+        "404": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      operationId: updateRadiusGroup
+      tags: [aaa]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RadiusGroupWrite"}
+      responses:
+        "200":
+          description: Group updated in candidate configuration
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RadiusGroup"}
+        "404": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
+        "422": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      operationId: deleteRadiusGroup
+      tags: [aaa]
+      responses:
+        "204":
+          description: Group deleted from candidate configuration; active-session pinning is preserved
+        "404": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
+        default: {$ref: "#/components/responses/Error"}
+  /aaa/radius-groups/{name}/test:
+    post:
+      operationId: testRadiusGroupEndpoint
+      tags: [aaa]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RadiusGroupTestRequest"}
+      responses:
+        "200":
+          description: Endpoint diagnostic result; this does not authenticate a subscriber
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RadiusGroupTestResult"}
+        "404": {$ref: "#/components/responses/Error"}
         default: {$ref: "#/components/responses/Error"}
   /nat/translations:
     get:
@@ -1156,6 +1261,152 @@ components:
               action: {type: string}
               match: {type: string}
               counters: {type: object, additionalProperties: true}
+    RadiusServerEndpoint:
+      type: object
+      description: RADIUS endpoint; the secret itself is never accepted or returned by this API.
+      required: [address, port]
+      properties:
+        address:
+          type: string
+          description: IPv4 or IPv6 literal. Hostname resolution behavior is not part of this contract.
+          oneOf:
+            - {type: string, format: ipv4}
+            - {type: string, format: ipv6}
+        port: {type: integer, minimum: 1, maximum: 65535}
+        secret_ref:
+          type: string
+          minLength: 1
+          description: Reference to a secret stored in the appliance secret manager.
+        tls_profile:
+          type: string
+          minLength: 1
+          description: Reference to an approved RADIUS-over-TLS security profile, if enabled by the platform.
+      oneOf:
+        - required: [secret_ref]
+        - required: [tls_profile]
+    RadiusAuthenticationSettings:
+      type: object
+      required: [timeout_ms, retries]
+      properties:
+        timeout_ms: {type: integer, minimum: 100, maximum: 60000}
+        retries: {type: integer, minimum: 0, maximum: 10}
+    RadiusAccountingSettings:
+      type: object
+      required: [timeout_ms, retry_policy]
+      properties:
+        timeout_ms: {type: integer, minimum: 100, maximum: 60000}
+        retry_policy:
+          type: string
+          enum: [bounded_exponential]
+          description: Retries are backed by the durable local accounting WAL/spool.
+    VlanRange:
+      type: object
+      required: [first, last]
+      properties:
+        first: {type: integer, minimum: 1, maximum: 4094}
+        last: {type: integer, minimum: 1, maximum: 4094}
+      description: Inclusive VLAN range; first must be less than or equal to last.
+    Dot1qVlanMatch:
+      type: object
+      required: [kind, access_attachment]
+      properties:
+        kind: {const: dot1q}
+        access_attachment:
+          type: string
+          minLength: 1
+          description: Physical or logical ingress attachment name; part of the match key.
+        vlan_id: {type: integer, minimum: 1, maximum: 4094}
+        vlan_range: {$ref: "#/components/schemas/VlanRange"}
+      oneOf:
+        - required: [vlan_id]
+        - required: [vlan_range]
+    QinQVlanMatch:
+      type: object
+      required: [kind, access_attachment, outer_s_vlan, inner_c_vlan]
+      properties:
+        kind: {const: qinq}
+        access_attachment:
+          type: string
+          minLength: 1
+          description: Physical or logical ingress attachment; part of the match key.
+        outer_s_vlan: {$ref: "#/components/schemas/VlanSelector"}
+        inner_c_vlan: {$ref: "#/components/schemas/VlanSelector"}
+    VlanSelector:
+      description: Exact VLAN, inclusive range, or an explicitly configured wildcard.
+      oneOf:
+        - type: object
+          required: [vlan_id]
+          properties:
+            vlan_id: {type: integer, minimum: 1, maximum: 4094}
+          additionalProperties: false
+        - type: object
+          required: [vlan_range]
+          properties:
+            vlan_range: {$ref: "#/components/schemas/VlanRange"}
+          additionalProperties: false
+        - type: object
+          required: [any]
+          properties:
+            any: {const: true}
+          additionalProperties: false
+    RadiusVlanMatch:
+      oneOf:
+        - {$ref: "#/components/schemas/Dot1qVlanMatch"}
+        - {$ref: "#/components/schemas/QinQVlanMatch"}
+      discriminator:
+        propertyName: kind
+        mapping:
+          dot1q: "#/components/schemas/Dot1qVlanMatch"
+          qinq: "#/components/schemas/QinQVlanMatch"
+    RadiusGroup:
+      type: object
+      required: [id, name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches, config_generation]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"}
+        authentication: {$ref: "#/components/schemas/RadiusServerEndpoint"}
+        accounting: {$ref: "#/components/schemas/RadiusServerEndpoint"}
+        authentication_settings: {$ref: "#/components/schemas/RadiusAuthenticationSettings"}
+        accounting_settings: {$ref: "#/components/schemas/RadiusAccountingSettings"}
+        vlan_matches:
+          type: array
+          minItems: 1
+          items: {$ref: "#/components/schemas/RadiusVlanMatch"}
+        config_generation: {type: integer, format: int64, minimum: 0}
+      additionalProperties: false
+      description: One authentication endpoint and one accounting endpoint per named group. Secrets are write-only references and are redacted in reads.
+    RadiusGroupWrite:
+      type: object
+      required: [name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"}
+        authentication: {$ref: "#/components/schemas/RadiusServerEndpoint"}
+        accounting: {$ref: "#/components/schemas/RadiusServerEndpoint"}
+        authentication_settings: {$ref: "#/components/schemas/RadiusAuthenticationSettings"}
+        accounting_settings: {$ref: "#/components/schemas/RadiusAccountingSettings"}
+        vlan_matches:
+          type: array
+          minItems: 1
+          items: {$ref: "#/components/schemas/RadiusVlanMatch"}
+      additionalProperties: false
+      description: Secret values are not accepted; provide secret_ref or tls_profile.
+    RadiusGroupTestRequest:
+      type: object
+      required: [endpoint]
+      properties:
+        endpoint: {type: string, enum: [authentication, accounting]}
+      additionalProperties: false
+    RadiusGroupTestResult:
+      type: object
+      required: [group_name, endpoint, reachable, tested_at]
+      properties:
+        group_name: {type: string}
+        endpoint: {type: string, enum: [authentication, accounting]}
+        reachable: {type: boolean}
+        latency_ms: {type: integer, minimum: 0}
+        result_code: {type: string}
+        tested_at: {type: string, format: date-time}
+        detail: {type: string}
     Config:
       type: object
       properties:
