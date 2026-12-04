@@ -103,7 +103,7 @@ mod tests {
             })],
             discovery_errors: vec![],
         };
-        let value = build_host_snapshot(host, 1);
+        let value = build_host_snapshot(host, 1, MatrixMetadata::not_installed());
         validate_snapshot(&schema, &value).unwrap();
     }
 
