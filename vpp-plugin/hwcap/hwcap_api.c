@@ -5,12 +5,15 @@
 #include <vnet/vnet.h>
 #include <vnet/plugin/plugin.h>
 
+#include <arpa/inet.h>
 #include <errno.h>
 #include <string.h>
 #include <sys/utsname.h>
 #include <vpp/app/version.h>
 
 #include "hwcap_dpdk.h"
+#include "hwcap.api_enum.h"
+#include "hwcap.api_types.h"
 
 /* VPP's generated API header is intentionally multi-included by macro phase. */
 #define vl_api_version(n, v) static u32 hwcap_api_version = (v);
