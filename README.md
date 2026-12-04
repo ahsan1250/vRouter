@@ -17,8 +17,8 @@ one integrated platform.
 |---|---|
 | Product | Integrated software-defined vRouter + vBNG/BRAS |
 | Deployment direction | Single-node Linux userspace appliance on x86-64 |
-| Dataplane design | VPP + DPDK, extended with purpose-built BNG plugins in C |
-| Control plane design | Rust services with explicit state ownership |
+| Dataplane design | VPP + DPDK; VPP core and all vRouter dataplane plugins in C/C++ |
+| Control plane design | Entirely Rust: every vRouter control-plane service, agent, API and CLI component |
 | Management design | NX-OS-inspired CLI, REST/OpenAPI, gRPC, SNMP and streaming telemetry |
 | Configuration model | Candidate configuration, validation, transactional commit, rollback and reconciliation |
 | Current repository contents | Product/design documentation, API contracts, protobuf definitions, ADRs, validation and implementation planning |
@@ -65,9 +65,9 @@ The intended product uses a hybrid userspace architecture:
 | Layer | Design |
 |---|---|
 | Host platform | Standard Linux on x86-64; no custom OS or kernel fork |
-| Dataplane | VPP over DPDK, with C-based BNG extensions |
-| Control plane | Rust services for configuration, routing, subscribers, policy, telemetry and logging |
-| Dataplane programming | A narrow agent/API boundary that stages, applies and reconciles dataplane state |
+| Dataplane | VPP over DPDK; packet-processing dataplane and all custom BNG dataplane plugins in C/C++ |
+| Control plane | 100% Rust for configuration, routing protocols, subscriber/session control, RADIUS/DHCP, policy management, telemetry, compliance logging, API gateway, CLI and dataplane agent |
+| Dataplane programming | Rust dp-agent stages/applies/reconciles state through VPP binary API; no Rust code executes in the packet-forwarding path |
 | Management | CLI, web/API services, gRPC, SNMP and telemetry |
 | Persistence and analytics | PostgreSQL, ClickHouse, VictoriaMetrics and a broker abstraction, subject to deployment sizing and final decisions |
 
