@@ -132,3 +132,13 @@ entries.
 - `QOS.md`, `../06-security/SECURITY_ARCHITECTURE.md`, `../06-security/THREAT_MODEL.md`
 - `../04-dataplane/PACKET_PIPELINE.md`
 - `../10-decisions/ADR-0019.md`
+
+---
+
+## 13. Stateful firewall scope boundary
+
+Accepted ADR-0023 remains authoritative: v1 currently provides stateless ACL, CoPP, uRPF and
+access-layer guards. Stateful firewall is a proposed expansion in
+`STATEFUL_FIREWALL_ARCHITECTURE.md` and proposed ADR-0024; it is not an approved v1 feature.
+Do not describe NAT conntrack as a firewall or claim stateful inspection until the owner approves
+ADR-0024 and its dataplane, memory, threat, recovery and performance contracts.
