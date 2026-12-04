@@ -22,8 +22,9 @@ Unsupported combinations fail closed with a clear error rather than degrading si
           "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
   "memory": {"total_gb": 128, "channels_per_socket": 4, "dimm_population": "8 x 16 GB", "ecc": true},
   "hugepages": {"size_1g": 8, "size_2m": 0},
-  "nics": [{"pci": "0000:3b:00.0", "driver": "vfio-pci", "model": "Intel E810-CQDA2",
-            "ports": 2, "speed_gbps": 100, "numa_node": 0, "rss_queues": 64,
+  "nics": [{"pci": "0000:3b:00.0", "kernel_driver": "ice", "dpdk_pmd": "ice", "binding_mode": "vfio-pci",
+            "model": "Intel E810-CQDA2", "ports": 2, "speed_gbps": 100,
+            "pcie_generation": 4, "pcie_lanes": 16, "numa_node": 0, "rss_queues": 64,
             "offloads": ["rx_checksum", "tx_checksum", "tso", "vlan_strip", "vlan_insert"]}],
   "storage": [{"device": "/dev/nvme0n1", "model": "Dell Express Flash", "size_gb": 1920}],
   "support_status": "unvalidated"
@@ -79,28 +80,68 @@ Rules:
 - If fewer hugepages are available than required, `vrouter-dp` fails to start with `VR-HW-1102`.
 - Hugepages are reserved at boot via kernel command line and never overcommitted.
 
-## 6. NIC support matrix (baseline)
+## 6. NIC support envelope and qualification matrix
 
-| Family | Models | Min firmware | Offloads used | Status |
+vRouter is designed for **standard PCIe Ethernet adapters** from Intel and NVIDIA/Mellanox using
+upstream DPDK poll-mode drivers (PMDs). No proprietary SmartNIC/DPU datapath offload is required for
+the baseline forwarding architecture. The following port-rate classes are in scope:
+
+| Port-rate class | Intel candidate families | NVIDIA/Mellanox candidate families | DPDK PMD |
+|---:|---|---|---|
+| 10 GbE | X520, X710, E810/E830 variants | ConnectX-4 Lx, ConnectX-5/6/7/8 variants | `ixgbe`, `i40e`, `ice`, `mlx5` as applicable |
+| 25 GbE | XXV710, E810, E830 variants | ConnectX-4 Lx, ConnectX-5/6/7/8 variants | `i40e`, `ice`, `mlx5` |
+| 40 GbE | XL710 variants | ConnectX-4/5/6 and later variants that expose 40G mode | `i40e`, `mlx5` |
+| 100 GbE | E810 variants | ConnectX-4/5/6/7/8 variants | `ice`, `mlx5` |
+| 200 GbE | E830 variants | ConnectX-7/8 variants | `ice`, `mlx5` |
+| 400 GbE | No Intel adapter family is committed in this baseline | ConnectX-7/8 400G-capable variants | `mlx5` |
+
+This is a **vendor and speed-class support envelope**, not a declaration that every model, port,
+optic, breakout mode or firmware combination is certified. Port rates are SKU-dependent. A single
+adapter may expose lower rates, multiple ports, or a different aggregate bandwidth than another
+variant in the same family. 400GbE is currently a NVIDIA/Mellanox candidate class; Intel 200GbE
+adapters are candidates through E830. Exact SKU qualification remains mandatory.
+
+### 6.1 Candidate family examples (not yet certified)
+
+| Vendor/family | Example model families | Relevant PMD | Candidate rate envelope | Qualification state |
 |---|---|---|---|---|
-| Intel E810 | E810-CQDA2, E810-XXVDA4 | TBD per variant | RSS, checksum, TSO, VLAN, flow director | Candidate; exact variant/PCIe/firmware/driver/DPDK validation required |
-| NVIDIA/Mellanox ConnectX-5 | MCX556A-ECAT | TBD per variant | RSS, checksum, TSO, VLAN, SR-IOV | Candidate; validation required |
-| NVIDIA/Mellanox ConnectX-6 | MCX623106AN and exact variant under test | TBD per variant | RSS, checksum, TSO, VLAN, SR-IOV | Candidate; exact variant/PCIe/firmware/driver/DPDK validation required |
-| Intel X710 | X710-DA4 | TBD per variant | RSS, checksum, VLAN | Limited (25G/10G); validation required |
-| Broadcom NetXtreme-E | BCM57414 | TBD per variant | RSS, checksum, VLAN | Evaluation only |
+| Intel 10G/25G/40G | X520, X710, XXV710, XL710 | `ixgbe`, `i40e` | 10/25/40G by exact SKU | Candidate; not certified |
+| Intel 100G | E810 | `ice` | 10/25/50/100G by exact SKU | Candidate; not certified |
+| Intel 200G | E830 | `ice` | 10/25/50/100/200G by exact SKU | Candidate; not certified |
+| NVIDIA/Mellanox 10G-100G | ConnectX-4 Lx, ConnectX-4, ConnectX-5, ConnectX-6/6 Dx | `mlx5` | 10/25/40/50/100G by exact SKU | Candidate; not certified |
+| NVIDIA/Mellanox 200G | ConnectX-7/8 variants | `mlx5` | Up to 200G by exact SKU | Candidate; not certified |
+| NVIDIA/Mellanox 400G | ConnectX-7/8 400G variants | `mlx5` | Up to 400G by exact SKU | Candidate; not certified |
 
-The matrix is a candidate list, not a support commitment. Each row must record: exact model and SKU,
-PCIe generation and lane width, firmware version, kernel driver and version, DPDK version and PMD,
-queue/RSS limits, and the tested offload set. A row is "supported" only after the qualification test in
-section 10 passes and the record is attached.
+DPDK PMD family support does not certify vRouter behavior or every adapter SKU. The release-pinned
+DPDK documentation and vendor compatibility matrix must both list the exact device. For example,
+Intel's `ice` PMD covers E810/E830 10-200G controller families, while NVIDIA's `mlx5` PMD covers
+ConnectX families including 400G-capable adapters. The precise model, PCI device ID, firmware,
+kernel/RDMA driver, DPDK version, VPP version, queue/RSS limits, optics and offload set must be
+recorded for each qualified combination.
 
-Firmware baselines are completed during hardware qualification; no baseline is asserted here. A NIC
-not in the matrix is `unsupported` unless an operator enables `allow_unsupported_nic` with an explicit
-audit record.
+A row becomes **supported** only after section 10 qualification passes and its evidence is attached.
+Until then it remains `candidate` or `unvalidated`. A NIC outside the two vendor families is
+unsupported by the default product matrix unless Platform explicitly approves and audits an
+experimental override.
+
+### 6.2 Required support-record fields
+
+Every qualified adapter/port combination records: vendor, exact product/SKU and PCI device ID,
+port count and supported link modes, PCIe generation/width negotiated at runtime, firmware/NVM/DDP
+version, kernel driver and version, DPDK PMD and version, VPP version, driver binding mode, NUMA node
+and PCIe root complex, RSS hash and queue limits, RX/TX queue counts, offloads, optics/DAC/AOC,
+SR-IOV mode if used, thermal/power state and benchmark evidence.
 
 ## 7. PCIe and queue design
 
-- NICs are bound to `vfio-pci` for DPDK; the kernel driver is unbound.
+- Driver binding is PMD-specific; do not force every adapter onto `vfio-pci`.
+- Intel `ixgbe`/`i40e`/`ice` PMD deployments normally use the validated VFIO/UIO binding
+  mode selected by the release profile; VFIO with IOMMU is the preferred isolated baseline.
+- NVIDIA/Mellanox `mlx5` uses its bifurcated PMD model: the supported `mlx5_core`/`mlx5_ib`
+  kernel/RDMA stack remains loaded and the DPDK PMD accesses the device through that supported
+  integration. Do not unbind an `mlx5` device to `vfio-pci` unless a separately validated
+  device/DPDK mode explicitly requires it.
+- The discovered binding mode, kernel modules and PMD must match the exact support-matrix row.
 - Each port exposes N RX and N TX queues, where N is chosen from core count and NUMA topology.
 - Queue count is a power of two where the NIC requires it; the effective count is recorded in hwcaps.
 - RSS hash covers IPv4/IPv6 5-tuple, PPPoE session ID where supported, and VLAN.
@@ -133,7 +174,7 @@ baseline, not a minimum. Minimum sizing must be derived from a study that varies
 | CPU cores per socket | 8, 16, 24, 28 |
 | SMT | Off for workers; on for control plane |
 | Memory | 32, 64, 128 GB |
-| NIC count and speed | 1 x 100G; 2 x 100G (two single-port or one dual-port); 2 x 25G |
+| NIC count and speed | 1/2/4 ports across 10G, 25G, 40G, 100G, 200G and 400G classes; include mixed-rate and breakout configurations |
 | PCIe generation/lanes | Gen3 x16, Gen4 x16, bifurcation |
 | Subscriber scale | 10K, 50K, 100K |
 | Feature mix | Routing only; +NAT; +HQoS; +logging |
@@ -156,6 +197,12 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 ## 10. Hardware qualification tests
 
 - CPU topology and isolation verification.
+- Qualify Intel and NVIDIA/Mellanox adapter families independently; a pass on one vendor does not
+  qualify the other.
+- Verify each supported port-rate class (10/25/40/100/200/400GbE) using exact SKUs and optics;
+  unsupported link modes must be reported, never inferred from family branding.
+- Confirm PMD-specific binding (Intel VFIO/UIO profile versus NVIDIA/Mellanox mlx5 bifurcated
+  kernel/RDMA driver model), IOMMU requirements and safe restart/rebind behavior.
 - NUMA locality test: all worker buffers and queues on the local node.
 - Hugepage allocation and leak test over 72 hours.
 - NIC firmware/driver matrix test per model.
