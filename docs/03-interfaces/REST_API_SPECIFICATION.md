@@ -93,7 +93,7 @@ Bearer tokens are short-lived (15 min) with refresh (8 h). Failed auth returns `
 | DELETE | `/aaa/radius-groups/{name}` | `expected_generation` | `204`; rejected with `409` while active sessions reference the group |
 | POST | `/aaa/radius-groups/{name}/test` | `{endpoint: authentication|accounting}` | `{reachable, latency_ms, result_code}` |
 
-A group directly owns one auth endpoint and one accounting endpoint. VLAN matches are scoped to
+A group directly owns one auth endpoint and one accounting endpoint. Endpoint addresses are IPv4/IPv6 literals only in v1; DNS names are rejected. CoA/Disconnect on UDP/3799 is accepted only from the pinned group's authentication endpoint IP and its configured authentication security reference; the accounting endpoint is not implicitly trusted. VLAN matches are scoped to
 `access_attachment`; 802.1Q uses a VLAN ID or range, while QinQ uses outer S-VLAN and inner C-VLAN
 selectors. Explicit wildcard selectors are supported only where configured. Conflicting matches
 are rejected by candidate validation. Secret material is never accepted or returned; APIs use
