@@ -67,7 +67,7 @@ jobs:
           assert matrix["qualification_policy"]["candidate_dataplane_attach_allowed"] is False
           devices = matrix["devices"]
           assert devices, "NIC candidate list must not be empty"
-          allowed_speeds = {10, 25, 40, 50, 100, 200, 400}
+          allowed_speeds = {1, 10, 25, 40, 50, 100, 200, 400}
           seen = set()
           for item in devices:
               sku = item["product_sku"]
