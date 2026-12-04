@@ -1,6 +1,6 @@
 # Completeness Matrix
 
-> Document ID: VROUTER-VAL-002 | Version: 0.2.1-audit | Status: Draft for owner review
+> Document ID: VROUTER-VAL-002 | Version: 0.2.2-audit | Status: Draft for owner review
 > Phase: 4 | Last updated: 2026-12-05
 
 **Presence of a document is not approval.** This matrix records whether the required design material
@@ -63,7 +63,7 @@ exists and whether the evidence behind it is complete. It does not declare the a
 - No vendor-specific NIC configuration: requires the support matrix and exact BOM.
 - No legal retention values: requires legal input.
 - No multi-node HA implementation: deferred by ADR-0021; future interfaces are documented only.
-- No stateful firewall design: excluded by ADR-0023.
+- No stateful firewall design: excluded by ADR-0023 (ADR-0024 proposed, not in scope).
 - No MPLS/EVPN/SRv6/GTP: explicit non-requirements.
 - No ML/AI: excluded from v1 by A-07.
 

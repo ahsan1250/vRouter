@@ -86,7 +86,10 @@ message ListSessionRecordsRequest {
   string username = 8;
   string ip = 9;            // IPv4 or IPv6 address
   string client_mac = 10;
-  bool dual_stack = 11;     // true: only dual-stack sessions
+  // Filter for dual-stack sessions. Only true is supported as a filter; false
+  // is treated as no filter, same as an omitted field. The field stays a plain
+  // bool because optional presence would fail buf breaking.
+  bool dual_stack = 11;
   Pagination page = 12;
 }
 

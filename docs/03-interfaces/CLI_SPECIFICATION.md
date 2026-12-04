@@ -1,6 +1,6 @@
 # CLI Specification
 
-> Document ID: VROUTER-IF-005 | Version: 0.1.1-draft | Status: Draft for review
+> Document ID: VROUTER-IF-005 | Version: 0.1.2-draft | Status: Draft for review
 > Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Invocation
@@ -92,7 +92,9 @@ show subscriber leases [pool <name>]
 `mac <mac>` maps to the `client_mac` filter; `vlan` and `qinq` map to the 802.1Q and QinQ filters;
 `radius-group` matches the session's pinned RADIUS group. Output columns include session ID, access
 type, subscriber/username, interface, VLAN/QinQ, IPv4/IPv6 addresses, pinned RADIUS group, state and
-uptime. `show subscriber session <id>` uses `api.subscriber.get` for the detailed record.
+uptime. `dual-stack` sets `dual_stack=true`; omitting the flag returns all sessions. Only `true` is
+supported as a filter; there is no single-stack-only flag. `show subscriber session <id>` uses
+`api.subscriber.get` for the detailed record.
 
 ### NAT and QoS
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: vRouter API
-  version: 1.0.1
+  version: 1.0.2
   description: |
     Carrier-grade vRouter/vBNG/BRAS management API. This contract covers system,
     interfaces, routing, subscribers, NAT/CGNAT, QoS, ACL, configuration, audit,
@@ -386,7 +386,7 @@ paths:
           schema: {type: string}
         - name: dual_stack
           in: query
-          description: When true, return only dual-stack sessions
+          description: When true, return only dual-stack sessions; false or omitted returns all sessions
           schema: {type: boolean}
         - {$ref: "#/components/parameters/Cursor"}
         - {$ref: "#/components/parameters/Limit"}

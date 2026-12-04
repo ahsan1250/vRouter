@@ -1,6 +1,6 @@
 # gRPC Specification
 
-> Document ID: VROUTER-IF-007 | Version: 0.1.1-draft | Status: Draft for review
+> Document ID: VROUTER-IF-007 | Version: 0.1.2-draft | Status: Draft for review
 > Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Transport and conventions
@@ -104,6 +104,36 @@ message Session {
   uint64 output_octets = 16;
 }
 ```
+
+### Subscriber session listing
+
+`SubscriberService` has two listing RPCs. They return the same `Session` and `SessionSummary` shapes
+but serve different callers.
+
+| RPC | Request | Backing REST operation | Use when |
+|---|---|---|---|
+| `List` | `ListSessionsRequest` (`state`, `interface`, `username`, `page`) | `GET /subscribers` | A caller needs the basic subscriber list, or an existing integration is pinned to `List`. |
+| `ListSessions` | `ListSessionRecordsRequest` (`access_type`, `interface`, `vlan`, `qinq_outer_vlan`, `qinq_inner_vlan`, `radius_group`, `state`, `username`, `ip`, `client_mac`, `dual_stack`, `page`) | `GET /subscribers/sessions` | A caller needs the session-record view, especially filtering by access attachment, VLAN/QinQ, pinned RADIUS group or subscriber address. This is the backend for `show subscriber session`. |
+
+`ListSessions` is additive and does not replace `List`. Neither RPC changes `GetSession` or
+`Disconnect`, which remain keyed by `session_id`.
+
+REST query names and protobuf field names are not always identical. The mapping is deliberate:
+
+| REST query | Proto field | Type | Values / semantics |
+|---|---|---|---|
+| `type` | `access_type` | `string` | `pppoe` or `ipoe`; omitted means any |
+| `dual_stack` | `dual_stack` | `bool` | `true`: dual-stack only; `false` or omitted: any. Only `true` is supported as a filter. |
+| `vlan` | `vlan` | `uint32` | 802.1Q access VLAN |
+| `qinq_outer_vlan` | `qinq_outer_vlan` | `uint32` | QinQ outer S-VLAN |
+| `qinq_inner_vlan` | `qinq_inner_vlan` | `uint32` | QinQ inner C-VLAN |
+| `radius_group` | `radius_group` | `string` | Pinned RADIUS group name |
+| `client_mac` | `client_mac` | `string` | Client MAC address |
+
+Only `dual_stack=true` is supported as a filter. `false` and an omitted parameter both mean "no
+filter"; there is no single-stack-only request in v1. The proto field remains a plain `bool` because
+changing it to `optional bool` changes cardinality from implicit to explicit presence and fails
+`buf breaking` against the change base.
 
 ## 4. Streaming
 

@@ -1,6 +1,6 @@
 # API Catalog
 
-> Document ID: VROUTER-IF-001 | Version: 0.1.1-draft | Status: Draft for review
+> Document ID: VROUTER-IF-001 | Version: 0.1.2-draft | Status: Draft for review
 > Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Conventions
@@ -88,8 +88,10 @@
 `GET /subscribers/sessions` (`api.subscriber.listSessions`) is the session-record view used by
 `show subscriber session`. It accepts `type` (`pppoe`/`ipoe`), `interface`, `vlan`, `qinq_outer_vlan`,
 `qinq_inner_vlan`, `radius_group` (pinned group name), `state`, `username`, `ip`, `client_mac` and
-`dual_stack` filters, with the standard `cursor`/`limit` pagination. The literal path is declared before
-`/subscribers/{id}`; OpenAPI matching prefers the literal segment, so session detail is not shadowed.
+`dual_stack` filters, with the standard `cursor`/`limit` pagination. Only `dual_stack=true` is
+supported as a filter; `false` and omission both mean any session. The literal path is declared
+before `/subscribers/{id}`; OpenAPI matching prefers the literal segment, so session detail is not
+shadowed.
 `GET /subscribers` remains the general subscriber list and keeps its existing filters.
 
 ### Hardware capability response

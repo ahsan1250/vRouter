@@ -1,6 +1,6 @@
 # Documentation Validation
 
-> Document ID: VROUTER-VAL-001 | Version: 0.3.1-audit | Status: Draft for owner review; OpenAPI/protobuf contract gate passed
+> Document ID: VROUTER-VAL-001 | Version: 0.3.2-audit | Status: Draft for owner review; OpenAPI/protobuf contract gate passed
 > Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Scope
@@ -251,4 +251,30 @@ Local verification on branch `docs/subscriber-list-sessions-and-consistency`:
 The consistency pass corrected stale counts in `README.md`, `AGENTS.md`, `COMPLETENESS_MATRIX.md` and
 this report, and removed a duplicated sentence in `DATAPLANE_ARCHITECTURE.md`. Run status for the
 contract workflow remains authoritative in CI; run IDs quoted in earlier sections are historical.
+
+## 5.9 listSessions review fixes (2026-12-05)
+
+Review comments on PR #4 were addressed without changing the additive contract:
+
+- `dual_stack` remains a plain `bool`; only `true` is supported as a filter. `optional bool` was
+  tested and rejected because Buf reports a cardinality change from implicit to explicit presence
+  against the change base. REST, CLI and gRPC documents state the true-only behavior.
+- Explicit REST `type` to proto `access_type` mapping tables were added to
+  `GRPC_SPECIFICATION.md` and `REST_API_SPECIFICATION.md`.
+- `GRPC_SPECIFICATION.md` now explains when to use `List` versus `ListSessions`.
+- The firewall row in `COMPLETENESS_MATRIX.md` now cites ADR-0024 as proposed and out of scope.
+
+Local verification on branch `docs/subscriber-list-sessions-and-consistency`:
+
+| Validation | Command | Result |
+|---|---|---|
+| Protobuf compile | `grpc_tools.protoc` over `docs/03-interfaces/protobuf/*.proto` | PASS — 14 files |
+| Buf lint | `buf lint` | PASS |
+| Buf breaking vs main | `buf breaking` against `main` snapshot | PASS |
+| Buf breaking vs change base | `buf breaking` against `ce3734a` snapshot | PASS |
+| OpenAPI 3.1 | `openapi-spec-validator` | PASS — 48 paths, 53 operations, 52 schemas, 53 unique operation IDs |
+| OpenAPI compatibility vs main | `oasdiff breaking` | PASS — no breaking changes |
+| OpenAPI compatibility vs change base | `oasdiff breaking` against `ce3734a` snapshot | PASS — no breaking changes |
+| Links / IDs / error codes | full Markdown scan | PASS — 0 broken links, 0 duplicate IDs, 82/82 error codes defined and used |
+| Requirement traceability | requirement vs matrix ID diff | PASS — 85/85 traced |
 
