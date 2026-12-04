@@ -98,6 +98,7 @@ message GetRadiusGroupRequest {
 
 message CreateRadiusGroupRequest {
   RadiusGroupConfig group = 1;
+  uint64 expected_generation = 2;
 }
 
 message CreateRadiusGroupResponse {
