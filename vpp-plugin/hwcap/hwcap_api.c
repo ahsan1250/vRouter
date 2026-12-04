@@ -6,6 +6,8 @@
 
 #include <errno.h>
 #include <string.h>
+#include <sys/utsname.h>
+#include <vpp/app/version.h>
 
 #include "hwcap_dpdk.h"
 #include "hwcap.api_enum.h"
@@ -25,6 +27,10 @@ hwcap_send_done(u32 client_index, u32 context, i32 retval, u32 count)
     reply->context = htonl(context);
     reply->retval = htonl(retval);
     reply->port_count = htonl(count);
+    clib_memcpy(reply->vpp_version, VPP_BUILD_VER, sizeof(reply->vpp_version) - 1);
+    struct utsname uts;
+    if (uname(&uts) == 0)
+        clib_memcpy(reply->kernel_release, uts.release, sizeof(reply->kernel_release) - 1);
     vl_api_send_msg(client_index, (u8 *)reply);
 }
 
