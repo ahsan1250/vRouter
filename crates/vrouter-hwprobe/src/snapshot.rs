@@ -85,7 +85,7 @@ mod tests {
     #[test]
     fn host_snapshot_matches_repository_schema() {
         let schema_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../docs/01-architecture/hwcaps-v1.schema.json");
+            .join("../../docs/01-architecture/hwcaps-v1.schema.json");
         let schema: Value = serde_json::from_slice(&fs::read(schema_path).unwrap()).unwrap();
         let host = HostInventory {
             platform: json!({}),
