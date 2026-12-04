@@ -23,7 +23,7 @@ build system or executable tests. Source implementation remains gated by G0 as s
 | Control-plane services | Rust | Consume snapshot, enforce startup/commit policy and expose REST/gRPC/CLI |
 | Packet fast path | C/C++ | No probing, filesystem access, matrix lookup, JSON parsing or hardware discovery |
 
-The Rust probe must not open a NIC for DPDK EAL probing while VPP owns it. DPDK runtime information
+The Rust probe must validate every published snapshot against `hwcaps-v1.schema.json` before atomic publication and must pass the synthetic fixture in CI. It must not open a NIC for DPDK EAL probing while VPP owns it. DPDK runtime information
 must be queried inside the VPP process through a narrow, versioned plugin/API boundary. The plugin
 uses read-only DPDK APIs such as device-info and link-state queries; it must not configure queues,
 change offloads, reset devices or alter link state.
