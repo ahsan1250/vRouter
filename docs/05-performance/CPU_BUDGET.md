@@ -100,3 +100,34 @@ Databases are budgeted separately: PostgreSQL 2 cores, ClickHouse 2, broker 1, V
 - `PERFORMANCE_REQUIREMENTS.md`, `MEMORY_BUDGET.md`, `BENCHMARK_PLAN.md`
 - `../04-dataplane/NUMA_DESIGN.md`
 - `../10-decisions/ADR-0013.md`
+
+---
+
+## 10. Compact 28-physical-core appliance target (owner request; feasibility pending)
+
+Separate from the existing 56-core reference profile: design study for a 1RU appliance with 28 physical
+cores, 100,000 concurrent PPPoE/IPoE sessions, 40 Gbps subscriber-facing ingress + 40 Gbps egress
+(80 Gbps aggregate), <=10% sustained total-server CPU objective (2.8 core-equivalents), and <=25%
+peak objective (7 core-equivalents). These are unverified objectives, not guarantees.
+
+CPU percentage is aggregate busy time across all 28 physical cores. Report total-server, per-core,
+per-process/cgroup and per-worker utilization; a saturated worker hidden by a low average is a failure.
+SMT state, effective frequency, thermal throttling, IRQ load and CPU steal must be reported separately.
+
+**Feasibility warning:** 40G each direction with 64-byte frames plus 20 bytes preamble/SFD and IFG is
+about 59.52 Mpps per direction, or 119.05 Mpps combined. At illustrative 2.7 GHz, 2.8 core-equivalents
+allow only about 63.5 aggregate cycles per packet pass; 7 core-equivalents allow about 158.8. This is
+not presumed sufficient for the full subscriber + FIB + NAT/CGNAT + firewall + bidirectional QoS path.
+Recompute with the exact CPU SKU, frame accounting and NIC. Retain the requested objectives as targets,
+but report infeasible combinations honestly and never substitute L3-only results for full-feature tests.
+
+Core placement must be measured against exact CPU/socket/NUMA/PCIe/NIC topology. A candidate 2
+housekeeping + 3 control/service + up to 23 dataplane cores is an experiment, not an approved map.
+No per-packet heap allocation, blocking I/O, database/RADIUS call, synchronous logging, global lock or
+unbounded queue. Use NUMA-local queues/mempools, batching, cache alignment, per-worker state/counters,
+pre-resolved policy handles and bounded backpressure. Lock-free designs require correctness and
+reclamation proofs.
+
+Deadlock is a correctness failure, not a CPU metric: require zero deadlocks, permanent worker stalls,
+starvation and unbounded queues. CPU <=25% is a separate peak objective. See
+`EXTREME_CPU_OPTIMIZATION.md` and the compact-profile benchmark suite.
