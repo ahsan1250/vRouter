@@ -40,7 +40,7 @@ decisions, and implementation planning.
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation, signed support matrix | 11 |
+| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation, signed support matrix, VPP/DPDK release baseline | 13 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, RADIUS group steering, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 23 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
@@ -76,7 +76,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
 
-The initial G0 source slice contains a Rust host inventory CLI, schema validation, Ed25519 support-matrix envelope verification and a C DPDK ethdev collector with VPP binary API plugin skeleton. See [Rust hwprobe build and usage](../crates/vrouter-hwprobe/README.md) and [VPP hwcap plugin boundary](../vpp-plugin/hwcap/README.md). Runtime VPP API client, exact tuple promotion, anti-rollback, systemd admission, hardware-in-the-loop qualification and full G0 acceptance remain open. See [HWPROBE Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md), [Signed Support-Matrix Envelope](01-architecture/SUPPORT_MATRIX_ENVELOPE.md) and [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
+The initial G0 source slice contains a Rust host inventory CLI, schema validation, Ed25519 support-matrix envelope verification and a C DPDK ethdev collector with VPP binary API plugin skeleton. Q-30 now pins the engineering build baseline to FD.io VPP 26.10 with its bundled DPDK 26.07.0 and rdma-core 64.0; see [VPP/DPDK Release Baseline](01-architecture/VPP_DPDK_RELEASE_BASELINE.md) and [machine-readable pin](01-architecture/vpp-dpdk-baseline.yaml). See [Rust hwprobe build and usage](../crates/vrouter-hwprobe/README.md) and [VPP hwcap plugin boundary](../vpp-plugin/hwcap/README.md). Runtime VPP API client, exact tuple promotion, anti-rollback, systemd admission, hardware-in-the-loop qualification and full G0 acceptance remain open. See [HWPROBE Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md), [Signed Support-Matrix Envelope](01-architecture/SUPPORT_MATRIX_ENVELOPE.md) and [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
 ## Decision closure
 
@@ -141,3 +141,11 @@ NUMA locality, queues, optics and offloads require a passing qualification recor
 ### Exact NIC qualification and hardware discovery (2026-12-04)
 
 Added [NIC Qualification Matrix](01-architecture/NIC_QUALIFICATION_MATRIX.md) and its [machine-readable candidate inventory](01-architecture/nic-candidate-matrix.yaml) with exact Intel and NVIDIA candidate SKUs and mandatory NIC-Q-001..014 evidence, plus [Hardware Probe Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md) for the Rust `vrouter-hwprobe`, read-only C VPP plugin and versioned snapshot lifecycle. The canonical [hwcaps JSON Schema](01-architecture/hwcaps-v1.schema.json) and a [synthetic fail-closed fixture](01-architecture/hwcaps-v1.example.json) define the runtime snapshot shape. OpenAPI and protobuf now include typed CPU/NUMA/memory and per-port observations and qualification provenance. All adapter rows remain candidate until physical qualification passes; source implementation remains G0-gated.
+
+
+### VPP / DPDK release baseline (2026-12-04)
+
+Q-30 is resolved for engineering reproducibility: VPP 26.10 is pinned to an exact source commit
+and uses its own DPDK 26.07.0 build input. DPDK must not be overridden independently.
+This does not certify any NIC or complete the VPP plugin SDK/runtime integration. Physical
+qualification and full G0 acceptance remain pending.
