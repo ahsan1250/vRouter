@@ -707,6 +707,6 @@ unapproved and stateful firewall remains excluded.
 | Status | PROPOSED — documented baseline; owner approval and contract validation pending |
 | Question | Approve named RADIUS groups where each group directly owns authentication IP/port, accounting IP/port, security references and one or more 802.1Q/QinQ VLAN match definitions? |
 | Recommended decision | Adopt `RADIUS_GROUP_STEERING.md` as the canonical model. Match by access attachment plus VLAN tag stack; pin selected group to the subscriber session; keep QoS/HQoS profiles global. No implicit default group; ambiguous mappings fail commit and no-match fails authentication. |
-| Open details | Confirm whether v1 requires one auth and one accounting endpoint per group or multiple ordered endpoints; approve CLI/API schema and CoA authorization mapping. |
+| Open details | The machine-readable baseline now models one auth and one accounting endpoint per group; multiple ordered endpoints are excluded from this initial contract. Owner approval remains pending for the full group model, final CLI/API semantics and CoA source-authorization mapping. |
 | Dependencies | Q-18 RADIUS interoperability; Q-29 IPv6 RADIUS; global Filter-Id policy model; subscriber session state |
 | References | `../02-subsystems/RADIUS_GROUP_STEERING.md`; `../02-subsystems/RADIUS.md`; `../01-architecture/DATA_FLOW.md` |
