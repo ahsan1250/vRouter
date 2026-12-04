@@ -1,7 +1,7 @@
 # REST API Specification
 
-> Document ID: VROUTER-IF-006 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 2 | Last updated: 2026-12-03
+> Document ID: VROUTER-IF-006 | Version: 0.1.2-draft | Status: Draft for review
+> Phase: 2 | Last updated: 2026-12-05
 
 The normative machine-readable contract is `openapi/vrouter-v1.yaml`. This document explains the
 conventions and the endpoint groups.
@@ -75,12 +75,34 @@ Bearer tokens are short-lived (15 min) with refresh (8 h). Failed auth returns `
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/subscribers` | `state`, `interface`, `username` | `{items[], cursor, summary}` |
+| GET | `/subscribers/sessions` | `type`, `interface`, `vlan`, `qinq_outer_vlan`, `qinq_inner_vlan`, `radius_group`, `state`, `username`, `ip`, `client_mac`, `dual_stack`, `cursor`, `limit` | `{items[], cursor, summary}` |
 | GET | `/subscribers/{id}` | - | `{session, accounting, policy, counters}` |
 | POST | `/subscribers/{id}/disconnect` | `{reason}` | `202 {operation_id}` |
 | GET | `/subscribers/summary` | - | `{total, pppoe, ipoe, dual_stack, rates}` |
 | GET | `/subscribers/pppoe/stats` | `interface` | `{discovery, auth, sessions}` |
 | GET | `/subscribers/ipoe/stats` | `interface` | `{dhcp, leases, pd}` |
 | GET | `/subscribers/pools` | - | `{items[], utilization}` |
+
+`/subscribers/sessions` is the session-record view used by `show subscriber session`. `type` accepts
+`pppoe` or `ipoe`; `vlan` selects 802.1Q access; `qinq_outer_vlan`/`qinq_inner_vlan` select QinQ
+access; `radius_group` matches the pinned group name; `ip` matches an IPv4 or IPv6 subscriber
+address. The literal path is declared before `/subscribers/{id}` and is not shadowed by it.
+
+REST query names map to the gRPC `ListSessions` request as follows:
+
+| REST query | Proto field | Type | Values / semantics |
+|---|---|---|---|
+| `type` | `access_type` | `string` | `pppoe` or `ipoe`; omitted means any |
+| `dual_stack` | `dual_stack` | `bool` | `true`: dual-stack only; `false` or omitted: any. Only `true` is supported as a filter. |
+| `vlan` | `vlan` | `uint32` | 802.1Q access VLAN |
+| `qinq_outer_vlan` | `qinq_outer_vlan` | `uint32` | QinQ outer S-VLAN |
+| `qinq_inner_vlan` | `qinq_inner_vlan` | `uint32` | QinQ inner C-VLAN |
+| `radius_group` | `radius_group` | `string` | Pinned RADIUS group name |
+| `client_mac` | `client_mac` | `string` | Client MAC address |
+
+Only `dual_stack=true` is supported as a filter. `false` and an omitted parameter both mean any
+session; there is no single-stack-only request in v1. The proto field remains a plain `bool` because
+changing it to `optional bool` would fail `buf breaking` against the change base.
 
 ### AAA / RADIUS groups
 

@@ -1,7 +1,7 @@
 # API Catalog
 
-> Document ID: VROUTER-IF-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 2 | Last updated: 2026-12-03
+> Document ID: VROUTER-IF-001 | Version: 0.1.2-draft | Status: Draft for review
+> Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Conventions
 
@@ -40,6 +40,7 @@
 | api.routing.getIsisNeighbors | GET /routing/isis/neighbors | Routing | viewer | No | 60/min |
 | api.routing.listVrfs | GET /routing/vrfs | Routing | viewer | No | 60/min |
 | api.subscriber.list | GET /subscribers | Subscriber | viewer | No | 60/min |
+| api.subscriber.listSessions | GET /subscribers/sessions | Subscriber | viewer | No | 60/min |
 | api.subscriber.get | GET /subscribers/{id} | Subscriber | viewer | No | 120/min |
 | api.subscriber.disconnect | POST /subscribers/{id}/disconnect | Subscriber | operator | Yes | 60/min |
 | api.subscriber.getSummary | GET /subscribers/summary | Subscriber | viewer | No | 60/min |
@@ -81,6 +82,17 @@
 | api.diagnostics.ping | POST /diagnostics/ping | System | operator | Yes | 10/min |
 | api.diagnostics.traceroute | POST /diagnostics/traceroute | System | operator | Yes | 10/min |
 | api.diagnostics.packetTrace | POST /diagnostics/packet-trace | System | admin | Yes | 2/min |
+
+### Subscriber session listing
+
+`GET /subscribers/sessions` (`api.subscriber.listSessions`) is the session-record view used by
+`show subscriber session`. It accepts `type` (`pppoe`/`ipoe`), `interface`, `vlan`, `qinq_outer_vlan`,
+`qinq_inner_vlan`, `radius_group` (pinned group name), `state`, `username`, `ip`, `client_mac` and
+`dual_stack` filters, with the standard `cursor`/`limit` pagination. Only `dual_stack=true` is
+supported as a filter; `false` and omission both mean any session. The literal path is declared
+before `/subscribers/{id}`; OpenAPI matching prefers the literal segment, so session detail is not
+shadowed.
+`GET /subscribers` remains the general subscriber list and keeps its existing filters.
 
 ### Hardware capability response
 

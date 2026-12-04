@@ -1,7 +1,7 @@
 # Service Contracts
 
-> Document ID: VROUTER-IF-002 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 2 | Last updated: 2026-12-03
+> Document ID: VROUTER-IF-002 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 2 | Last updated: 2026-12-05
 
 Each service has one owner, one authoritative state set, and explicit contracts. A service may read
 another service's state only through its API, never through its database or memory.
@@ -44,7 +44,7 @@ another service's state only through its API, never through its database or memo
 | Process | `vrouter-subscriber` |
 | Owns | Sessions, PPPoE/IPoE state, leases, pools, named RADIUS groups and VLAN steering, RADIUS transactions, accounting spool |
 | Dependencies | Config, RADIUS, DHCP, PostgreSQL, dp-agent |
-| Public APIs | `api.subscriber.*`, `api.aaa.radiusGroups.*` |
+| Public APIs | `api.subscriber.*` (including `api.subscriber.listSessions`), `api.aaa.radiusGroups.*` |
 | Internal APIs | `SubscriberService.Validate`, `InstallSession`, `RemoveSession`, `RestoreSessions`, `GetGeneration`; `RadiusGroupService.List/Get/Create/Update/Delete/TestEndpoint` |
 | Events published | `subscriber.session.*`, `subscriber.pppoe.*`, `subscriber.ipoe.*`, `subscriber.pool.*`, `aaa.radius.*` |
 | Events consumed | `config.committed`, `routing.vrf.deleted` (guard) |

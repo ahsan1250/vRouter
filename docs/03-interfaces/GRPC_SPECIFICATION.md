@@ -1,7 +1,7 @@
 # gRPC Specification
 
-> Document ID: VROUTER-IF-007 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 2 | Last updated: 2026-12-03
+> Document ID: VROUTER-IF-007 | Version: 0.1.2-draft | Status: Draft for review
+> Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Transport and conventions
 
@@ -19,7 +19,7 @@
 | `ConfigService` | `config.proto` | GetCandidate, ApplyCandidate, Validate, Commit, Rollback, GetRunning, GetStartup, Watch |
 | `InterfaceService` | `interface.proto` | List, Get, GetCounters, Watch |
 | `RoutingService` | `routing.proto` | GetIpv4Routes, GetIpv6Routes, GetBgpPeers, ResetBgpPeer, GetOspfNeighbors, GetIsisNeighbors, ListVrfs, Watch |
-| `SubscriberService` | `subscriber.proto` | List, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |
+| `SubscriberService` | `subscriber.proto` | List, ListSessions, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |
 | `RadiusGroupService` | `aaa.proto` | List, Get, Create, Update, Delete, TestEndpoint |
 | `NatService` | `nat.proto` | ListTranslations, GetCgnatBindings, GetCgnatStats, ListStatic, CreateStatic, GetPbaBlocks, GetDet44Bindings |
 | `QosService` | `qos.proto` | ListPolicies, GetInterfaceStats, GetHierarchyStats |
@@ -104,6 +104,39 @@ message Session {
   uint64 output_octets = 16;
 }
 ```
+
+### Subscriber session listing
+
+`SubscriberService` has two listing RPCs. They return the same `Session` and `SessionSummary` shapes
+but serve different callers.
+
+| RPC | Request | Backing REST operation | Use when |
+|---|---|---|---|
+| `List` | `ListSessionsRequest` (`state`, `interface`, `username`, `page`) | `GET /subscribers` | A caller needs the basic subscriber list, or an existing integration is pinned to `List`. |
+| `ListSessions` | `ListSessionRecordsRequest` (`access_type`, `interface`, `vlan`, `qinq_outer_vlan`, `qinq_inner_vlan`, `radius_group`, `state`, `username`, `ip`, `client_mac`, `dual_stack`, `page`) | `GET /subscribers/sessions` | A caller needs the session-record view, especially filtering by access attachment, VLAN/QinQ, pinned RADIUS group or subscriber address. This is the backend for `show subscriber session`. |
+
+`ListSessions` is additive and does not replace `List`. Neither RPC changes `GetSession` or
+`Disconnect`, which remain keyed by `session_id`.
+
+REST query names and protobuf field names are not always identical. The mapping is deliberate:
+
+| REST query | Proto field | Type | Values / semantics |
+|---|---|---|---|
+| `type` | `access_type` | `string` | `pppoe` or `ipoe`; omitted means any |
+| `dual_stack` | `dual_stack` | `bool` | `true`: dual-stack only; `false` or omitted: any. Only `true` is supported as a filter. |
+| `vlan` | `vlan` | `uint32` | 802.1Q access VLAN |
+| `qinq_outer_vlan` | `qinq_outer_vlan` | `uint32` | QinQ outer S-VLAN |
+| `qinq_inner_vlan` | `qinq_inner_vlan` | `uint32` | QinQ inner C-VLAN |
+| `radius_group` | `radius_group` | `string` | Pinned RADIUS group name |
+| `client_mac` | `client_mac` | `string` | Client MAC address |
+
+`access_type` is a string rather than an enum so a new access type does not require a protobuf enum
+change; the REST contract currently restricts it to `pppoe` and `ipoe`.
+
+Only `dual_stack=true` is supported as a filter. `false` and an omitted parameter both mean "no
+filter"; there is no single-stack-only request in v1. The proto field remains a plain `bool` because
+changing it to `optional bool` changes cardinality from implicit to explicit presence and fails
+`buf breaking` against the change base.
 
 ## 4. Streaming
 

@@ -13,11 +13,11 @@ G0.
 - No source code, build system, or tests exist.
 - `docs/12-validation/` records validation results, the decision register, and technical recommendations.
 - Open questions Q-01..Q-18 were reviewed on 2026-12-03 (7 Keep, 9 Revise, 2 Change); a full audit
-  expanded the register to Q-01..Q-30. No default is approved. See
+  expanded the register to Q-01..Q-40. No default is approved. See
   `docs/12-validation/OPEN_QUESTIONS.md` and `docs/12-validation/TECHNICAL_RECOMMENDATIONS.md`.
 - Q-08 vendor/speed envelope is owner-confirmed; exact Intel/NVIDIA SKU rows are candidate only in `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
 - `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md` defines Rust host/runtime discovery and the read-only C VPP `vrouter-hwcap` plugin. OpenAPI/protobuf include per-port capability and support-matrix provenance fields.
-- Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Latest passing run 47246677909 validates the expanded CPU/NUMA/per-port/event contracts.
+- Contract CI (`.github/workflows/contracts.yml`) validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Run status is reported by CI; do not treat a run ID recorded in a document as current.
 - G0 is blocked until the blocking questions and owner approvals in `OPEN_QUESTIONS.md` are closed.
 
 ## Layout
@@ -25,7 +25,7 @@ G0.
 ```text
 docs/00-overview/        vision, scope, requirements, glossary
 docs/01-architecture/    system and cross-cutting architecture, exact NIC qualification, hwprobe
-docs/02-subsystems/      18 feature designs
+docs/02-subsystems/      23 feature designs
 docs/03-interfaces/      API/CLI/event contracts + openapi/ + protobuf/
 docs/04-dataplane/       packet path, memory, queues, NUMA, lookup, FIB
 docs/05-performance/     targets, budgets, benchmarks, scaling
@@ -33,7 +33,7 @@ docs/06-security/        threat model, boundaries, test plan
 docs/07-compliance/      PTA, CGNAT logging, audit, retention
 docs/08-management/      CLI, GUI, SNMP, telemetry
 docs/09-testing/         unit, integration, system, performance, failure
-docs/10-decisions/       ADR-0001..0023 + index
+docs/10-decisions/       ADR-0001..0024 + index (ADR-0024 proposed)
 docs/11-implementation/  blueprint, modules, roadmap, risks, traceability, gates
 docs/12-validation/      validation, completeness, open questions, technical recommendations
 ```

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: vRouter API
-  version: 1.0.0
+  version: 1.0.2
   description: |
     Carrier-grade vRouter/vBNG/BRAS management API. This contract covers system,
     interfaces, routing, subscribers, NAT/CGNAT, QoS, ACL, configuration, audit,
@@ -338,6 +338,72 @@ paths:
                     items: {$ref: "#/components/schemas/Session"}
                   cursor: {type: string}
                   summary: {$ref: "#/components/schemas/SessionSummary"}
+        default: {$ref: "#/components/responses/Error"}
+  # Literal /subscribers/sessions is declared before /subscribers/{id} for
+  # readability. OpenAPI path matching prefers literal segments over
+  # templated ones, so this does not shadow the session-detail route.
+  /subscribers/sessions:
+    get:
+      operationId: listSessions
+      tags: [subscribers]
+      parameters:
+        - name: type
+          in: query
+          description: Access type filter
+          schema: {type: string, enum: [pppoe, ipoe]}
+        - name: interface
+          in: query
+          schema: {type: string}
+        - name: vlan
+          in: query
+          description: 802.1Q access VLAN
+          schema: {type: integer, minimum: 1, maximum: 4094}
+        - name: qinq_outer_vlan
+          in: query
+          description: QinQ outer S-VLAN
+          schema: {type: integer, minimum: 1, maximum: 4094}
+        - name: qinq_inner_vlan
+          in: query
+          description: QinQ inner C-VLAN
+          schema: {type: integer, minimum: 1, maximum: 4094}
+        - name: radius_group
+          in: query
+          description: Pinned RADIUS group name
+          schema: {type: string}
+        - name: state
+          in: query
+          schema: {type: string, enum: [active, terminating, pending, failed]}
+        - name: username
+          in: query
+          schema: {type: string}
+        - name: ip
+          in: query
+          description: IPv4 or IPv6 subscriber address
+          schema: {type: string}
+        - name: client_mac
+          in: query
+          description: Client MAC address
+          schema: {type: string}
+        - name: dual_stack
+          in: query
+          description: When true, return only dual-stack sessions; false or omitted returns all sessions
+          schema: {type: boolean}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {$ref: "#/components/parameters/Limit"}
+      responses:
+        "200":
+          description: Subscriber session records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: "#/components/schemas/Session"}
+                  cursor: {type: string}
+                  summary: {$ref: "#/components/schemas/SessionSummary"}
+        "400": {$ref: "#/components/responses/Error"}
         default: {$ref: "#/components/responses/Error"}
   /subscribers/{id}:
     get:
@@ -1154,7 +1220,11 @@ components:
         ipv6: {type: array, items: {type: string}}
         delegated_prefixes: {type: array, items: {type: string}}
         interface: {type: string}
+        vlan: {type: integer}
+        qinq_outer_vlan: {type: integer}
+        qinq_inner_vlan: {type: integer}
         started_at: {type: string, format: date-time}
+        uptime_s: {type: integer, format: int64}
         radius_group_name: {type: string}
         radius_group_id: {type: string, format: uuid}
         radius_group_generation: {type: integer, format: int64}

@@ -1,7 +1,7 @@
 # Traceability Matrix
 
-> Document ID: VROUTER-IM-005 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-IM-005 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 4 | Last updated: 2026-12-05
 
 Every requirement maps to design, contract, test, and evidence. A requirement without a test is not
 implementable; a test without a requirement is either a regression test or scope creep.
@@ -28,11 +28,11 @@ implementable; a test without a requirement is either a regression test or scope
 | FR-108 | 02/ROUTING | Config API | TS-002 | Policy tests |
 | FR-109 | 02/BGP | Routing API | TS-005 F-02 | GR test |
 | FR-110 | 05/PERF | - | TS-004 | Convergence record |
-| FR-201 | 02/PPPOE | Subscriber API | TS-002, S-02 | FSM trace |
+| FR-201 | 02/PPPOE | Subscriber API (`GET /subscribers/sessions`, `api.subscriber.listSessions`) | TS-002, S-02 | FSM trace + session list |
 | FR-202 | 02/PPPOE | Subscriber API | TS-002 | Auth matrix |
 | FR-203 | 02/RADIUS | Subscriber API | TS-002 | RADIUS trace |
 | FR-204 | 02/RADIUS | Subscriber API | TS-003 S-05 | CoA test |
-| FR-205 | 02/IPOE, 02/DHCP | Subscriber API | TS-002, S-03 | Lease dump |
+| FR-205 | 02/IPOE, 02/DHCP | Subscriber API (`GET /subscribers/sessions`, `api.subscriber.listSessions`) | TS-002, S-03 | Lease dump + session list |
 | FR-206 | 02/IPOE | Subscriber API | TS-003 S-03 | Pool test |
 | FR-207 | 02/PPPOE | Subscriber API | TS-003 S-02 | Duplicate test |
 | FR-208 | 02/QOS | QoS API | TS-003 S-09 | Policy dump |
@@ -155,7 +155,7 @@ CPU and memory performance remain unverified.
 | FR-214 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 3.1 | OpenAPI `Dot1qVlanMatch`; protobuf `Dot1qVlanMatch`; Rust Group Resolver | 802.1Q VLAN and attachment matching tests | Draft |
 | FR-215 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 3.2 | OpenAPI `QinQVlanMatch`; protobuf `QinQVlanMatch`; Rust Group Resolver | QinQ outer/inner tag matrix | Draft |
 | FR-216 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 3.3; OpenAPI `RadiusVlanMatch`; protobuf `RadiusVlanMatch` | Config validator | Overlap, ambiguity and no-match negative tests | Draft |
-| FR-217 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 4-5; REST/protobuf `Session.radius_group_*` | Subscriber session manager | Accounting remains pinned to original group after config change | Draft |
+| FR-217 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 4-5; REST/protobuf `Session.radius_group_*`; `GET /subscribers/sessions` `radius_group` filter | Subscriber session manager | Accounting remains pinned to original group after config change; pinned group visible via session list | Draft |
 | FR-218 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 6; global Filter-Id contract | Global QoS/HQoS registry | Same Filter-Id resolves identically across groups | Draft |
 
 These supplemental rows are proposed and do not yet represent implementation or test completion.

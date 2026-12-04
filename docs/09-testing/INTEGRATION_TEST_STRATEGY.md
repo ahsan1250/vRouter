@@ -1,7 +1,7 @@
 # Integration Test Strategy
 
-> Document ID: VROUTER-TS-002 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Document ID: VROUTER-TS-002 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 1 | Last updated: 2026-12-05
 
 ## 1. Scope
 
@@ -24,7 +24,7 @@ The fake VPP API is used only in CI for API encoding tests; dataplane behavior i
 | Contract | Producer | Consumer | Test |
 |---|---|---|---|
 | `ConfigService` | config | API, managers | Request/response schema, error codes |
-| `SubscriberService` | subscriber | API, telemetry | Pagination, filters, lifecycle |
+| `SubscriberService` (`List`, `ListSessions`, `Get`) | subscriber | API, telemetry | Pagination; `ListSessions` filters (type, interface, VLAN/QinQ, radius_group, state, username, ip, client_mac, dual_stack); lifecycle |
 | `RoutingService` | routing | API, telemetry | RIB/FIB views, peer operations |
 | `NatService` | policy | API, log | Bindings, utilization, errors |
 | `QosService` | policy | API, telemetry | Policy CRUD, stats |

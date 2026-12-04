@@ -1,7 +1,7 @@
 # System Test Strategy
 
-> Document ID: VROUTER-TS-003 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Document ID: VROUTER-TS-003 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 1 | Last updated: 2026-12-05
 
 ## 1. Scope
 
@@ -63,6 +63,8 @@ flowchart LR
 11. Link down and recovery.
 12. Control-plane restart with 100K sessions.
 13. Dataplane restart with 100K sessions.
+14. Session visibility: `GET /subscribers/sessions` returns the same state, VLAN/QinQ and pinned
+    RADIUS group as `GET /subscribers/{id}` for the same session, including filtered queries.
 
 Each scenario verifies dataplane counters, session state, accounting records, and compliance logs.
 
