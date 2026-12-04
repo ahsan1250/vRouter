@@ -1,0 +1,89 @@
+name: Contract validation
+
+on:
+  push:
+    paths:
+      - "docs/03-interfaces/openapi/**"
+      - "docs/03-interfaces/protobuf/**"
+      - ".github/workflows/contracts.yml"
+  pull_request:
+    paths:
+      - "docs/03-interfaces/openapi/**"
+      - "docs/03-interfaces/protobuf/**"
+      - ".github/workflows/contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: OpenAPI and protobuf contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OpenAPI validator
+        run: python -m pip install --disable-pip-version-check openapi-spec-validator
+
+      - name: Validate OpenAPI 3.1
+        run: openapi-spec-validator docs/03-interfaces/openapi/vrouter-v1.yaml
+
+      - name: Install Protocol Buffers compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes protobuf-compiler
+
+      - name: Compile every protobuf contract
+        run: |
+          set -euo pipefail
+          PROTO_DIR="docs/03-interfaces/protobuf"
+          mapfile -t PROTO_FILES < <(find "$PROTO_DIR" -maxdepth 1 -name '*.proto' -type f | sort)
+          test "${#PROTO_FILES[@]}" -eq 14
+          protoc -I "$PROTO_DIR" -I /usr/include \
+            --include_imports \
+            --descriptor_set_out="$RUNNER_TEMP/vrouter-contracts.pb" \
+            "${PROTO_FILES[@]}"
+          echo "Compiled ${#PROTO_FILES[@]} protobuf files."
+
+      - name: Set up Buf
+        uses: bufbuild/buf-setup-action@v1
+
+      - name: Lint protobuf contracts
+        run: buf lint docs/03-interfaces/protobuf
+
+      - name: Check protobuf compatibility against push base
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          buf breaking docs/03-interfaces/protobuf \
+            --against ".git#ref=${BASE_SHA},subdir=docs/03-interfaces/protobuf"
+
+      - name: Set up Go for OpenAPI compatibility checker
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install oasdiff
+        run: |
+          go install github.com/oasdiff/oasdiff@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Check OpenAPI compatibility against push base
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git show "${BASE_SHA}:docs/03-interfaces/openapi/vrouter-v1.yaml" > "$RUNNER_TEMP/openapi-base.yaml"
+          oasdiff breaking "$RUNNER_TEMP/openapi-base.yaml" docs/03-interfaces/openapi/vrouter-v1.yaml
