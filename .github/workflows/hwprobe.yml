@@ -34,6 +34,8 @@ jobs:
   rust:
     name: Rust hwprobe
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GIT_CONFIG_GLOBAL: /home/runner/.gitconfig
     steps:
@@ -73,6 +75,17 @@ jobs:
 
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Commit rustfmt output and Cargo lockfile
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock crates/vrouter-hwprobe/src
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(hwprobe): format sources and lock dependencies"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
 
   dpdk-collector:
     name: DPDK collector compile
