@@ -87,7 +87,7 @@ Bearer tokens are short-lived (15 min) with refresh (8 h). Failed auth returns `
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/aaa/radius-groups` | `cursor`, `limit` | `{items[], cursor}` |
-| POST | `/aaa/radius-groups` | `{name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches[]}` | `201 {group}` |
+| POST | `/aaa/radius-groups` | `{name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches[], expected_generation}` | `201 {group}` |
 | GET | `/aaa/radius-groups/{name}` | - | `{group}` |
 | PUT | `/aaa/radius-groups/{name}` | full group replacement plus `expected_generation` | `{group}` |
 | DELETE | `/aaa/radius-groups/{name}` | `expected_generation` | `204`; rejected with `409` while active sessions reference the group |
