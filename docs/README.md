@@ -9,7 +9,7 @@ decisions, and implementation planning.
 ## What this is
 
 - A reviewed architectural and interface baseline with explicit open decisions.
-- Machine-readable contracts: OpenAPI 3.1 and 13 protobuf files.
+- Machine-readable contracts: OpenAPI 3.1 and 14 protobuf files.
 - 23 existing Architecture Decision Records plus proposed ADR-0024; the proposal is not approved.
 - A traceability matrix from every requirement to design, API, and test.
 - A classified decision register and technical recommendation set.
@@ -70,11 +70,11 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 ## Validation
 
 - Prior audit snapshot only: 0 broken relative links, 0 duplicate document IDs; post-expansion validation is pending.
-- Prior audit snapshot only: 13/13 protobuf files compiled with zero warnings.
+- Prior audit snapshot only: 13/13 protobuf files compiled with zero warnings; the newly added aaa.proto has not yet been included in a compiler run.
 - Prior audit snapshot only: OpenAPI 3.1 parsed with 44 paths, 46 unique operations, 29 schemas.
 - Prior audit snapshot only: 75 error codes registered and referenced.
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
-- Open questions now include Q-01..Q-39; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed, and the remaining approvals/engineering evidence are tracked in the closure plan.
+- Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed, and the remaining approvals/engineering evidence are tracked in the closure plan.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
@@ -115,4 +115,15 @@ HARDWARE_ABSTRACTION.md. The 56-core (2 x 28) reference profile remains separate
 
 ### RADIUS group steering (2026-12-04)
 
-The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). API resource additions are proposed; OpenAPI/protobuf schema changes and full cross-document validation remain pending.
+The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources are now represented in OpenAPI and protobuf contracts; schema compilation, OpenAPI validation and full cross-document validation remain pending.
+
+
+### RADIUS group API contract update (2026-12-04)
+
+The named RADIUS group contract is now represented in
+[OpenAPI](03-interfaces/openapi/vrouter-v1.yaml) and [protobuf](03-interfaces/protobuf/aaa.proto).
+The Subscriber session contract also exposes the pinned group name, ID and configuration generation.
+The group service is hosted by the Rust `vrouter-subscriber` control-plane process; it is not a
+separate state owner. These are design contracts only. No generated code or source implementation
+was added. OpenAPI parsing, protobuf compilation, breaking-change checks and cross-document
+validation remain pending.
