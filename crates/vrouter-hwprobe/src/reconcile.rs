@@ -162,18 +162,20 @@ pub fn reconcile(
 }
 
 fn merge_runtime_facts(nic: &mut Value, port: &Value) {
+    let mut facts = serde_json::Map::new();
     for field in [
-        "port_id", "device_name", "driver_name", "dpdk_version",
+        "port_id", "device_name", "driver_name", "dpdk_pmd", "dpdk_version",
         "link_state_known", "current_speed_known", "queues_known",
         "rx_queues", "tx_queues", "max_rx_queues", "max_tx_queues",
         "speed_capa", "link_speed_mbps", "link_up",
         "rx_offload_capa", "tx_offload_capa", "rss_hash_types",
     ] {
         if let Some(value) = port.get(field) {
-            nic[field] = value.clone();
+            facts.insert(field.to_owned(), value.clone());
         }
     }
-    nic["vpp_runtime_observed"] = json!(true);
+    facts.insert("observed".to_owned(), json!(true));
+    nic["runtime"] = Value::Object(facts);
 }
 
 fn exact_record_match(nic: &Value, port: &Value, record: &Value, release: &Value, runtime: &Value) -> bool {
@@ -197,13 +199,11 @@ fn exact_record_match(nic: &Value, port: &Value, record: &Value, release: &Value
     }
     let vpp_version = runtime.get("vpp_version").and_then(Value::as_str);
     let kernel_release = runtime.get("kernel_release").and_then(Value::as_str);
-    record.get("vpp_version").and_then(Value::as_str) != vpp_version
-        || release.get("kernel").and_then(Value::as_str) != kernel_release
-        || release.get("dpdk").and_then(Value::as_str) != port.get("dpdk_version").and_then(Value::as_str)
-        || release.get("vpp").and_then(Value::as_str) != vpp_version
-        || record.get("vpp_version").and_then(Value::as_str) != vpp_version
-        || !pcie_meets_minimum(nic, record)
-        || false
+    record.get("vpp_version").and_then(Value::as_str) == vpp_version
+        && release.get("kernel").and_then(Value::as_str) == kernel_release
+        && release.get("dpdk").and_then(Value::as_str) == port.get("dpdk_version").and_then(Value::as_str)
+        && release.get("vpp").and_then(Value::as_str) == vpp_version
+        && pcie_meets_minimum(nic, record)
 }
 
 fn pcie_meets_minimum(nic: &Value, record: &Value) -> bool {
