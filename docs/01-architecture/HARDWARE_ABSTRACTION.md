@@ -16,7 +16,11 @@ Unsupported combinations fail closed with a clear error rather than degrading si
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "vrouter.hwcaps/v1",
+  "probe_version": "not-yet-implemented",
+  "generated_at": "2026-12-04T00:00:00Z",
+  "inventory_generation": 0,
+  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft", "sha256": "not-yet-published"},
   "platform": {"vendor": "Dell", "model": "PowerEdge R640", "bios": "x.y.z"},
   "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "sockets": 2, "physical_cores": 56, "physical_cores_per_socket": 28, "threads": 56,
           "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
@@ -32,13 +36,24 @@ Unsupported combinations fail closed with a clear error rather than degrading si
             "pcie_generation": 4, "pcie_lanes": 16, "numa_node": 0,
             "rx_queues": 64, "tx_queues": 64,
             "offloads": ["rx_checksum", "tx_checksum", "tso", "vlan_strip", "vlan_insert"],
-            "support_status": "unvalidated"}],
+            "support_status": "unvalidated",
+            "product_sku": "E810-CQDA2", "pci_vendor_id": "8086",
+            "pci_subsystem_vendor_id": "unknown", "pci_subsystem_device_id": "unknown",
+            "pcie_max_generation": 4, "pcie_max_lanes": 16,
+            "pcie_negotiated_generation": 4, "pcie_negotiated_lanes": 16,
+            "ports": [
+              {"port_index": 0, "vpp_interface": "TenGigabitEthernet0/0/0", "link_up": false,
+               "current_speed_gbps": 0, "supported_speeds_gbps": [10, 25, 50, 100],
+               "rx_queues": 0, "tx_queues": 0, "support_status": "unvalidated"},
+              {"port_index": 1, "vpp_interface": "TenGigabitEthernet0/0/1", "link_up": false,
+               "current_speed_gbps": 0, "supported_speeds_gbps": [10, 25, 50, 100],
+               "rx_queues": 0, "tx_queues": 0, "support_status": "unvalidated"}]}],
   "storage": [{"device": "/dev/nvme0n1", "model": "Dell Express Flash", "size_gb": 1920}],
   "support_status": "unvalidated"
 }
 ```
 
-The example shows 128 GB in 8 x 16 GB (4 channels per socket). A 6-channel population requires 12 DIMMs
+The example is illustrative only; placeholder identity, queue, time and support-matrix values are not a discovered snapshot and must not be used as qualification evidence. It shows 128 GB in 8 x 16 GB (4 channels per socket). A 6-channel population requires 12 DIMMs
 and a different capacity, for example 192 GB in 12 x 16 GB. The exact population is part of the support
 matrix and must not be inferred from the total capacity.
 
@@ -223,7 +238,7 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 - PCIe error injection (AER) and recovery.
 - Thermal/power soak at sustained 70% load.
 
-## 12. Related documents
+## 12. Compact appliance profile: confirmed 2 x 14 physical cores
 
 - `../05-performance/CPU_BUDGET.md`
 - `../05-performance/MEMORY_BUDGET.md`
@@ -256,3 +271,13 @@ The 2 housekeeping + 3 control/service + up to 23 dataplane allocation is only a
 experiment. Final affinity must be calculated from actual NIC queue locality and memory bandwidth.
 Do not reserve a fixed number of dataplane workers before measuring per-socket RX/TX queues and
 remote-memory cost.
+
+
+## 13. Related documents
+
+- `NIC_QUALIFICATION_MATRIX.md`
+- `HWPROBE_IMPLEMENTATION_SPEC.md`
+- `../05-performance/CPU_BUDGET.md`
+- `../05-performance/MEMORY_BUDGET.md`
+- `../04-dataplane/NUMA_DESIGN.md`
+- `../10-decisions/ADR-0013.md`, `ADR-0020.md`
