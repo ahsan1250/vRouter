@@ -125,6 +125,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - name: Build pinned VPP SDK and out-of-tree plugin
         run: bash scripts/ci/build-pinned-vpp-plugin.sh
