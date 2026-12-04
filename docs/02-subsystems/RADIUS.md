@@ -10,17 +10,34 @@ RADIUS client functionality for authentication, authorization, accounting, Chang
 
 The vRouter does not implement a RADIUS server in v1.
 
-## 2. Server model
+## 2. Named RADIUS group model
+
+The operator-facing object is a named group such as `group1` or `group2`. Each group directly
+contains one authentication endpoint (IP + port), one accounting endpoint (IP + port), secure
+credential/TLS references, transaction parameters, and one or more access VLAN match entries.
+There is no separate realm-to-server-group or domain-to-server-group layer in this model.
 
 | Object | Attributes |
 |---|---|
-| RADIUS server | host, port (1812/1813), shared secret, timeout, retries, priority, TLS profile |
-| Server group | ordered servers, failover policy, dead-time, probe interval |
-| Realm | suffix/prefix match, strip/keep, server group, auth method |
+| Named RADIUS group | name; auth address/port; accounting address/port; separate secret/TLS references; timeout/retry settings; VLAN match list |
+| 802.1Q VLAN match | access interface/attachment + single VLAN ID or range |
+| QinQ VLAN match | access interface/attachment + outer S-VLAN + inner C-VLAN or explicitly configured ranges/wildcards |
 | NAS identity | NAS-Identifier, NAS-IP-Address, NAS-IPv6-Address |
 
-Default behavior: try servers in priority order; on timeout, fail over; mark a server dead after N
-consecutive failures (default 3) for a dead-time (default 30 s); probe with a lightweight request.
+Authentication and accounting endpoints are independently configured and may use different server
+addresses and ports. The baseline group has one auth endpoint and one accounting endpoint; multiple
+ordered endpoints within one group are not implied and require a separately approved extension.
+
+Group selection is performed before Access-Request using trusted ingress attachment and parsed VLAN
+tags. Exactly one group must match. Overlapping or ambiguous VLAN matches are rejected at commit;
+missing matches fail new authentication closed. Existing sessions retain their selected group for
+accounting continuity. Full matching and lifecycle rules are defined in
+`RADIUS_GROUP_STEERING.md`.
+
+Because the baseline group has one endpoint per function, endpoint priority/dead-server failover
+does not select a different group. Authentication timeout/retry exhaustion fails new authentication;
+Access-Reject is authoritative. Accounting records are durably spooled and retried if the configured
+accounting endpoint is unavailable.
 
 ## 3. Authentication and authorization
 
