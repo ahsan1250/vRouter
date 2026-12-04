@@ -30,7 +30,7 @@ No JSON re-serialization or canonicalization is involved.
 
 ## 3. Signed payload v1
 
-The payload requires these fields:
+The payload requires these fields and is validated against [support-matrix-v1.schema.json](support-matrix-v1.schema.json):
 
     {
       "schema_version": "vrouter.nic-support-matrix/v1",
@@ -61,10 +61,9 @@ not transformed into this payload automatically.
   unvalidated.
 - A valid signature alone does not qualify a NIC. Exact identity, release tuple, runtime DPDK facts and
   approved qualification evidence are still required.
-- Rollback/revocation generation persistence is a separate required implementation step before release.
+- The Rust probe persists the highest accepted generation and payload digest; lower generations and same-generation digest changes are rejected. Revocation distribution and key rotation remain release-management requirements.
 
 ## 5. Implementation status
 
-Rust vrouter-hwprobe implements the envelope digest and Ed25519 verification primitive with unit tests.
-It does not yet perform exact device tuple promotion or generation rollback protection. Until those are
+Rust vrouter-hwprobe implements exact-byte payload digest verification, Ed25519 signature verification, signed-payload schema validation and monotonic generation anti-rollback with unit tests. It does not yet perform exact device tuple promotion. Until those are
 implemented, every discovered NIC remains unvalidated and dataplane admission is denied.
