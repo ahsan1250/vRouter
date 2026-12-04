@@ -369,6 +369,61 @@ mod tests {
     }
 
     #[test]
+    fn synthetic_host_inventory_is_schema_valid_and_fail_closed() {
+        use crate::matrix::MatrixMetadata;
+        use crate::snapshot::{build_host_snapshot, validate_snapshot};
+        use serde_json::Value;
+
+        let sys = tempdir().unwrap();
+        let proc_root = tempdir().unwrap();
+        let pci = sys.path().join("bus/pci/devices/0000:01:00.0");
+        fs::create_dir_all(&pci).unwrap();
+        for (name, value) in [
+            ("class", "0x020000"), ("vendor", "0x8086"), ("device", "0x1234"),
+            ("subsystem_vendor", "0x8086"), ("subsystem_device", "0x0001"),
+            ("numa_node", "0"), ("max_link_speed", "16.0 GT/s PCIe"),
+            ("max_link_width", "16"), ("current_link_speed", "16.0 GT/s PCIe"),
+            ("current_link_width", "16")
+        ] {
+            fs::write(pci.join(name), value).unwrap();
+        }
+        let driver = sys.path().join("bus/pci/drivers/ice");
+        fs::create_dir_all(&driver).unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&driver, pci.join("driver")).unwrap();
+
+        let net = pci.join("net/eth0");
+        fs::create_dir_all(&net).unwrap();
+        let net_class = sys.path().join("class/net/eth0");
+        fs::create_dir_all(&net_class).unwrap();
+        for (name, value) in [("operstate", "up"), ("speed", "10000"), ("mtu", "9000"), ("dev_port", "0")] {
+            fs::write(net_class.join(name), value).unwrap();
+        }
+
+        let cpu = sys.path().join("devices/system/cpu/cpu0/topology");
+        fs::create_dir_all(&cpu).unwrap();
+        fs::write(cpu.join("physical_package_id"), "0").unwrap();
+        fs::write(cpu.join("core_id"), "0").unwrap();
+        let node = sys.path().join("devices/system/node/node0");
+        fs::create_dir_all(&node).unwrap();
+        fs::write(node.join("cpulist"), "0").unwrap();
+        fs::write(node.join("meminfo"), "Node 0 MemTotal: 1024 kB").unwrap();
+        fs::write(proc_root.path().join("meminfo"), "MemTotal: 2048 kB").unwrap();
+        fs::write(proc_root.path().join("cpuinfo"), "model name : Fixture CPU\nflags : sse avx2").unwrap();
+
+        let inventory = discover(sys.path(), proc_root.path()).unwrap();
+        assert_eq!(inventory.nics.len(), 1);
+        assert_eq!(inventory.nics[0]["support_status"], "unvalidated");
+        assert_eq!(inventory.nics[0]["ports"][0]["link_up"], true);
+
+        let schema_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../docs/01-architecture/hwcaps-v1.schema.json");
+        let schema: Value = serde_json::from_slice(&fs::read(schema_path).unwrap()).unwrap();
+        let snapshot = build_host_snapshot(inventory, 1, MatrixMetadata::not_installed());
+        validate_snapshot(&schema, &snapshot).unwrap();
+    }
+
+    #[test]
     fn ignores_non_ethernet_pci_functions() {
         let dir = tempdir().unwrap();
         let root = dir.path().join("bus/pci/devices");
