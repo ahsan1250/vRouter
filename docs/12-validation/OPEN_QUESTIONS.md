@@ -605,6 +605,14 @@ recommendations for the others are in `TECHNICAL_RECOMMENDATIONS.md`.
 | SRE + Legal/Compliance | Q-16 |
 | QA + Product | Q-18 |
 | Product + IPv6 | Q-19 |
+| Product/Platform | Q-31 (exact SKU/BOM; 2 x 14 topology confirmed) |
+| Product/Performance | Q-32 |
+| Product/Subscriber | Q-33 |
+| Product/Routing | Q-34 |
+| Product/Security | Q-35, Q-36 |
+| Product/QoS | Q-37 |
+| Platform | Q-38 |
+| Product/Architecture/Security/QoS | Q-39 |
 
 Q-03 and Q-28 are deferred. They require owner approval only if a legal mandate or contract applies
 before release.
