@@ -17,7 +17,7 @@ G0.
   `docs/12-validation/OPEN_QUESTIONS.md` and `docs/12-validation/TECHNICAL_RECOMMENDATIONS.md`.
 - Q-08 vendor/speed envelope is owner-confirmed; exact Intel/NVIDIA SKU rows are candidate only in `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
 - `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md` defines Rust host/runtime discovery and the read-only C VPP `vrouter-hwcap` plugin. OpenAPI/protobuf include per-port capability and support-matrix provenance fields.
-- Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility and the candidate YAML manifest. Passing run 47245509573 validated the per-port schema before the latest 1GbE compatibility refinement; latest run must be checked before marking the final revision passed.
+- Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Latest passing run 47246677909 validates the expanded CPU/NUMA/per-port/event contracts.
 - G0 is blocked until the blocking questions and owner approvals in `OPEN_QUESTIONS.md` are closed.
 
 ## Layout
