@@ -104,3 +104,14 @@ evidence of a working product, performance, or regulatory compliance.
 
 - `COMPLETENESS_MATRIX.md`, `OPEN_QUESTIONS.md`, `TECHNICAL_RECOMMENDATIONS.md`
 - `../11-implementation/TRACEABILITY_MATRIX.md`
+
+---
+
+## 5.3 Supplemental architecture edits (2026-12-04)
+
+The documentation was expanded with a 28-core CPU feasibility target, bidirectional subscriber QoS
+and Filter-Id mapping, ASN-origin classification, and a proposed stateful firewall architecture/ADR-0024.
+The existing 0.2.0-audit counts above describe the pre-expansion validation run and MUST NOT be read
+as validation of these new edits. Automated link, duplicate-ID, OpenAPI/protobuf, traceability and
+cross-document consistency checks are pending. ADR-0023 remains authoritative until ADR-0024 is
+accepted. No implementation or benchmark evidence was added.
