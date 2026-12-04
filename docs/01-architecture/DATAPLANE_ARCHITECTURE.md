@@ -1,7 +1,7 @@
 # Dataplane Architecture
 
-> Document ID: VROUTER-AR-003 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Document ID: VROUTER-AR-003 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 1 | Last updated: 2026-12-05
 
 ## 1. Selection
 
@@ -60,7 +60,6 @@ flowchart LR
 | `bng-counters` | Per-stage, per-subscriber, per-policy counters | inline | Dataplane |
 
 All custom dataplane plugins are written in C/C++ against the VPP plugin ABI pinned per release. C is the default for direct VPP integration; C++ is allowed for isolated modules where justified, with explicit ABI-safe C boundaries and no exceptions/RTTI crossing the VPP C ABI. Plugins do not call Rust code and must not embed a Rust runtime. They exchange data with the control plane only through the VPP binary API and the stats segment.
-They exchange data with the control plane only through the VPP binary API and the stats segment.
 
 ## 3. C/C++ implementation constraints
 

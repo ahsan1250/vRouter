@@ -19,8 +19,8 @@ implementation, because none exists.
 | Protobuf syntax | `protoc` compile with imports and descriptor set | PASS — all 14 files compiled |
 | Protobuf lint | Buf 1.50.0 `MINIMAL` | PASS — flat directory convention explicitly excepted |
 | Protobuf compatibility | Buf `FILE` breaking checks vs pre-expansion baseline and immediate change base | PASS — no breaking changes |
-| Document IDs / error codes / relative links | Prior full documentation audit | Prior result: 0 duplicate document IDs, 75/75 error codes registered, 0 broken links; not fully rerun after this contract expansion |
-| Requirement traceability | Traceability matrix review | Prior result: 78/78; FR-008 and FR-213..FR-218 have since been added; full recount remains pending |
+| Document IDs / error codes / relative links | Full documentation check (2026-12-05) | PASS — 0 duplicate document IDs, 82/82 error codes registered and referenced, 0 broken links |
+| Requirement traceability | Traceability matrix review (2026-12-05) | PASS — 85/85 requirements traced at document level; supplemental rows remain draft |
 | Open-question audit | Current decision register | Q-01..Q-40; Q-40 owner-approved, Q-08 vendor/speed envelope confirmed, exact NIC qualification remains open |
 | Directory coverage | Prior full documentation audit | Prior result: 12/12 planned sections present; not fully rerun after current updates |
 

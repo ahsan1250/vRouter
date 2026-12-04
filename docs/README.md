@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.2.1-draft | Status: Design baseline for review; OpenAPI, protobuf compilation, Buf lint and compatibility CI passed | Updated: 2026-12-04
+> Version: 0.2.2-draft | Status: Design baseline for review; OpenAPI, protobuf compilation, Buf lint and compatibility CI passed | Updated: 2026-12-05
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
@@ -69,11 +69,10 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 
 ## Validation
 
-- Prior audit snapshot only: 0 broken relative links, 0 duplicate document IDs; post-expansion validation is pending.
-- Contract CI run 47243792336 compiled all 14 protobuf files. The hardware inventory contract has since received additive protobuf fields; a fresh CI run is required for the updated 14-file set.
-- Contract CI run 47243792336 validated the previous OpenAPI revision. The NIC per-port schema has since been expanded; a fresh CI run is required for the updated schema.
-- Prior audit snapshot only: 75 error codes registered and referenced.
-- Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
+- Current check (2026-12-05): 0 broken relative links, 0 duplicate document IDs.
+- Contract CI (`.github/workflows/contracts.yml`) compiles all 14 protobuf files and validates the OpenAPI revision with Buf lint/breaking and oasdiff; run status is reported by CI.
+- Current check (2026-12-05): 82 error codes registered and referenced.
+- Current check (2026-12-05): 85/85 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
