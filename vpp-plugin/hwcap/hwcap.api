@@ -33,6 +33,8 @@ define hwcap_dump_reply {
   u32 context;
   i32 retval;
   u32 port_count;
+  string vpp_version[64];
+  string kernel_release[128];
 };
 
 service {
