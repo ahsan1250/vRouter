@@ -6,10 +6,11 @@ vRouter is a documentation-first product design for a Linux-based x86-64 applian
 routing, broadband subscriber termination, CGNAT, per-subscriber QoS and network operations into
 one integrated platform.
 
-> **Project status: architecture and interface design only.**
-> This repository does not currently contain a runnable vRouter implementation, source-code build,
-> installable image or executable test suite. Product capabilities and performance figures below
-> describe the intended design, not a released or benchmark-proven product.
+> **Project status: architecture baseline with scoped G0 hardware implementation in progress.**
+> Branch `g0/hwprobe-hwcap` contains the initial Rust hardware-probe crate and read-only C DPDK/VPP
+> capability plugin. This is not a complete or installable vRouter product; runtime VPP integration,
+> exact NIC qualification, packaging and product-wide acceptance remain pending. Performance figures
+> below describe intended targets, not a released or benchmark-proven product.
 
 ## Project at a glance
 
@@ -21,8 +22,8 @@ one integrated platform.
 | Control plane design | Entirely Rust: every vRouter control-plane service, agent, API and CLI component |
 | Management design | NX-OS-inspired CLI, REST/OpenAPI, gRPC, SNMP and streaming telemetry |
 | Configuration model | Candidate configuration, validation, transactional commit, rollback and reconciliation |
-| Current repository contents | Product/design documentation, API contracts, protobuf definitions, ADRs, validation and implementation planning |
-| Implementation status | Not started; G0 remains blocked by open decisions and owner approvals |
+| Current repository contents | Product documentation and contracts plus the scoped G0 Rust hwprobe and C DPDK/VPP hwcap implementation on `g0/hwprobe-hwcap` |
+| Implementation status | Hardware discovery source started with owner approval; overall G0 and product implementation remain incomplete |
 
 ## What vRouter is designed to provide
 
@@ -83,8 +84,10 @@ memory population, exact NIC SKUs, PCIe layout and NIC-to-NUMA mapping remain op
 The selected NIC vendor envelope is standard Intel and NVIDIA/Mellanox PCIe Ethernet adapters using
 DPDK PMDs, across 10G/25G/40G/100G/200G/400G port-rate classes. Exact candidate SKUs and the NIC-Q-001..014
 qualification plan are documented in [NIC Qualification Matrix](docs/01-architecture/NIC_QUALIFICATION_MATRIX.md).
-The Rust hardware inventory design and per-port API contract are documented in
-[HWPROBE Implementation Specification](docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md). No SKU is
+The Rust hardware inventory implementation and per-port API contract are documented in
+[HWPROBE Implementation Specification](docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md). The signed
+[Support-Matrix Envelope](docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md) defines Ed25519 verification;
+no candidate SKU is promoted by the host-only probe. No SKU is
 certified until its exact PCI/firmware/driver/PMD/VPP/PCIe/NUMA tuple passes qualification.
 
 The compact-profile target under study is:
