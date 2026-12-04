@@ -7,9 +7,9 @@
 
 vRouter is a **hybrid userspace architecture**:
 
-- **Dataplane:** VPP (Vector Packet Processing) on DPDK, extended with BNG-specific plugins. VPP owns
+- **Dataplane:** VPP (Vector Packet Processing) on DPDK. VPP's dataplane core is C; all custom packet-processing and BNG dataplane plugins are implemented in C/C++. VPP owns
   the forwarding NICs. The kernel does not forward subscriber traffic.
-- **Control plane:** a set of Rust processes communicating through versioned gRPC/protobuf contracts
+- **Control plane:** the entire vRouter control plane is implemented in Rust, as a set of Rust processes communicating through versioned gRPC/protobuf contracts
   over Unix domain sockets. The control plane owns all authoritative state.
 - **Dataplane Programming Interface (DPI):** a narrow, transactional interface from control-plane
   managers to the dataplane agent, which translates requests into VPP binary API calls.
@@ -18,7 +18,17 @@ vRouter is a **hybrid userspace architecture**:
 
 The decision and rejected alternatives are recorded in `10-decisions/ADR-0001.md`.
 
-## 2. Layered view
+## 2. Language boundary (normative project rule)
+
+- **Control plane = Rust only.** All vRouter control-plane processes and services—including configuration, routing-protocol control, subscriber/session management, PPPoE/IPoE control, RADIUS/DHCP clients, policy managers, telemetry, compliance logging, API gateway, CLI, hardware-probe orchestration and dp-agent—are Rust components.
+- **Dataplane = C/C++.** VPP/DPDK packet processing and every custom dataplane plugin that parses, classifies, forwards, translates, filters, polices, shapes or schedules packets are C/C++ components. Existing VPP core code is C.
+- **No Rust in the packet fast path.** Rust control-plane services program and reconcile the dataplane through versioned gRPC/protobuf and the Rust dp-agent to VPP binary API boundary. They do not process subscriber packets.
+- **Other languages are outside the CP/DP split:** TypeScript/React is for the management UI only; SQL is for schema/query definitions; shell/Python are limited to build, packaging, test and lab automation. None may replace Rust control-plane or C/C++ dataplane components.
+- C++ is permitted for dataplane modules where its use is justified and reviewed; C remains the native VPP/plugin integration baseline. No third runtime language is introduced into packet forwarding without an explicit ADR.
+
+See LANGUAGE_ALLOCATION.md for the component-by-component ownership matrix.
+
+## 3. Layered view
 
 ```mermaid
 flowchart TB
@@ -84,7 +94,7 @@ flowchart TB
   TEL --> VM
 ```
 
-## 3. Runtime process model
+## 4. Runtime process model
 
 | Process | Language | Privilege | Responsibility | Authoritative state |
 |---|---|---|---|---|
@@ -101,7 +111,7 @@ flowchart TB
 `vrouter-dp` is the only process with access to forwarding NICs and hugepage memory. All other
 processes use Unix domain sockets and TCP loopback only.
 
-## 4. Boot and initialization sequence
+## 5. Boot and initialization sequence
 
 ```mermaid
 sequenceDiagram
@@ -143,7 +153,7 @@ Boot invariants:
    generation equals the running configuration generation.
 4. Time to first packet target is 120 s (NFR-218), measured from systemd start to dataplane ready.
 
-## 5. Configuration lifecycle
+## 6. Configuration lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -184,7 +194,7 @@ Rules:
 - Configuration generation numbers are monotonic and included in every manager state and telemetry
   record, so drift is detectable.
 
-## 6. State ownership summary
+## 7. State ownership summary
 
 | State | Owner | Persistence | Rebuild source |
 |---|---|---|---|
@@ -202,7 +212,7 @@ Rules:
 No dataplane object is authoritative. Losing all VPP state must be recoverable from control-plane
 state without re-authenticating subscribers.
 
-## 7. Interface boundaries
+## 8. Interface boundaries
 
 | Boundary | Contract | Direction | Failure behavior |
 |---|---|---|---|
@@ -214,7 +224,7 @@ state without re-authenticating subscribers.
 | Dataplane to telemetry | VPP stats segment, IPFIX/CT log | Async | Drop with loss counters, never block |
 | Dataplane to log | IPFIX/CT log via collector | Async | Spool to disk, then drop-oldest with counter |
 
-## 8. Failure and supervision model
+## 9. Failure and supervision model
 
 - systemd supervises all processes with `Restart=on-failure`, rate limits, and watchdog timers.
 - `vrouter-dp` restart triggers full control-plane reconciliation; established sessions are restored
@@ -227,7 +237,7 @@ state without re-authenticating subscribers.
   spool; forwarding continues.
 - Every service exposes `/healthz` (liveness) and `/readyz` (reconciliation generation match).
 
-## 9. Deployment topology
+## 10. Deployment topology
 
 ```mermaid
 flowchart LR
@@ -254,7 +264,7 @@ flowchart LR
 The server is not container-dependent. Management services may run in containers, but the dataplane
 and its hugepages are host-native.
 
-## 10. Architectural constraints
+## 11. Architectural constraints
 
 | ID | Constraint | Enforcement |
 |---|---|---|
@@ -266,9 +276,9 @@ and its hugepages are host-native.
 | C-06 | No management command writes VPP directly | API gateway and CLI tests |
 | C-07 | No performance claim without a benchmark record | Release gate |
 
-## 11. Related documents
+## 12. Related documents
 
-- `CONTROL_PLANE_ARCHITECTURE.md`, `DATAPLANE_ARCHITECTURE.md`
+- `CONTROL_PLANE_ARCHITECTURE.md`, `DATAPLANE_ARCHITECTURE.md`, `LANGUAGE_ALLOCATION.md`
 - `HARDWARE_ABSTRACTION.md`, `PROCESS_ARCHITECTURE.md`
 - `DEPENDENCY_MAP.md`, `DATA_FLOW.md`
 - `../04-dataplane/PACKET_PIPELINE.md`
