@@ -580,14 +580,14 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0/G7 |
 | Owner | Platform/Security |
-| Status | PROPOSED — exact-SKU candidate matrix published; validated tuple and patch policy remain open |
+| Status | RESOLVED FOR ENGINEERING BASELINE (2026-12-04); per-SKU runtime qualification remains open |
 | Prior review | New audit |
 | Question | Which DPDK, VPP, kernel driver, and NIC firmware combinations are validated, and what is the upgrade/patch policy? |
 | Technical finding | `NIC_QUALIFICATION_MATRIX.md` now lists exact candidate SKUs and uses DPDK 26.11 PMD documentation as a current reference. No VPP/DPDK product pair is pinned; no exact adapter/host/firmware/driver/optics tuple has passed vRouter hardware tests. `SECURITY_ARCHITECTURE.md` section 9 requires SBOM/CVE monitoring. |
-| Recommended decision | Use the exact-SKU matrix and hwprobe tuple model. DPDK 26.11 PMD documentation is a current candidate reference, not an approved product pin. Select a VPP/DPDK compatible release pair; record kernel/RDMA driver, firmware/NVM/DDP, PMD and VPP version for every supported row. Define patch/upgrade cadence and rollback tests. Reject unsupported combinations. |
+| Approved engineering decision | Pin FD.io VPP 26.10 source commit `4acb320269bc4f3533e35c80afedac38853b2f60` with its bundled DPDK 26.07.0 source archive (SHA-256 `7141a8b5bad9d7d965483ac0d75317ac0c21dcee1d13d373693c655f9e3fabe6`) and rdma-core 64.0. Do not independently override DPDK. Use the exact-SKU hwprobe tuple model, monthly CVE review, full-image rollback and requalification for every VPP minor/DPDK baseline change. See `../01-architecture/VPP_DPDK_RELEASE_BASELINE.md` and `vpp-dpdk-baseline.yaml`. |
 | Reasoning and trade-offs | Firmware/driver drift can break offloads or cause instability. A pinned matrix is safer but needs maintenance. |
 | Dependencies | Q-08 (NIC), Q-22 (BOM) |
-| If unresolved | Instability, CVE exposure, unsupported deployments. |
+| Remaining gate | The engineering build baseline is resolved, but G0/G7 remain blocked until VPP/plugin SDK build, runtime integration, IOVA/IOMMU/VFIO validation, exact kernel/RDMA driver and NIC firmware tuple qualification, and NIC-Q-001..014 evidence pass. No NIC is promoted by this decision. |
 | References | `../01-architecture/HARDWARE_ABSTRACTION.md`; `../01-architecture/NIC_QUALIFICATION_MATRIX.md`; `../01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md`; `../06-security/SECURITY_ARCHITECTURE.md` section 9; `../05-performance/PERFORMANCE_REQUIREMENTS.md` section 2; `TECHNICAL_RECOMMENDATIONS.md` section 4 |
 
 ## 6. Owner approval queue
