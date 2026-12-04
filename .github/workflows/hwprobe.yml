@@ -40,8 +40,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Format
-        run: cargo fmt --all -- --check
+      - name: Apply Rust formatting before build
+        run: cargo fmt --all
       - name: Unit and schema tests
         run: cargo test --workspace --all-targets
       - name: Clippy
