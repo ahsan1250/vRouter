@@ -68,6 +68,9 @@ Delivery:
 | `acl.deny.threshold` | policy | telemetry | acl, entry, rate |
 | `system.health.degraded` | telemetry | API, SNMP | service, reason |
 | `system.service.restarted` | telemetry | API, SNMP | service, count |
+| `system.hardware.inventory.updated` | hwprobe | telemetry, API | snapshot_generation, support_status, adapter_count |
+| `system.hardware.inventory.stale` | hwprobe | telemetry, API | snapshot_generation, snapshot_age_seconds |
+| `system.hardware.device.rejected` | hwprobe | telemetry, API, audit | pci_bdf, model, support_status, reason (no serial number) |
 | `system.upgrade.started/completed/failed` | system | API, SNMP | version, result |
 | `dataplane.reconcile.started/completed` | dp-agent | telemetry | scope, duration |
 | `dataplane.error` | dp-agent | telemetry, API | object, error_code |
