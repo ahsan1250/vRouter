@@ -60,24 +60,25 @@ jobs:
         uses: bufbuild/buf-setup-action@v1
 
       - name: Lint protobuf contracts
-        run: buf lint docs/03-interfaces/protobuf
+        working-directory: docs/03-interfaces/protobuf
+        run: buf lint .
 
       - name: Check protobuf compatibility against pre-expansion baseline
+        working-directory: docs/03-interfaces/protobuf
         env:
           BASELINE_SHA: 430438f64537ec3541dcfeaed7b3bd2dcc51dca30fa6cc2bddc32c9cb94d67e9
         run: |
           set -euo pipefail
-          buf breaking docs/03-interfaces/protobuf \
-            --against ".git#ref=${BASELINE_SHA},subdir=docs/03-interfaces/protobuf"
+          buf breaking . --against ".git#ref=${BASELINE_SHA},subdir=docs/03-interfaces/protobuf"
 
       - name: Check protobuf compatibility against change base
         if: github.event_name == 'push' || github.event_name == 'pull_request'
+        working-directory: docs/03-interfaces/protobuf
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          buf breaking docs/03-interfaces/protobuf \
-            --against ".git#ref=${BASE_SHA},subdir=docs/03-interfaces/protobuf"
+          buf breaking . --against ".git#ref=${BASE_SHA},subdir=docs/03-interfaces/protobuf"
 
       - name: Set up Go for OpenAPI compatibility checker
         uses: actions/setup-go@v5
