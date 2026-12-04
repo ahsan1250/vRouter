@@ -70,6 +70,7 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
     use crate::discovery::HostInventory;
+    use std::path::PathBuf;
 
     #[test]
     fn host_snapshot_is_always_unvalidated_without_signed_matrix() {
@@ -80,6 +81,39 @@ mod tests {
         let value = build_host_snapshot(host, 1);
         assert_eq!(value["support_status"], "unvalidated");
         assert_eq!(value["support_matrix"]["signature_valid"], false);
+    }
+
+    #[test]
+    fn host_snapshot_matches_repository_schema() {
+        let schema_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../docs/01-architecture/hwcaps-v1.schema.json");
+        let schema: Value = serde_json::from_slice(&fs::read(schema_path).unwrap()).unwrap();
+        let host = HostInventory {
+            platform: json!({}),
+            cpu: json!({
+                "architecture":"x86_64","socket_count":0,"sockets":[],
+                "physical_cores":0,"logical_cpus":0,"threads_per_core":0,
+                "numa_nodes":[],"cpu_flags":[]
+            }),
+            memory: json!({"total_bytes":0,"numa_nodes":[]}),
+            hugepages: json!({}),
+            storage: vec![],
+            nics: vec![json!({
+                "vendor":"Unknown","model":"PCI Ethernet controller 1234:5678",
+                "pci_bdf":"0000:01:00.0","pci_vendor_id":"1234","pci_device_id":"5678",
+                "pci_subsystem_vendor_id":"1234","pci_subsystem_device_id":"5678",
+                "function_type":"unknown","port_count":1,"supported_port_speeds_gbps":[],
+                "negotiated_port_speeds_gbps":[],"dpdk_pmd":"unknown","binding_mode":"unknown",
+                "kernel_driver":"unbound","support_status":"unvalidated",
+                "support_reasons":["test fixture"],"ports":[{
+                    "port_index":0,"link_up":false,"supported_speeds_gbps":[],
+                    "support_status":"unvalidated","support_reasons":["test fixture"]
+                }]
+            })],
+            discovery_errors: vec![],
+        };
+        let value = build_host_snapshot(host, 1);
+        validate_snapshot(&schema, &value).unwrap();
     }
 
     #[test]
