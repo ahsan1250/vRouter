@@ -638,7 +638,7 @@ not an approval record.
 
 | ID | Question | Class | Owner | Blocking |
 |---|---|---|---|---|
-| Q-31 | Is the 28-physical-core 1RU profile required, and which exact CPU SKU/socket topology is selected? | OWNER | Product/Platform | Yes |
+| Q-31 | Which exact CPU SKU and platform BOM implement the confirmed 28-physical-core profile (2 sockets x 14 physical cores)? | OWNER | Product/Platform | Yes |
 | Q-32 | Are <=10% sustained and <=25% peak total-server CPU objectives accepted for the full 100K-session, 40G-in + 40G-out workload, subject to packet-size feasibility gates? | OWNER | Product/Performance | Yes |
 | Q-33 | What is the required behavior for missing, duplicate or unknown RADIUS Filter-Id values? | OWNER | Product/Subscriber | Yes |
 | Q-34 | Is ASN-origin classification required for v1, and what MOAS/anycast/unknown-origin behavior is acceptable? | OWNER | Product/Routing | Yes |
@@ -646,6 +646,21 @@ not an approval record.
 | Q-36 | What concurrent firewall-flow capacity and new-connection rate are required in addition to 100K subscribers? | OWNER | Product/Performance | Yes |
 | Q-37 | Is ingress shaping/queueing required in addition to UP ingress policing and DOWN egress HQoS? | OWNER | Product/QoS | Yes |
 
-These questions are open; no default is approved. The 28-core CPU objectives remain aspirational until
+Q-31 is partially resolved: the owner confirmed 2 sockets x 14 physical cores (28 total). Exact CPU SKU, RAM/DIMM population, SMT policy, BIOS/NUMA mode and NIC/PCIe placement remain open. Q-32 through Q-37 remain open; no defaults are approved. The 28-core CPU objectives remain aspirational until
 the hardware BOM and reproducible benchmarks close. Stateful firewall remains outside approved v1 scope
 until Q-35 and ADR-0024 are accepted.
+
+
+### Q-38 — Compact appliance NIC-to-socket and PCIe topology
+
+| Field | Entry |
+|---|---|
+| Decision class | ENGINEERING / PLATFORM INPUT |
+| Gate status | BLOCKING — G0/G1 |
+| Owner | Platform |
+| Status | OPEN — CPU topology confirmed; NIC topology unknown |
+| Question | Which NIC models/ports are installed on which PCIe slots, root complexes and NUMA nodes, and can the selected layout sustain 40G ingress + 40G egress without remote-DMA or PCIe bottlenecks? |
+| Technical finding | CPU topology is 2 sockets x 14 physical cores. NIC count, port speed, PCIe generation/width and port locality are not yet confirmed. |
+| Recommended decision | Publish a per-port PCIe/NUMA map and validate PCIe payload bandwidth, DMA locality, RSS queues and per-socket memory bandwidth before finalizing worker affinity. |
+| If unresolved | A 28-core CPU allocation may look balanced while NIC I/O is bottlenecked on one socket or PCIe link. |
+| References | HARDWARE_ABSTRACTION.md; NUMA_DESIGN.md; CPU_BUDGET.md |
