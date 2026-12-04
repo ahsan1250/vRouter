@@ -147,3 +147,23 @@ The gRPC surface is `RadiusGroupService` in `protobuf/aaa.proto`. It is hosted b
 ## RADIUS group configuration ownership
 
 `vrouter-subscriber` owns named RADIUS groups. Each group contains an auth endpoint (IP/port), an accounting endpoint (IP/port), security references, transaction settings and one or more access VLAN match entries. Match keys include access interface/attachment and either one 802.1Q VLAN or QinQ outer/inner VLAN tags. Group resolution is performed before Access-Request; selected group identity is persisted in session state and used for all accounting events. QoS/HQoS profile resolution remains global and independent.
+
+
+## 11. Hardware Inventory Service
+
+| Field | Value |
+|---|---|
+| Service ID | `svc.hwprobe` |
+| Process | `vrouter-hwprobe` (host-preflight and VPP-runtime modes) |
+| Owns | Host/PCI/CPU/NUMA inventory, signed NIC support-matrix verification, per-adapter/per-port qualification state and final hwcaps snapshot |
+| Dependencies | Linux sysfs/netlink, signed support-matrix artifact, VPP binary API and read-only `vrouter-hwcap` plugin |
+| Public APIs | `GET /system/hardware`, `SystemService.GetHardware` |
+| Internal APIs | VPP binary API hardware capability dump; no direct NIC EAL ownership |
+| Events published | `system.hardware.inventory.updated`, `system.hardware.inventory.stale`, `system.hardware.device.rejected` |
+| Events consumed | VPP runtime lifecycle and device/link state notifications |
+| Health | `ready` only when host preflight, runtime inventory and signed-matrix verification succeed; candidate/unvalidated NICs remain excluded |
+| Metrics | scan duration, snapshot age, device count by status, PCIe down-training, driver/firmware mismatch, queue/offload mismatch |
+
+The C `vrouter-hwcap` module is a read-only VPP plugin, not a separate control-plane service and not a
+packet graph node. Rust owns normalization, support decisions, API projection and snapshot publication.
+
