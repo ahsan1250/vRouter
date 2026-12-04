@@ -81,6 +81,18 @@ vl_api_hwcap_dump_t_handler(vl_api_hwcap_dump_t *mp)
     hwcap_send_done(mp->client_index, mp->context, 0, count);
 }
 
+static void
+vl_api_hwcap_details_t_handler(vl_api_hwcap_details_t *mp)
+{
+    (void)mp;
+}
+
+static void
+vl_api_hwcap_dump_reply_t_handler(vl_api_hwcap_dump_reply_t *mp)
+{
+    (void)mp;
+}
+
 static clib_error_t *
 hwcap_api_hookup(vlib_main_t *vm)
 {
