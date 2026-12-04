@@ -40,7 +40,7 @@ decisions, and implementation planning.
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation, signed support matrix, VPP/DPDK release baseline | 13 |
+| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation, signed support matrix, VPP/DPDK release baseline, ethtool/devlink netlink discovery | 14 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, RADIUS group steering, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 23 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
@@ -160,3 +160,13 @@ admission policy. Runtime admission requires an explicit configured BDF
 allow-list and a verified signed matrix exact-tuple match. The SDK/client
 build and live VPP integration remain qualification gates; no physical NIC
 support is claimed by this source implementation.
+
+
+### Read-only ethtool and devlink discovery (2026-12-05)
+
+Added [NIC Netlink Discovery](01-architecture/NIC_NETLINK_DISCOVERY.md) as the engineering
+contract for firmware/NVM version provenance, link-mode and FEC discovery, channels/rings,
+transceiver metadata, devlink version groups, exact BDF/physical-port joins, bounded netlink
+failure handling and read-only operation. The dependency pin remains gated on the workspace
+Rust 1.82 MSRV, Apache-2.0 compatibility, safe-Rust lint and fixture/CI validation. This document
+does not claim that ethtool/devlink collection is implemented or that any NIC is qualified.
