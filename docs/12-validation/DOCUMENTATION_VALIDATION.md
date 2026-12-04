@@ -146,36 +146,27 @@ The named RADIUS group and VLAN steering model is represented in OpenAPI and pro
 - Protobuf: `protobuf/aaa.proto` defines `RadiusGroupService`, typed endpoint/security messages,
   VLAN match oneofs, CRUD requests and endpoint diagnostics.
 - Subscriber session REST/protobuf models expose the pinned RADIUS group name, ID and generation.
-- `system.proto` and OpenAPI `/system/hardware` now expose structured NIC capability records:
-  Intel/NVIDIA vendor identity, model/PCI identity, port speed modes, PMD/binding mode,
-  PCIe/NUMA, firmware, queues, offloads and qualification state.
+- `system.proto` and OpenAPI `/system/hardware` expose structured NIC capability records:
+  vendor/model/PCI identity, port speed modes, PMD/binding mode, PCIe/NUMA, firmware, queues,
+  offloads and qualification status.
 
-**Static structural inspection only; formal validation is not yet passed.** The current OpenAPI text
-scan found 47 paths, 52 operations, 44 schemas, 52 unique operation IDs, zero duplicate schema names,
-zero unresolved local component references and no invalid JSON Schema `type` keywords in the schema
-section. The 14 protobuf files contain 191 message/enum/service declarations, with no duplicate
-declarations, no unresolved local imports, balanced braces and all referenced RPC request/response
-message names resolved. These checks do not parse YAML with an OpenAPI validator or compile
-Protocol Buffers.
+**Formal contract validation PASSED** in GitHub Actions run
+[47243792336](https://github.com/ahsan1250/vRouter/actions/runs/47243792336), on 2026-12-04:
 
-A repeatable CI workflow is configured at `.github/workflows/contracts.yml` to run OpenAPI 3.1
-validation, compile all 14 protobuf files, Buf lint, protobuf breaking checks and OpenAPI breaking
-checks. It compares against the pre-expansion baseline
-`430438f64537ec3541dcfeaed7b3bd2dcc51dca30fa6cc2bddc32c9cb94d67e9` and the current push/PR base.
+| Validation | Result |
+|---|---|
+| OpenAPI 3.1 parser/spec validation | PASS — `vrouter-v1.yaml: OK` |
+| Protocol Buffers compiler | PASS — all 14 files compiled; imports included in descriptor set |
+| Buf 1.50.0 lint | PASS — `MINIMAL` rules; `PACKAGE_DIRECTORY_MATCH` excepted for the established flat directory |
+| Buf breaking vs pre-expansion baseline | PASS — no breaking changes |
+| Buf breaking vs immediate change base | PASS — no breaking changes |
+| oasdiff vs pre-expansion baseline | PASS — no breaking changes |
+| oasdiff vs immediate change base | PASS — no changes detected |
 
-**CI execution status: not yet passed.** Initial GitHub Actions runs were created, but the first
-attempts failed before reaching validation steps because checkout initialized a SHA-1 local Git
-repository while this repository serves SHA-256 objects (`mismatched algorithms: client sha1;
-server sha256`). The workflow now sets `init.defaultObjectFormat=sha256` through an explicit
-`GIT_CONFIG_GLOBAL` path before checkout. Run `47243474630` (commit `178e245a2489264992a65b9e16b167f2c2db33618439a6ac99c04bce70753338`)
-confirmed **OpenAPI 3.1 validation passed** (`vrouter-v1.yaml: OK`) and **all 14 protobuf files
-compiled successfully with `protoc`**. It then failed at Buf lint because the legacy flat proto
-folder does not match the `vrouter.v1` package directory convention. `buf.yaml` now explicitly
-exempts only `PACKAGE_DIRECTORY_MATCH` while retaining `MINIMAL` lint and `FILE` breaking rules.
-Corrected run `47243621352` (commit `2a185e4d7a298f78c4c2fe753642160d9daf7533e5d92a020404a1b666a7c798`)
-is in progress; Buf lint and both compatibility checks remain pending until that run completes. The
-failure is an Actions checkout/bootstrap issue, not a schema-validation result. No source code, generated stubs, service
-implementation or runtime tests were added.
+The compatibility baseline is `430438f64537ec3541dcfeaed7b3bd2dcc51dca30fa6cc2bddc32c9cb94d67e9`.
+This closes the formal OpenAPI/protobuf contract-validation gate for the current RADIUS/NIC
+contract expansion. Broader documentation link audits, runtime integration tests, source
+implementation and G3 acceptance remain separate and are not implied by this pass.
 
 ## 5.6 Owner decisions and qualification boundaries (2026-12-04)
 
@@ -184,12 +175,14 @@ with DPDK-supported 10G, 25G, 40G, 100G, 200G and 400G port-rate classes. This i
 support envelope, not a blanket SKU certification. Exact NIC SKU, firmware/NVM/DDP, kernel/RDMA
 driver, PMD, DPDK/VPP release, PCIe negotiated width, NUMA locality, queues, optics and offloads
 remain subject to per-SKU qualification. 400G is a NVIDIA/Mellanox candidate class; Intel E830 is
-a 200G candidate family. Q-08 is therefore only partially closed; exact SKU qualification remains
+a 200G candidate family. Q-08's vendor/speed envelope is confirmed; exact SKU qualification remains
 a Platform G0 blocker. Q-38 remains open until the actual compact server/NIC/PCIe/NUMA map is known.
 
-Q-40's named RADIUS group v1 design approval was recorded by project-owner direction on 2026-12-04.
-The approved design fixes one auth and one accounting endpoint per group, IP-literal endpoints,
-attachment-scoped 802.1Q/QinQ matches, no implicit default group, session pinning, global Filter-ID
-semantics, and auth-endpoint-only CoA/Disconnect authorization. Formal contract CI is a separate
+Q-40's named RADIUS group v1 design approval was recorded by project-owner direction on 2026-12-04,
+and its OpenAPI/protobuf contract gate passed in CI run 47243792336. The approved design fixes one
+auth and one accounting endpoint per group, IP-literal endpoints, attachment-scoped 802.1Q/QinQ
+matches, no implicit default group, session pinning, global Filter-ID semantics, and
+auth-endpoint-only CoA/Disconnect authorization. G3 runtime implementation acceptance remains
+separate; this approval does not authorize source implementation.
 engineering evidence gate; Q-40 owner approval does not authorize source implementation.
 
