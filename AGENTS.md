@@ -2,15 +2,13 @@
 
 ## Project
 
-Carrier-grade software-defined vRouter / vBNG / BRAS. Apache-2.0. Documentation-first: the current
-phase produces design and contracts only. Do not write implementation code until the owner authorizes
-G0.
+Carrier-grade software-defined vRouter / vBNG / BRAS. Apache-2.0. Documentation-first project. The owner explicitly approved G0 on 2026-12-04 for the hardware discovery subsystem only; implementation is isolated on branch `g0/hwprobe-hwcap`. Do not infer approval for unrelated product subsystems.
 
 ## Current status
 
 - Branch `main`, single initial commit, shallow clone.
 - `docs/` contains the reviewed design baseline (100+ Markdown files, 14 protobuf files, 1 OpenAPI file), including exact NIC candidate matrix and Rust hwprobe implementation specification.
-- No source code, build system, or tests exist.
+- G0 hardware source has started on `g0/hwprobe-hwcap`: Cargo workspace + `vrouter-hwprobe` host discovery crate, read-only DPDK collector and VPP binary API plugin skeleton. This is not yet a complete product build or runtime qualification.
 - `docs/12-validation/` records validation results, the decision register, and technical recommendations.
 - Open questions Q-01..Q-18 were reviewed on 2026-12-03 (7 Keep, 9 Revise, 2 Change); a full audit
   expanded the register to Q-01..Q-30. No default is approved. See
@@ -18,7 +16,7 @@ G0.
 - Q-08 vendor/speed envelope is owner-confirmed; exact Intel/NVIDIA SKU rows are candidate only in `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
 - `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md` defines Rust host/runtime discovery and the read-only C VPP `vrouter-hwcap` plugin. OpenAPI/protobuf include per-port capability and support-matrix provenance fields.
 - Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Latest passing run 47246677909 validates the expanded CPU/NUMA/per-port/event contracts.
-- G0 is blocked until the blocking questions and owner approvals in `OPEN_QUESTIONS.md` are closed.
+- G0 hardware implementation is owner-authorized but its acceptance remains open. Other G0 product gates and blocking decisions in `OPEN_QUESTIONS.md` remain independent; do not mark overall G0 complete.
 
 ## Layout
 
@@ -93,7 +91,8 @@ python3 -c "import yaml;d=yaml.safe_load(open('docs/03-interfaces/openapi/vroute
 
 ## Next work
 
-1. Obtain owner approvals for the blocking questions in `docs/12-validation/OPEN_QUESTIONS.md`.
-2. Do not start G0 source implementation until Q-05, Q-08 exact SKU/tuple qualification, Q-10, Q-14, Q-22, Q-23, Q-24 and the owner decisions are approved.
-3. Qualify exact candidate NIC SKUs physically; capture PCI device/subsystem IDs, firmware/NVM/DDP, kernel/RDMA driver, DPDK PMD, VPP tuple, PCIe/NUMA, optics, queues and NIC-Q-001..014 evidence. Do not promote candidates by family name.
+1. Continue hardware implementation on `g0/hwprobe-hwcap`; do not merge to `main` until CI and code review pass.
+2. Implement signed release-matrix verification and exact tuple matching; the repository candidate YAML must never authorize attachment.
+3. Implement VPP binary API client/runtime reconciliation and systemd startup gating.
+4. Qualify exact candidate NIC SKUs physically; capture PCI device/subsystem IDs, firmware/NVM/DDP, kernel/RDMA driver, DPDK PMD, VPP tuple, PCIe/NUMA, optics, queues and NIC-Q-001..014 evidence. Do not promote candidates by family name.
 4. Keep documentation and contracts in the same PR as any later code changes.
