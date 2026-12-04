@@ -151,3 +151,8 @@ stateDiagram-v2
 - `PPPOE.md`, `DHCP.md`, `RADIUS.md`, `IPV6.md`
 - `../04-dataplane/SESSION_LOOKUP.md`
 - `../03-interfaces/protobuf/subscriber.proto`
+
+
+## RADIUS group selection for IPoE
+
+For IPoE, the subscriber service uses the trusted ingress attachment and VLAN stack (not a client-supplied option) to select exactly one named RADIUS group before authorization. The group directly contains auth IP/port, accounting IP/port and 802.1Q/QinQ VLAN match definitions. The selected group is stored with the lease/session and remains pinned for accounting continuity. No match or ambiguous VLAN mapping fails closed. See `RADIUS_GROUP_STEERING.md`.
