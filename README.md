@@ -7,10 +7,12 @@ routing, broadband subscriber termination, CGNAT, per-subscriber QoS and network
 one integrated platform.
 
 > **Project status: architecture baseline with scoped G0 hardware implementation in progress.**
-> Branch `g0/hwprobe-hwcap` contains the initial Rust hardware-probe crate and read-only C DPDK/VPP
-> capability plugin. This is not a complete or installable vRouter product; runtime VPP integration,
-> exact NIC qualification, packaging and product-wide acceptance remain pending. Performance figures
-> below describe intended targets, not a released or benchmark-proven product.
+> Branch `g0/hwprobe-hwcap` contains the scoped G0 hardware-discovery implementation: Rust host
+> inventory, signed-matrix verification, Rust runtime reconciliation/admission logic, a read-only C
+> DPDK/VPP plugin, and a generated-VAPI C transport bridge for the Rust control plane. The VPP SDK
+> and bridge build is still under CI validation; no live VPP integration or physical NIC tuple is
+> qualified. This is not a complete or installable vRouter product. Performance figures below are
+> intended targets, not released or benchmark-proven results.
 
 ## Project at a glance
 
@@ -22,8 +24,8 @@ one integrated platform.
 | Control plane design | Entirely Rust: every vRouter control-plane service, agent, API and CLI component |
 | Management design | NX-OS-inspired CLI, REST/OpenAPI, gRPC, SNMP and streaming telemetry |
 | Configuration model | Candidate configuration, validation, transactional commit, rollback and reconciliation |
-| Current repository contents | Product documentation and contracts plus the scoped G0 Rust hwprobe and C DPDK/VPP hwcap implementation on `g0/hwprobe-hwcap` |
-| Implementation status | Hardware discovery source started with owner approval; overall G0 and product implementation remain incomplete |
+| Current repository contents | Product documentation and contracts plus scoped G0 Rust hwprobe/reconciliation, C DPDK/VPP plugin and VAPI transport bridge on `g0/hwprobe-hwcap` |
+| Implementation status | Scoped hardware discovery and runtime-admission source implemented; pinned VPP SDK/client build, live VPP tests, NIC qualification and overall G0 acceptance remain incomplete |
 
 ## What vRouter is designed to provide
 
@@ -84,8 +86,10 @@ memory population, exact NIC SKUs, PCIe layout and NIC-to-NUMA mapping remain op
 The selected NIC vendor envelope is standard Intel and NVIDIA/Mellanox PCIe Ethernet adapters using
 DPDK PMDs, across 10G/25G/40G/100G/200G/400G port-rate classes. Exact candidate SKUs and the NIC-Q-001..014
 qualification plan are documented in [NIC Qualification Matrix](docs/01-architecture/NIC_QUALIFICATION_MATRIX.md).
-The Rust hardware inventory implementation and per-port API contract are documented in
-[HWPROBE Implementation Specification](docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md). The signed
+The Rust hardware inventory, VPP binary API bridge, exact-BDF reconciliation and fail-closed admission
+implementation are documented in [HWPROBE Implementation Specification](docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md).
+The pinned VPP/DPDK engineering baseline is documented in
+[VPP/DPDK Release Baseline](docs/01-architecture/VPP_DPDK_RELEASE_BASELINE.md). The signed
 [Support-Matrix Envelope](docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md) defines Ed25519 verification;
 no candidate SKU is promoted by the host-only probe. No SKU is
 certified until its exact PCI/firmware/driver/PMD/VPP/PCIe/NUMA tuple passes qualification.
@@ -148,18 +152,18 @@ Useful starting documents:
 
 ## Current development gate
 
-The project is still in the design and decision-closure stage. G0 implementation work must not begin
-until the blocking architecture, platform, performance, compliance and product decisions have been
-reviewed and approved by their owners.
+The owner approved a narrowly scoped G0 hardware-discovery implementation slice on 2026-12-04.
+That approval does not authorize product-wide implementation completion, merging to `main`, or
+bypassing the remaining gates. The implementation remains on `g0/hwprobe-hwcap` and draft PR #3.
 
-The open-question register is the source of truth for unresolved decisions. Recommendations and
-proposed ADRs are not approvals. In particular, the compact 2 × 14 CPU topology is confirmed, while
-the exact platform BOM and NIC SKU/PCIe/NUMA qualification, performance feasibility and cross-domain
-policy precedence still require validation or owner decisions. The vendor/speed-class NIC envelope
-and RADIUS group v1 design have been recorded; exact NIC support records and contract CI evidence remain gated.
+The open-question register remains the source of truth for unresolved decisions. Q-30 is resolved
+for the engineering VPP 26.10 / bundled DPDK 26.07.0 baseline only. The pinned VPP SDK/plugin and
+VAPI bridge build, Rust-to-VPP live runtime test, ethtool/devlink firmware discovery, exact platform
+BOM, NIC SKU/PCIe/NUMA qualification, performance feasibility and overall G0 acceptance remain open.
+The 2 × 14 CPU topology and RADIUS group v1 design are recorded; they do not imply hardware qualification.
 
-No source code, installable image or benchmark result should be inferred from the presence of design
-documents or interface contracts.
+Source code now exists for this scoped hardware subsystem, but it is not yet a complete vRouter
+product, installable appliance image or benchmark result.
 
 ## License
 
