@@ -46,6 +46,12 @@
 | api.subscriber.getPppoeStats | GET /subscribers/pppoe/stats | Subscriber | viewer | No | 60/min |
 | api.subscriber.getIpoeStats | GET /subscribers/ipoe/stats | Subscriber | viewer | No | 60/min |
 | api.subscriber.listPools | GET /subscribers/pools | Subscriber | viewer | No | 60/min |
+| api.aaa.radiusGroups.list | GET /aaa/radius-groups | Subscriber/AAA | viewer | No | 60/min |
+| api.aaa.radiusGroups.get | GET /aaa/radius-groups/{name} | Subscriber/AAA | viewer | No | 120/min |
+| api.aaa.radiusGroups.create | POST /aaa/radius-groups | Subscriber/AAA | engineer | Yes | 10/min |
+| api.aaa.radiusGroups.update | PUT /aaa/radius-groups/{name} | Subscriber/AAA | engineer | Yes | 10/min |
+| api.aaa.radiusGroups.delete | DELETE /aaa/radius-groups/{name} | Subscriber/AAA | engineer | Yes | 10/min |
+| api.aaa.radiusGroups.test | POST /aaa/radius-groups/{name}/test | Subscriber/AAA | engineer | Yes | 6/min |
 | api.nat.listTranslations | GET /nat/translations | NAT | viewer | No | 60/min |
 | api.nat.getCgnatBindings | GET /nat/cgnat/bindings | NAT | viewer | No | 60/min |
 | api.nat.getCgnatStats | GET /nat/cgnat/stats | NAT | viewer | No | 60/min |
@@ -86,6 +92,7 @@
 | api.internal.dp.apply | DataplaneService.Apply | managers | dp-agent | UDS peer |
 | api.internal.dp.reconcile | DataplaneService.Reconcile | managers | dp-agent | UDS peer |
 | api.internal.sub.install | SubscriberService.InstallSession | subscriber | dp-agent | UDS peer |
+| api.internal.aaa.radiusGroups | RadiusGroupService.List/Get/Create/Update/Delete/TestEndpoint | subscriber | API gateway / config clients | UDS peer |
 | api.internal.rt.install | RoutingService.InstallRoute | routing | dp-agent | UDS peer |
 | api.internal.nat.install | NatService.InstallBinding | policy | dp-agent | UDS peer |
 | api.internal.qos.install | QosService.InstallHierarchy | policy | dp-agent | UDS peer |
@@ -118,4 +125,7 @@
 | `api.aaa.radiusGroups.delete` | DELETE `/aaa/radius-groups/{name}` | Delete only when no active references or with explicit safe handling |
 | `api.aaa.radiusGroups.test` | POST `/aaa/radius-groups/{name}/test` | Test auth or accounting endpoint |
 
-These are proposed API resources, not yet added to the OpenAPI contract. API and protobuf schemas must be updated together before implementation.
+The six operations above are now represented in the OpenAPI 3.1 contract and the
+`protobuf/aaa.proto` gRPC contract. They are design contracts only; they do not imply a running
+service. The canonical data model and validation semantics remain in
+`../02-subsystems/RADIUS_GROUP_STEERING.md`.
