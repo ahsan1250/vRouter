@@ -1,7 +1,6 @@
 use anyhow::{bail, Context, Result};
 use chrono::Utc;
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::{fs, io::Write, path::Path};
 
 use crate::discovery::HostInventory;
@@ -15,7 +14,7 @@ pub fn next_generation(path: &Path) -> u64 {
 
 pub fn build_host_snapshot(host: HostInventory, generation: u64) -> Value {
     let digest = hex_zero_digest();
-    let overall_status = if host.nics.is_empty() { "unvalidated" } else { "unvalidated" };
+    let overall_status = "unvalidated";
     json!({
         "schema_version": "vrouter.hwcaps/v1",
         "probe_version": env!("CARGO_PKG_VERSION"),
