@@ -29,7 +29,7 @@ pub fn build_host_snapshot(host: HostInventory, generation: u64, matrix: MatrixM
         "nic_capabilities": host.nics,
         "support_matrix": matrix.as_json(),
         "support_status": overall_status,
-        "support_reasons": ["Host-only inventory is not production NIC qualification. No signed support matrix and VPP runtime facts were provided."],
+        "support_reasons": ["Host-only inventory is not production NIC qualification. VPP runtime facts and exact tuple matching are required before any NIC can be promoted."],
         "discovery_errors": host.discovery_errors
     })
 }
