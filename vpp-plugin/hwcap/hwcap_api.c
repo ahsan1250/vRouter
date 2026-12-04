@@ -17,11 +17,11 @@ static u16 hwcap_msg_id_base;
 static void
 hwcap_send_done(u32 client_index, u32 context, i32 retval, u32 count)
 {
-    vl_api_hwcap_dump_done_t *reply =
+    vl_api_hwcap_dump_reply_t *reply =
         vl_msg_api_alloc_zero(sizeof(*reply));
     if (reply == NULL)
         return;
-    reply->_vl_msg_id = htons(VL_API_HWCAP_DUMP_DONE + hwcap_msg_id_base);
+    reply->_vl_msg_id = htons(VL_API_HWCAP_DUMP_REPLY + hwcap_msg_id_base);
     reply->context = htonl(context);
     reply->retval = htonl(retval);
     reply->port_count = htonl(count);
