@@ -7,10 +7,18 @@ driver binding.
 
 ## Build integration
 
-Add this directory to the pinned VPP source tree's plugin build using
-`add_subdirectory()`, or include it from the product's VPP plugin CMake
-integration. The API source is compiled by VPP's `vppapigen`; generated
-`hwcap.api_*.h` headers are build outputs and are not committed.
+The engineering baseline is pinned in `docs/01-architecture/VPP_DPDK_RELEASE_BASELINE.md`:
+FD.io VPP 26.10 source commit `4acb320269bc4f3533e35c80afedac38853b2f60`, its bundled
+DPDK 26.07.0 archive, and rdma-core 64.0. Do not compile against distro DPDK headers.
+
+The reproducible CI entry point is `scripts/ci/build-pinned-vpp-plugin.sh`. It checks out
+the exact VPP commit, verifies the DPDK version and SHA-256 declared by VPP's own build
+recipe, stages this plugin under `src/plugins`, installs VPP build dependencies, and runs
+the VPP release build with only the `hwcap` plugin selected. VPP's `vppapigen` generates
+the `hwcap.api_*.h` headers during the build; generated headers are not committed.
+
+The VPP tag is unsigned. The CI build pins the dereferenced source commit and verifies the
+DPDK archive checksum, but does not claim a cryptographically verified VPP release signature.
 
 The DPDK collector reports raw capability masks, PCI BDF confidence, link-state/speed-known flags,
 queue maxima and explicit unknown current queue counts. Current queue counts require VPP interface
