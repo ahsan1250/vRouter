@@ -78,7 +78,8 @@ Each record states the exact profile; results are not comparable across profiles
 ### 4.1 Record fields
 
 Every benchmark record includes: build hash, kernel/VPP/DPDK versions, CPU model and microcode, NIC
-model/variant/PCIe generation/firmware/driver, port and direction map, frame size definition (with or
+vendor/model/variant/PCI device ID/PMD/driver binding mode/PCIe generation and negotiated width/firmware,
+port-rate class and negotiated link speed, port and direction map, frame size definition (with or
 without preamble/IFG), IMIX seed, load percentage, duration, generator model, raw per-port counters,
 per-stage DUT counters, and the three-run median/spread.
 
@@ -111,7 +112,7 @@ Any deviation is recorded in the benchmark record.
 record_id: BR-YYYYMMDD-NNN
 date_utc: ...
 build: {version, git_sha, vpp_version, dpdk_version}
-hardware: {server_serial, cpu, memory, nic_model, nic_firmware, bios}
+hardware: {server_serial, cpu, memory, nic_vendor, nic_model, nic_pci_id, nic_pmd, nic_driver_mode, nic_firmware, nic_pcie_link, nic_numa_node, nic_port_speed_gbps, bios}
 os: {distro, kernel}
 config: {config_sha, profile_name}
 test: {id, duration_s, packet_size, rate_gbps, pps}
@@ -188,3 +189,18 @@ Report 2.8 and 7.0 core-equivalents as aggregate budgets. A 64-byte full-feature
 feasibility gate, not an assumed target. Include feature-isolation runs and the fully combined
 PPPoE/IPoE + NAT/CGNAT + UP policing + DOWN HQoS + ACL + ASN classification + logging/telemetry
 workload. Stateful firewall is included only if ADR-0024 is approved before the test.
+
+
+## 13. NIC vendor and speed-class qualification
+
+The hardware matrix covers standard Intel and NVIDIA/Mellanox DPDK Ethernet adapters at 10G, 25G,
+40G, 100G, 200G and 400G port-rate classes. The benchmark lab must maintain separate records for
+each exact SKU and each tested port mode. A 400G ConnectX result does not qualify an Intel NIC or a
+different ConnectX variant; likewise, an E830 200G result does not qualify an E810 or an unrelated
+200G adapter.
+
+For every candidate, record PMD (`ixgbe`, `i40e`, `ice` or `mlx5` as applicable), DPDK/VPP
+release, firmware/NVM/DDP, kernel/RDMA driver, driver binding mode, PCIe negotiated generation/width,
+NUMA/root-complex placement, queue/RSS/offload configuration and optic/DAC. Test RX-only, TX-only
+and full-duplex independently at each supported link mode. A port-rate class is not a vRouter
+throughput guarantee; full feature-set performance remains benchmark-dependent.
