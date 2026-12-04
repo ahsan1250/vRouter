@@ -148,3 +148,15 @@ the separate 100G + 100G reference profile. Exact CPU SKU, RAM, NIC/PCIe/NUMA to
 benchmark evidence remain open. Do not treat this addendum as an approved product requirement or
 claim the target has been achieved. Canonical requirement IDs and acceptance criteria will be assigned
 only after product approval and benchmark-model reconciliation.
+
+
+### Multi-group RADIUS steering (proposed additions)
+
+| FR-213 | Support multiple named RADIUS groups, each with independent authentication IP/port and accounting IP/port | MUST | Auth and accounting requests use the configured endpoint for the selected group |
+| FR-214 | Bind one or more 802.1Q VLAN matches to a named RADIUS group | MUST | Subscriber authentication is routed by access attachment and VLAN |
+| FR-215 | Support QinQ outer-S-VLAN and inner-C-VLAN group matching | MUST | Exact outer/inner tag tuple selects the expected group |
+| FR-216 | Reject ambiguous or missing RADIUS group mappings without silent default routing | MUST | Commit-time conflict test and no-match auth test pass |
+| FR-217 | Pin the selected RADIUS group to each subscriber session for accounting continuity | MUST | Start/Interim/Stop remain on the originally selected group's accounting endpoint |
+| FR-218 | Keep QoS/HQoS Filter-Id profiles global across all RADIUS groups | MUST | Identical Filter-Id resolves to the same canonical profile regardless of group |
+
+These rows are proposed requirements pending traceability-matrix and owner review.
