@@ -68,15 +68,19 @@ message RadiusVlanMatch {
   }
 }
 
+message RadiusGroupConfig {
+  string name = 1;
+  RadiusServerEndpoint authentication = 2;
+  RadiusServerEndpoint accounting = 3;
+  RadiusAuthenticationSettings authentication_settings = 4;
+  RadiusAccountingSettings accounting_settings = 5;
+  repeated RadiusVlanMatch vlan_matches = 6;
+}
+
 message RadiusGroup {
   string id = 1;
-  string name = 2;
-  RadiusServerEndpoint authentication = 3;
-  RadiusServerEndpoint accounting = 4;
-  RadiusAuthenticationSettings authentication_settings = 5;
-  RadiusAccountingSettings accounting_settings = 6;
-  repeated RadiusVlanMatch vlan_matches = 7;
-  uint64 config_generation = 8;
+  RadiusGroupConfig config = 2;
+  uint64 config_generation = 3;
 }
 
 message ListRadiusGroupsRequest {
