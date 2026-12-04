@@ -75,6 +75,41 @@ enum NicBindingMode {
   NIC_BINDING_MODE_VFIO_PCI = 1;
   NIC_BINDING_MODE_UIO = 2;
   NIC_BINDING_MODE_MLX5_BIFURCATED = 3;
+  NIC_BINDING_MODE_KERNEL_NETDEV = 4;
+  NIC_BINDING_MODE_UNKNOWN = 5;
+}
+
+enum NicFunctionType {
+  NIC_FUNCTION_TYPE_UNSPECIFIED = 0;
+  NIC_FUNCTION_TYPE_PHYSICAL_FUNCTION = 1;
+  NIC_FUNCTION_TYPE_VIRTUAL_FUNCTION = 2;
+  NIC_FUNCTION_TYPE_SUBFUNCTION = 3;
+  NIC_FUNCTION_TYPE_REPRESENTOR = 4;
+  NIC_FUNCTION_TYPE_UNKNOWN = 5;
+}
+
+message NicPortCapability {
+  uint32 port_index = 1;
+  string linux_netdev = 2;
+  string vpp_interface = 3;
+  bool link_up = 4;
+  uint32 current_speed_gbps = 5;
+  repeated uint32 supported_speeds_gbps = 6;
+  string media_type = 7;
+  string transceiver_part_number = 8;
+  repeated string supported_fec_modes = 9;
+  string current_fec_mode = 10;
+  bool autoneg = 11;
+  uint32 mtu_max = 12;
+  uint32 rx_queues = 13;
+  uint32 tx_queues = 14;
+  uint32 max_rx_queues = 15;
+  uint32 max_tx_queues = 16;
+  repeated string rss_hash_types = 17;
+  repeated string supported_offloads = 18;
+  repeated string enabled_offloads = 19;
+  NicSupportStatus support_status = 20;
+  repeated string support_reasons = 21;
 }
 
 message NicCapability {
@@ -100,6 +135,35 @@ message NicCapability {
   repeated string offloads = 20;
   NicSupportStatus support_status = 21;
   string qualification_record = 22;
+  string product_sku = 23;
+  string pci_vendor_id = 24;
+  string pci_subsystem_vendor_id = 25;
+  string pci_subsystem_device_id = 26;
+  NicFunctionType function_type = 27;
+  string parent_pci_bdf = 28;
+  uint32 pcie_max_generation = 29;
+  uint32 pcie_max_lanes = 30;
+  uint32 pcie_negotiated_generation = 31;
+  uint32 pcie_negotiated_lanes = 32;
+  string pcie_root_complex = 33;
+  string rdma_driver = 34;
+  string rdma_driver_version = 35;
+  string rdma_core_version = 36;
+  string nvm_version = 37;
+  string ddp_package_type = 38;
+  string ddp_package_version = 39;
+  string ddp_sha256 = 40;
+  uint32 max_rx_queues = 41;
+  uint32 max_tx_queues = 42;
+  repeated string rss_hash_types = 43;
+  repeated string enabled_offloads = 44;
+  repeated NicPortCapability ports = 45;
+  string support_matrix_id = 46;
+  string support_matrix_version = 47;
+  string support_matrix_sha256 = 48;
+  repeated string support_reasons = 49;
+  string observed_at = 50;
+  repeated string observation_sources = 51;
 }
 
 message Hardware {
@@ -109,6 +173,14 @@ message Hardware {
   repeated string nics = 4; // Legacy display field; nic_capabilities is authoritative.
   string support_status = 5;
   repeated NicCapability nic_capabilities = 6;
+  string schema_version = 7;
+  string probe_version = 8;
+  string generated_at = 9;
+  uint64 inventory_generation = 10;
+  string support_matrix_id = 11;
+  string support_matrix_version = 12;
+  string support_matrix_sha256 = 13;
+  repeated string support_reasons = 14;
 }
 
 message DataplaneStats {
