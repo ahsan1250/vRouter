@@ -71,7 +71,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 
 - Prior audit snapshot only: 0 broken relative links, 0 duplicate document IDs; post-expansion validation is pending.
 - Contract CI run 47326006647 passed OpenAPI validation, all 14 protobuf files, Buf lint/breaking checks and oasdiff compatibility after the typed NIC confidence and support-matrix generation fields were added.
-- Hardware probe CI run 47326607977 passed Rust unit/schema tests, actual CI-runner host discovery, Clippy and DPDK collector compilation. The VPP SDK plugin build and hardware-in-the-loop qualification remain pending.
+- Hardware probe CI run [47327051862](https://github.com/ahsan1250/vRouter/actions/runs/47327051862) passed Rust unit/schema tests, actual CI-runner host discovery, rustfmt, Clippy and DPDK collector compilation. The source slice is in draft [PR #3](https://github.com/ahsan1250/vRouter/pull/3). The VPP SDK plugin build and hardware-in-the-loop qualification remain pending.
 - Prior audit snapshot only: 75 error codes registered and referenced.
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
