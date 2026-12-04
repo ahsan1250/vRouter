@@ -233,17 +233,7 @@ In addition, the platform acceptance suite verifies CPU/socket/core/SMT topology
 NUMA-local hugepages, memory population, IOMMU, PCIe AER recovery and 72-hour memory-leak behavior.
 Intel and NVIDIA/Mellanox are qualified independently; one vendor's pass never qualifies the other.
 
-## 11. Related documents
-
-- `../05-performance/CPU_BUDGET.md`
-- `../05-performance/MEMORY_BUDGET.md`
-- `../04-dataplane/NUMA_DESIGN.md`
-- `../10-decisions/ADR-0013.md`, `ADR-0020.md`
-- `NIC_QUALIFICATION_MATRIX.md`
-- `HWPROBE_IMPLEMENTATION_SPEC.md`
-
-
-## 12. Compact appliance profile: confirmed 2 x 14 physical cores
+## 11. Compact appliance profile: confirmed 2 x 14 physical cores
 
 The owner-confirmed compact profile has two CPU sockets with 14 physical cores per socket, 28
 physical cores total. This is a CPU-topology fact, not a complete platform BOM. Exact CPU SKU,
@@ -266,4 +256,16 @@ The 2 housekeeping + 3 control/service + up to 23 dataplane allocation is only a
 experiment. Final affinity must be calculated from actual NIC queue locality and memory bandwidth.
 Do not reserve a fixed number of dataplane workers before measuring per-socket RX/TX queues and
 remote-memory cost.
+
+
+
+## 12. Related documents
+
+- `../05-performance/CPU_BUDGET.md`
+- `../05-performance/MEMORY_BUDGET.md`
+- `../04-dataplane/NUMA_DESIGN.md`
+- `../10-decisions/ADR-0013.md`, `ADR-0020.md`
+- `NIC_QUALIFICATION_MATRIX.md`
+- `HWPROBE_IMPLEMENTATION_SPEC.md`
+
 
