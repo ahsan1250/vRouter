@@ -135,8 +135,7 @@ The selected hardware envelope is standard PCIe Intel and NVIDIA/Mellanox Ethern
 DPDK PMDs at 10G, 25G, 40G, 100G, 200G and 400G port-rate classes. Intel candidates use
 `ixgbe`/`i40e`/`ice`; NVIDIA/Mellanox candidates use `mlx5`. This is a candidate support envelope,
 not a blanket SKU certification. Exact model, firmware, kernel/RDMA driver, PMD, VPP, PCIe width,
-NUMA locality, queues, optics and offloads require a passing qualification record. The hardware
-capability API now exposes structured per-adapter and per-port-rate details.
+NUMA locality, queues, optics and offloads require a passing qualification record. The hardware capability API exposes exact PCI/SKU identity, adapter qualification state and per-port link, speed, media/FEC, queue, RSS and offload details.
 
 
 ### Exact NIC qualification and hardware discovery (2026-12-04)
