@@ -136,34 +136,39 @@ zero-error/count results describe the prior audit snapshot only. No source code,
 benchmark evidence was changed.
 
 
-## 5.5 RADIUS group API/protobuf contract expansion (2026-12-04)
+## 5.5 RADIUS group and NIC API/protobuf contract expansion (2026-12-04)
 
-The named RADIUS group and VLAN steering model has been added to the machine-readable interface
-contracts:
+The named RADIUS group and VLAN steering model is represented in OpenAPI and protobuf:
 
 - OpenAPI: list/get/create/update/delete and endpoint-test operations under `/aaa/radius-groups`;
-  schemas cover auth/accounting endpoints, independent security references, transaction settings,
-  attachment-scoped 802.1Q/QinQ selectors and diagnostic results.
-- Protobuf: new `protobuf/aaa.proto` defines `RadiusGroupService`, typed endpoint/security
-  messages, VLAN match oneofs, CRUD requests and endpoint diagnostics.
-- Subscriber session contract: pinned RADIUS group name, ID and configuration generation are
-  exposed in REST and protobuf session models.
-- API catalog, REST specification, gRPC specification, service ownership and internal API
-  documentation have been aligned.
+  schemas cover endpoint/security references, transaction settings, attachment-scoped 802.1Q/QinQ
+  selectors, session group pinning and diagnostics.
+- Protobuf: `protobuf/aaa.proto` defines `RadiusGroupService`, typed endpoint/security messages,
+  VLAN match oneofs, CRUD requests and endpoint diagnostics.
+- Subscriber session REST/protobuf models expose the pinned RADIUS group name, ID and generation.
+- `system.proto` and OpenAPI `/system/hardware` now expose structured NIC capability records:
+  Intel/NVIDIA vendor identity, model/PCI identity, port speed modes, PMD/binding mode,
+  PCIe/NUMA, firmware, queues, offloads and qualification state.
 
-**Only limited static structural checks have been run; formal validation is still pending.** The
-post-edit text scan found 47 OpenAPI paths, 52 operations, 42 schema definitions, 52 unique
-operation IDs and no unresolved component-schema references. The new `aaa.proto` has balanced
-message braces, no duplicate declarations, and all six RPC request/response type names resolve.
-These checks do not parse YAML or compile Protocol Buffers. The earlier 13/13 protobuf compile and
-44-path/46-operation OpenAPI parse results describe the pre-expansion snapshot only.
+**Static structural inspection only; formal validation is not yet passed.** The current OpenAPI text
+scan found 47 paths, 52 operations, 44 schemas, 52 unique operation IDs, zero duplicate schema names,
+zero unresolved local component references and no invalid JSON Schema `type` keywords in the schema
+section. The 14 protobuf files contain 191 message/enum/service declarations, with no duplicate
+declarations, no unresolved local imports, balanced braces and all referenced RPC request/response
+message names resolved. These checks do not parse YAML with an OpenAPI validator or compile
+Protocol Buffers.
 
-Still required: OpenAPI 3.1 parser/linter validation, `protoc` compilation of all 14 files,
-`buf breaking` against the previous contract baseline, full component-reference and path-parameter
-validation, API catalog parity, and cross-document link/consistency checks. Do not mark this
-expansion validated until those checks pass. No source code, generated stubs, service implementation
-or runtime tests were added.
+A repeatable CI workflow is configured at `.github/workflows/contracts.yml` to run OpenAPI 3.1
+validation, compile all 14 protobuf files, Buf lint, protobuf breaking checks and OpenAPI breaking
+checks. It compares against the pre-expansion baseline
+`430438f64537ec3541dcfeaed7b3bd2dcc51dca30fa6cc2bddc32c9cb94d67e9` and the current push/PR base.
 
+**CI execution status: pending.** GitHub reports the workflow as active but has returned zero workflow
+runs and zero check-runs for the attempted push/PR triggers. Do not claim OpenAPI validation,
+`protoc` compilation or compatibility checks passed until an authorized Actions run completes green.
+If repository policy suppresses app-originated events, a maintainer must manually dispatch the
+workflow from GitHub Actions and attach its run URL here. No source code, generated stubs, service
+implementation or runtime tests were added.
 
 ## 5.6 NIC support envelope and contract-validation automation (2026-12-04)
 
@@ -181,11 +186,7 @@ attachment-scoped 802.1Q/QinQ matches, no implicit default group, session pinnin
 semantics, and auth-endpoint-only CoA/Disconnect authorization. Formal schema validation is a
 separate engineering evidence gate; Q-40 owner approval does not authorize source implementation.
 
-A repeatable workflow was added at `.github/workflows/contracts.yml` with:
-- OpenAPI 3.1 parser/validator execution.
-- Compilation of all 14 protobuf files with `protoc`.
-- Buf lint and protobuf breaking-change checks against the push base.
-- OpenAPI breaking-change comparison against the push base using `oasdiff`.
+A repeatable workflow was added at `.github/workflows/contracts.yml` with OpenAPI 3.1 parser/validator execution, compilation of all 14 protobuf files with `protoc`, Buf lint and protobuf breaking checks, plus OpenAPI breaking checks. Compatibility is compared against the pre-expansion baseline and the current push/PR base.
 
 **Execution status: configured, not yet observed passing.** The repository's Actions API currently
 reports zero runs for this workflow. Therefore OpenAPI validation, protobuf compilation and
