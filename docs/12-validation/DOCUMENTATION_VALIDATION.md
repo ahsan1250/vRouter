@@ -260,3 +260,25 @@ client/reconciliation, ethtool/devlink generic-netlink fields, exact device/firm
 tuple promotion, signed-matrix key rotation/revocation, startup admission integration, VPP SDK build,
 NIC-Q-001..014 hardware-in-the-loop evidence, and overall G0 exit criteria.
 
+
+
+## 5.9 VPP / DPDK engineering release baseline (2026-12-04)
+
+Q-30 is resolved for the reproducible engineering build baseline. The selected pair is FD.io
+VPP 26.10 source commit `4acb320269bc4f3533e35c80afedac38853b2f60`, using the DPDK 26.07.0
+archive that the pinned VPP build recipe explicitly selects, with SHA-256
+`7141a8b5bad9d7d965483ac0d75317ac0c21dcee1d13d373693c655f9e3fabe6`, and rdma-core 64.0.
+The VPP release notes confirm the DPDK/rdma-core bump; the exact DPDK checksum is taken from
+the VPP source build recipe. The VPP tag object is unsigned; the source commit is pinned, but
+tag-signature verification is not claimed.
+
+DPDK 26.11.0 is the current DPDK LTS but is not the version bundled by VPP 26.10. It must not
+be substituted independently. A future move requires a compatible VPP release, a new exact
+source pin and full requalification. The detailed decision and machine-readable manifest are
+`../01-architecture/VPP_DPDK_RELEASE_BASELINE.md` and
+`../01-architecture/vpp-dpdk-baseline.yaml`.
+
+This closes the engineering release-pair selection only. It does **not** validate the VPP SDK
+plugin build, Rust runtime API client, IOVA/IOMMU/VFIO behavior, target kernel/RDMA driver,
+NIC firmware/optics/PCIe/NUMA tuple, or any physical NIC SKU. No adapter is certified and
+overall G0 remains open.
