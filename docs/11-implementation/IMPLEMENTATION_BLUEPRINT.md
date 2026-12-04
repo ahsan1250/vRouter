@@ -52,7 +52,16 @@ tools/                     codegen, lab automation, benchmark records
 docs/                      this documentation set
 ```
 
-## 3. Build and toolchain
+## 3. Language ownership
+
+- Every vRouter control-plane crate/process is Rust. This includes dp-agent, protocol control, subscriber/session managers, RADIUS/DHCP, policy managers, telemetry, logging, API gateway, CLI and hardware orchestration.
+- vrouter-dp, VPP graph nodes and custom packet-processing plugins are C/C++. C is the native VPP integration language; C++ is allowed for selected dataplane modules behind a C-compatible ABI.
+- The packet fast path must never call into Rust control-plane code. All CP-to-DP programming crosses the versioned VPP binary API boundary.
+- TypeScript/React is management UI only; shell/Python are build/test/lab automation only. They are not alternative CP or DP implementation languages.
+
+See ../01-architecture/LANGUAGE_ALLOCATION.md for the authoritative allocation matrix.
+
+## 4. Build and toolchain
 
 | Area | Tool |
 |---|---|
@@ -64,7 +73,7 @@ docs/                      this documentation set
 | Packaging | Debian packages + A/B image |
 | SBOM | `cargo cyclonedx`, `syft` |
 
-## 4. CI pipeline
+## 5. CI pipeline
 
 | Stage | Checks | Blocking |
 |---|---|---|
@@ -77,7 +86,7 @@ docs/                      this documentation set
 | System | lab-hw nightly | Release gate |
 | Soak | 72 h | Release gate |
 
-## 5. Milestones
+## 6. Milestones
 
 | ID | Milestone | Exit criteria |
 |---|---|---|
@@ -94,7 +103,7 @@ docs/                      this documentation set
 | M10 | Hardening | Soak, chaos, security, performance |
 | M11 | Release candidate | All gates pass; docs current |
 
-## 6. Definition of done
+## 7. Definition of done
 
 A feature is done only when:
 
@@ -107,14 +116,15 @@ A feature is done only when:
 - performance impact is measured;
 - no new critical/high security finding.
 
-## 7. Versioning
+## 8. Versioning
 
 - Product: SemVer; dataplane and control plane versioned together.
 - Protobuf/OpenAPI: major in path/package; additive within major.
 - Config schema: versioned; migrations are explicit and reversible.
 - VPP: pinned; upgrade requires ABI and regression validation.
 
-## 8. Related documents
+## 9. Related documents
 
 - `MODULE_BREAKDOWN.md`, `IMPLEMENTATION_ROADMAP.md`, `ACCEPTANCE_GATES.md`
+- `../01-architecture/LANGUAGE_ALLOCATION.md`
 - `../03-interfaces/`, `../10-decisions/`
