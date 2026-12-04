@@ -82,6 +82,24 @@ Bearer tokens are short-lived (15 min) with refresh (8 h). Failed auth returns `
 | GET | `/subscribers/ipoe/stats` | `interface` | `{dhcp, leases, pd}` |
 | GET | `/subscribers/pools` | - | `{items[], utilization}` |
 
+### AAA / RADIUS groups
+
+| Method | Path | Request | Response |
+|---|---|---|---|
+| GET | `/aaa/radius-groups` | `cursor`, `limit` | `{items[], cursor}` |
+| POST | `/aaa/radius-groups` | `{name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches[]}` | `201 {group}` |
+| GET | `/aaa/radius-groups/{name}` | - | `{group}` |
+| PUT | `/aaa/radius-groups/{name}` | same group write model | `{group}` |
+| DELETE | `/aaa/radius-groups/{name}` | - | `204` |
+| POST | `/aaa/radius-groups/{name}/test` | `{endpoint: authentication|accounting}` | `{reachable, latency_ms, result_code}` |
+
+A group directly owns one auth endpoint and one accounting endpoint. VLAN matches are scoped to
+`access_attachment`; 802.1Q uses a VLAN ID or range, while QinQ uses outer S-VLAN and inner C-VLAN
+selectors. Explicit wildcard selectors are supported only where configured. Conflicting matches
+are rejected by candidate validation. Secret material is never accepted or returned; APIs use
+secret-manager references or approved TLS profile references. Group edits affect new sessions;
+existing sessions retain their pinned group for accounting.
+
 ### NAT
 
 | Method | Path | Request | Response |
