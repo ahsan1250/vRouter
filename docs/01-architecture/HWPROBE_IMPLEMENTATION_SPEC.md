@@ -254,6 +254,7 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 
 - [Hardware Abstraction](HARDWARE_ABSTRACTION.md)
 - [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md)
+- [Signed Support-Matrix Envelope](SUPPORT_MATRIX_ENVELOPE.md)
 - [Machine-readable candidate inventory](nic-candidate-matrix.yaml)
 - [Runtime snapshot JSON Schema](hwcaps-v1.schema.json)
 - [Synthetic schema fixture](hwcaps-v1.example.json)
