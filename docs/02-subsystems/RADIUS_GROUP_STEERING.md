@@ -1,6 +1,6 @@
 # RADIUS Group Steering
 
-> Document ID: VROUTER-SS-AAA-002 | Version: 0.1.0-draft | Status: Proposed architecture baseline
+> Document ID: VROUTER-SS-AAA-002 | Version: 0.2.0-draft | Status: Project-owner-approved v1 design baseline; implementation pending
 > Last updated: 2026-12-04
 
 ## 1. Purpose and terminology
@@ -104,7 +104,7 @@ show aaa radius groups
 show aaa radius group group1
 ```
 
-The CLI is illustrative and not frozen. Secrets must be stored through secure references and never displayed.
+The CLI grammar in `../03-interfaces/CLI_SPECIFICATION.md` is the v1 design baseline and is aligned with the REST/gRPC contracts. Secrets must be stored through secure references and never displayed.
 
 ## 8. Control-plane and dataplane boundary
 
@@ -114,12 +114,15 @@ The entire resolver, config validation, RADIUS transaction engine, session pinni
 
 Per group and per endpoint: auth attempts, accepts, rejects, challenges, timeouts, retries, RTT, accounting queue depth, WAL/spool bytes, oldest pending record age, delivery failures, CoA/Disconnect counts, and group-match/no-match/ambiguity counters. Secrets are never included in logs, metrics labels or CLI output.
 
-## 10. Open implementation details
+## 10. v1 design decisions and implementation boundary
 
-- Final CLI grammar and error-code assignments are captured in the CLI/API contract documents; the initial resource model is frozen for v1 review.
-- OpenAPI 3.1 and protobuf CRUD, VLAN-match and endpoint-test contracts are now defined in `../03-interfaces/openapi/vrouter-v1.yaml` and `../03-interfaces/protobuf/aaa.proto`; formal schema validation and compatibility checks are tracked in `../12-validation/DOCUMENTATION_VALIDATION.md`.
-- Multiple ordered auth/accounting endpoints are excluded from this initial contract; any later failover extension requires a separately versioned design.
-- DNS endpoint names are excluded from v1; authentication and accounting endpoint addresses are IPv4/IPv6 literals only.
-- CoA/Disconnect authorization is defined: only the pinned group's authentication endpoint IP and authentication security reference may authorize requests for sessions in that group.
+The project owner approved this v1 design baseline on 2026-12-04. The contract is intentionally constrained:
 
-These details must be closed before implementation; this document does not authorize source-code work.
+- Exactly one authentication endpoint and one accounting endpoint per group; multiple ordered endpoints and implicit failover are excluded.
+- Endpoint addresses are IPv4/IPv6 literals only; DNS names are excluded.
+- The CLI grammar, REST resources and gRPC messages are frozen as the v1 design contract and must remain semantically aligned.
+- CoA/Disconnect on UDP/3799 is authorized only from the pinned group's authentication endpoint IP using its authentication security reference; the accounting endpoint is not implicitly trusted.
+- Group selection, candidate validation, session pinning and accounting endpoint selection are Rust control-plane responsibilities; the C/C++ dataplane receives only resolved handles.
+- The formal OpenAPI/protobuf parser, compiler and compatibility results are tracked separately in `../12-validation/DOCUMENTATION_VALIDATION.md`.
+
+This approval closes the Q-40 design decision only. It does not authorize source-code implementation, generated stubs or a runtime capability claim.
