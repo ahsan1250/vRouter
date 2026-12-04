@@ -1455,7 +1455,6 @@ components:
         support_status:
           type: string
           enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
-      additionalProperties: false
     NicCapability:
       type: object
       required: [vendor, model, pci_bdf, port_count, supported_port_speeds_gbps, dpdk_pmd, binding_mode, support_status]
@@ -1489,7 +1488,6 @@ components:
           type: string
           enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
         qualification_record: {type: string}
-      additionalProperties: false
     ValidationResult:
       type: object
       properties:
