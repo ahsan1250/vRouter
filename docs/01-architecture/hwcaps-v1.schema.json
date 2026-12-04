@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vrouter:hwcaps:v1",
+  "title": "vRouter Hardware Capability Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "probe_version",
+    "generated_at",
+    "inventory_generation",
+    "support_matrix",
+    "support_status",
+    "nic_capabilities",
+    "support_reasons",
+    "discovery_errors"
+  ],
+  "properties": {
+    "schema_version": {"const": "vrouter.hwcaps/v1"},
+    "probe_version": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "inventory_generation": {"type": "integer", "minimum": 0},
+    "platform": {"type": "object"},
+    "cpu": {"type": "object"},
+    "memory": {"type": "object"},
+    "hugepages": {"type": "object"},
+    "storage": {"type": "array", "items": {"type": "object"}},
+    "nics": {"type": "array", "items": {"type": "string"}},
+    "nic_capabilities": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/NicCapability"}
+    },
+    "support_matrix": {"$ref": "#/$defs/SupportMatrix"},
+    "support_status": {"$ref": "#/$defs/SupportStatus"},
+    "support_reasons": {"type": "array", "items": {"type": "string"}},
+    "discovery_errors": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "support_status": {"enum": ["supported", "supported_with_limits"]}
+        },
+        "required": ["support_status"]
+      },
+      "then": {
+        "properties": {
+          "support_matrix": {
+            "properties": {
+              "signature_valid": {"const": true}
+            },
+            "required": ["signature_valid"]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "SupportStatus": {
+      "type": "string",
+      "enum": ["supported", "supported_with_limits", "candidate", "unvalidated", "unsupported"]
+    },
+    "SupportMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "sha256", "signature_key_id", "signature_valid"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "signature_key_id": {"type": "string", "minLength": 1},
+        "signature_valid": {"type": "boolean"}
+      }
+    },
+    "NicCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor",
+        "model",
+        "pci_bdf",
+        "port_count",
+        "supported_port_speeds_gbps",
+        "dpdk_pmd",
+        "binding_mode",
+        "support_status"
+      ],
+      "properties": {
+        "vendor": {"type": "string", "enum": ["Intel", "NVIDIA"]},
+        "model": {"type": "string", "minLength": 1},
+        "marketing_name": {"type": "string"},
+        "product_sku": {"type": "string"},
+        "pci_bdf": {"type": "string", "pattern": "^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\\.[0-7]$"},
+        "pci_vendor_id": {"type": "string", "pattern": "^[0-9a-fA-F]{4}$"},
+        "pci_device_id": {"type": "string", "pattern": "^[0-9a-fA-F]{4}$"},
+        "pci_subsystem_vendor_id": {"type": "string", "pattern": "^[0-9a-fA-F]{4}$"},
+        "pci_subsystem_device_id": {"type": "string", "pattern": "^[0-9a-fA-F]{4}$"},
+        "function_type": {"type": "string", "enum": ["physical_function", "virtual_function", "subfunction", "representor", "unknown"]},
+        "parent_pci_bdf": {"type": "string"},
+        "port_count": {"type": "integer", "minimum": 1},
+        "supported_port_speeds_gbps": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "integer", "enum": [10, 25, 40, 50, 100, 200, 400]}
+        },
+        "negotiated_port_speeds_gbps": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "integer", "enum": [1, 10, 25, 40, 50, 100, 200, 400]}
+        },
+        "pcie_max_generation": {"type": "integer", "minimum": 1},
+        "pcie_max_lanes": {"type": "integer", "minimum": 1},
+        "pcie_negotiated_generation": {"type": "integer", "minimum": 1},
+        "pcie_negotiated_lanes": {"type": "integer", "minimum": 1},
+        "pcie_root_complex": {"type": "string"},
+        "numa_node": {"type": "integer", "minimum": 0},
+        "kernel_driver": {"type": "string"},
+        "driver_version": {"type": "string"},
+        "rdma_driver": {"type": "string"},
+        "rdma_driver_version": {"type": "string"},
+        "rdma_core_version": {"type": "string"},
+        "dpdk_pmd": {"type": "string", "enum": ["ixgbe", "i40e", "ice", "mlx5"]},
+        "dpdk_version": {"type": "string"},
+        "dpdk_commit": {"type": "string"},
+        "vpp_version": {"type": "string"},
+        "vpp_commit": {"type": "string"},
+        "binding_mode": {"type": "string", "enum": ["vfio-pci", "uio", "mlx5-bifurcated", "kernel-netdev", "unknown"]},
+        "firmware_version": {"type": "string"},
+        "nvm_version": {"type": "string"},
+        "ddp_package_type": {"type": "string"},
+        "ddp_package_version": {"type": "string"},
+        "ddp_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "rx_queues": {"type": "integer", "minimum": 0},
+        "tx_queues": {"type": "integer", "minimum": 0},
+        "max_rx_queues": {"type": "integer", "minimum": 0},
+        "max_tx_queues": {"type": "integer", "minimum": 0},
+        "rss_hash_types": {"type": "array", "items": {"type": "string"}},
+        "offloads": {"type": "array", "items": {"type": "string"}},
+        "enabled_offloads": {"type": "array", "items": {"type": "string"}},
+        "ports": {"type": "array", "items": {"$ref": "#/$defs/NicPortCapability"}},
+        "support_status": {"$ref": "#/$defs/SupportStatus"},
+        "support_reasons": {"type": "array", "items": {"type": "string"}},
+        "support_matrix_id": {"type": "string"},
+        "support_matrix_version": {"type": "string"},
+        "support_matrix_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+        "qualification_record": {"type": "string"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "observation_sources": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "NicPortCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["port_index", "support_status"],
+      "properties": {
+        "port_index": {"type": "integer", "minimum": 0},
+        "linux_netdev": {"type": "string"},
+        "vpp_interface": {"type": "string"},
+        "link_up": {"type": "boolean"},
+        "current_speed_gbps": {"type": "integer", "minimum": 0},
+        "supported_speeds_gbps": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "integer", "enum": [1, 10, 25, 40, 50, 100, 200, 400]}
+        },
+        "media_type": {"type": "string"},
+        "transceiver_part_number": {"type": "string"},
+        "supported_fec_modes": {"type": "array", "items": {"type": "string"}},
+        "current_fec_mode": {"type": "string"},
+        "autoneg": {"type": "boolean"},
+        "mtu_max": {"type": "integer", "minimum": 0},
+        "rx_queues": {"type": "integer", "minimum": 0},
+        "tx_queues": {"type": "integer", "minimum": 0},
+        "max_rx_queues": {"type": "integer", "minimum": 0},
+        "max_tx_queues": {"type": "integer", "minimum": 0},
+        "rss_hash_types": {"type": "array", "items": {"type": "string"}},
+        "supported_offloads": {"type": "array", "items": {"type": "string"}},
+        "enabled_offloads": {"type": "array", "items": {"type": "string"}},
+        "support_status": {"$ref": "#/$defs/SupportStatus"},
+        "support_reasons": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
