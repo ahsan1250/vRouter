@@ -149,3 +149,14 @@ Q-30 is resolved for engineering reproducibility: VPP 26.10 is pinned to an exac
 and uses its own DPDK 26.07.0 build input. DPDK must not be overridden independently.
 This does not certify any NIC or complete the VPP plugin SDK/runtime integration. Physical
 qualification and full G0 acceptance remain pending.
+
+
+### Runtime hardware admission implementation
+
+The hardware probe now includes Rust VPP API supervision and fail-closed
+host/runtime reconciliation. The VPP binary API uses a generated VAPI C
+transport shim built from the pinned VPP SDK; Rust owns all validation and
+admission policy. Runtime admission requires an explicit configured BDF
+allow-list and a verified signed matrix exact-tuple match. The SDK/client
+build and live VPP integration remain qualification gates; no physical NIC
+support is claimed by this source implementation.
