@@ -114,3 +114,19 @@ Traceability is complete at the document level. Implementation evidence is produ
 - `../00-overview/PRODUCT_REQUIREMENTS.md`
 - `../09-testing/`
 - `ACCEPTANCE_GATES.md`
+
+---
+
+## 5. Proposed expansion traceability (not yet canonical FR/NFR approval)
+
+| Proposed requirement | Design | Test evidence required | Status |
+|---|---|---|---|
+| QOS-DIR-01: UP and DOWN subscriber policies are explicit | 02/QOS, 02/HQOS, Filter-Id model | 100K bidirectional policy test; CoA atomicity | Draft |
+| ASN-CLS-01: ASN classification from generation-tagged BGP RIB mapping | 02/ASN classification, 04/PACKET_PIPELINE | MOAS/withdrawal/VRF/churn and PPS tests | Draft |
+| FW-STATE-01: stateful firewall (if ADR-0024 accepted) | 02/STATEFUL_FIREWALL | state, exhaustion, flood, NAT integration tests | Proposed |
+| CPU-28-01: 28-core, 100K sessions, 40G in + 40G out | 05/EXTREME_CPU_OPTIMIZATION | C28 packet-size/feature matrix | Draft |
+| CPU-28-02: <=10% sustained / <=25% peak CPU objective | 05/CPU_BUDGET | per-core and total CPU benchmark evidence | Aspirational |
+| CONC-01: zero deadlocks/permanent worker stalls | 05/EXTREME_CPU_OPTIMIZATION | stress, fault injection, watchdog evidence | Required, unverified |
+
+These proposed identifiers do not change the canonical product requirement count until the owner
+approves scope and the product requirements catalog is updated.
