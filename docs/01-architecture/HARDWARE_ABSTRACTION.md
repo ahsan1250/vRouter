@@ -100,72 +100,44 @@ Rules:
 - If fewer hugepages are available than required, `vrouter-dp` fails to start with `VR-HW-1102`.
 - Hugepages are reserved at boot via kernel command line and never overcommitted.
 
-## 6. NIC support envelope and qualification matrix
+## 6. NIC support envelope and exact-SKU qualification
 
-vRouter is designed for **standard PCIe Ethernet adapters** from Intel and NVIDIA/Mellanox using
-upstream DPDK poll-mode drivers (PMDs). No proprietary SmartNIC/DPU datapath offload is required for
-the baseline forwarding architecture. The following port-rate classes are in scope:
+vRouter targets standard PCIe Intel and NVIDIA/Mellanox Ethernet adapters using DPDK PMDs. The
+owner-confirmed speed classes are 10G, 25G, 40G, 100G, 200G and 400G. They are port-rate classes,
+not a promise that every adapter or family supports every rate.
 
-| Port-rate class | Intel candidate families | NVIDIA/Mellanox candidate families | DPDK PMD |
-|---:|---|---|---|
-| 10 GbE | X520, X710, E810/E830 variants | ConnectX-4 Lx, ConnectX-5/6/7/8 variants | `ixgbe`, `i40e`, `ice`, `mlx5` as applicable |
-| 25 GbE | XXV710, E810, E830 variants | ConnectX-4 Lx, ConnectX-5/6/7/8 variants | `i40e`, `ice`, `mlx5` |
-| 40 GbE | XL710 variants | ConnectX-4/5/6 and later variants that expose 40G mode | `i40e`, `mlx5` |
-| 100 GbE | E810 variants | ConnectX-4/5/6/7/8 variants | `ice`, `mlx5` |
-| 200 GbE | E830 variants | ConnectX-7/8 variants | `ice`, `mlx5` |
-| 400 GbE | No Intel adapter family is committed in this baseline | ConnectX-7/8 400G-capable variants | `mlx5` |
+The exact candidate SKUs, PMDs, release references, per-port modes and qualification states are
+maintained in [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md). Current examples include
+Intel X520-DA2, XXV710-DA2, XL710-QDA2, E810-CQDA2 and E830-CQDA2, and NVIDIA ConnectX-8 C8180
+(900-9X81E-00EX-ST0) and C8240 (900-9X81Q-00CN-ST0). Every listed row is still a candidate until
+its exact PCI IDs, firmware, driver, DPDK/VPP tuple, host PCIe/NUMA layout, media and test evidence
+are captured and approved.
 
-This is a **vendor and speed-class support envelope**, not a declaration that every model, port,
-optic, breakout mode or firmware combination is certified. Port rates are SKU-dependent. A single
-adapter may expose lower rates, multiple ports, or a different aggregate bandwidth than another
-variant in the same family. 400GbE is currently a NVIDIA/Mellanox candidate class; Intel 200GbE
-adapters are candidates through E830. Exact SKU qualification remains mandatory.
+DPDK 26.11 documentation is used as a current PMD capability reference for ICE, I40E, IXGBE and
+MLX5. It is not yet the selected vRouter DPDK dependency. The product must pin a VPP release and
+a compatible DPDK release as one tested tuple. Do not assume a current DPDK PMD can be linked to
+any arbitrary VPP build.
 
-### 6.1 Candidate family examples (not yet certified)
+Important distinctions:
 
-| Vendor/family | Example model families | Relevant PMD | Candidate rate envelope | Qualification state |
-|---|---|---|---|---|
-| Intel 10G/25G/40G | X520, X710, XXV710, XL710 | `ixgbe`, `i40e` | 10/25/40G by exact SKU | Candidate; not certified |
-| Intel 100G | E810 | `ice` | 10/25/50/100G by exact SKU | Candidate; not certified |
-| Intel 200G | E830 | `ice` | 10/25/50/100/200G by exact SKU | Candidate; not certified |
-| NVIDIA/Mellanox 10G-100G | ConnectX-4 Lx, ConnectX-4, ConnectX-5, ConnectX-6/6 Dx | `mlx5` | 10/25/40/50/100G by exact SKU | Candidate; not certified |
-| NVIDIA/Mellanox 200G | ConnectX-7/8 variants | `mlx5` | Up to 200G by exact SKU | Candidate; not certified |
-| NVIDIA/Mellanox 400G | ConnectX-7/8 400G variants | `mlx5` | Up to 400G by exact SKU | Candidate; not certified |
+- DPDK family support does not certify every adapter SKU.
+- Adapter aggregate bandwidth is not the same as per-port bandwidth.
+- Advertised speed modes are not the currently negotiated link speed.
+- PCIe maximum capability is not the negotiated PCIe generation/width.
+- A device is `supported` only after exact-SKU hardware qualification passes.
+- A device outside the matrix or with incomplete identity remains `unvalidated`; no implicit PMD
+  fallback or automatic driver rebinding is allowed.
 
-DPDK PMD family support does not certify vRouter behavior or every adapter SKU. The release-pinned
-DPDK documentation and vendor compatibility matrix must both list the exact device. For example,
-Intel's `ice` PMD covers E810/E830 10-200G controller families, while NVIDIA's `mlx5` PMD covers
-ConnectX families including 400G-capable adapters. The precise model, PCI device ID, firmware,
-kernel/RDMA driver, DPDK version, VPP version, queue/RSS limits, optics and offload set must be
-recorded for each qualified combination.
+## 6.1 Required qualification record
 
-The performance reference profile currently names DPDK 24.11; that older pin is not evidence that it supports the E830 or ConnectX-7/8 candidates described here. In particular, the DPDK 25.11 ICE/MLX5 documentation is the current reference for the 200G/400G candidate families. Select a VPP/DPDK-compatible release pair and pin it per support-matrix row before qualification.
+Every adapter/port record captures exact product/SKU, PCI vendor/device/subsystem IDs, BDF,
+port mapping, supported and negotiated Ethernet modes, media/FEC, PCIe maximum and negotiated
+generation/width, root complex, NUMA node, kernel/RDMA driver, firmware/NVM/DDP, DPDK PMD/version,
+VPP version, binding model, RX/TX queue limits and configured counts, RSS types, offloads,
+MTU limits, thermal/power state and benchmark evidence.
 
-A row becomes **supported** only after section 10 qualification passes and its evidence is attached.
-Until then it remains `candidate` or `unvalidated`. A NIC outside the two vendor families is
-unsupported by the default product matrix unless Platform explicitly approves and audits an
-experimental override.
-
-### 6.2 Required support-record fields
-
-Every qualified adapter/port combination records: vendor, exact product/SKU and PCI device ID,
-port count and supported link modes, PCIe generation/width negotiated at runtime, firmware/NVM/DDP
-version, kernel driver and version, DPDK PMD and version, VPP version, driver binding mode, NUMA node
-and PCIe root complex, RSS hash and queue limits, RX/TX queue counts, offloads, optics/DAC/AOC,
-SR-IOV mode if used, thermal/power state and benchmark evidence.
-
-### 6.3 Vendor and DPDK references
-
-The family/rate envelope is based on vendor and upstream PMD capability documentation, not on a
-vRouter benchmark or certification:
-
-- Intel E830 adapter portfolio (up to 200GbE): https://www.intel.com/content/www/us/en/ark/products/series/241360/intel-ethernet-e830-network-adapters-up-to-200gbe.html
-- DPDK Intel ICE PMD supported controller families and 10/25/50/100/200G scope: https://doc.dpdk.org/guides-25.11/nics/ice.html
-- DPDK Intel PMD-to-family index: https://core.dpdk.org/supported/nics/intel/
-- DPDK NVIDIA/Mellanox MLX5 PMD and ConnectX family support: https://doc.dpdk.org/guides-25.11/nics/mlx5.html
-
-These upstream/vendor references establish that a PMD or family is available; they do not replace
-vRouter's own exact-SKU, firmware, PCIe, NUMA and workload qualification.
+See [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md) for the exact candidate inventory,
+mandatory NIC-Q-001..014 test set and evidence record format.
 
 ## 7. PCIe and queue design
 
