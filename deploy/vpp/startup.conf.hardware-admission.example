@@ -1,0 +1,12 @@
+# Illustrative VPP startup.conf fragment only.
+# Replace BDFs with the exact entries in /etc/vrouter/forwarding-bdfs.conf.
+# Keep all forwarding interfaces administratively DOWN; the Rust dp-agent
+# may bring them UP only after the admission-check command succeeds.
+
+dpdk {
+  dev 0000:3b:00.0
+  dev 0000:3b:00.1
+}
+
+# Do not add "set interface state <if> up" commands for forwarding interfaces
+# in startup.conf or any VPP startup script.
