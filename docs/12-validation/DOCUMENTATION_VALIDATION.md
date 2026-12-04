@@ -222,9 +222,40 @@ separates 1GbE fallback modes from the product target speed classes, preserving 
 adapter-level OpenAPI enum; the synthetic CPU fixture now uses typed socket and NUMA arrays.
 The latest contract CI is green.
 
-**Not yet completed:** no physical NIC has been qualified; no PCI device/subsystem IDs, exact firmware,
-driver, optics, PCIe/NUMA tuple or benchmark evidence has been captured from lab hardware. No Rust/C
-source code or generated bindings have been created. G0 remains blocked on Q-08 exact SKU/tuple
-qualification, Q-22 host BOM and the other blocking owner inputs. Full cross-document link/ID/
-traceability audit also remains pending.
+**Physical qualification remains pending:** no physical NIC has been qualified; no PCI device/subsystem
+IDs, exact firmware, driver, optics, PCIe/NUMA tuple or benchmark evidence has been captured from lab
+hardware. Full VPP SDK integration, runtime Rust VPP API client, exact tuple promotion and systemd
+forwarding-admission gate are also pending. Overall G0 acceptance remains blocked on Q-08 exact
+SKU/tuple qualification, Q-22 host BOM and the other blocking owner inputs. Full cross-document
+link/ID/traceability audit also remains pending.
+
+
+## 5.8 Scoped G0 hardware source implementation (2026-12-04)
+
+The project owner explicitly approved G0 for the hardware discovery subsystem. Source implementation
+is isolated on branch `g0/hwprobe-hwcap`; `main` has not been modified.
+
+Implemented in the initial source slice:
+
+- Cargo workspace and Rust `vrouter-hwprobe` CLI.
+- Linux PCI Ethernet discovery: exact BDF and vendor/device/subsystem IDs, PF/VF relation, kernel
+  driver/module version, NUMA and PCIe maximum/current link facts.
+- CPU socket/core/logical CPU topology, NUMA CPU/memory/hugepage inventory, DMI platform identity,
+  block-device inventory and per-netdev link/speed/port identity.
+- Snapshot generation, JSON Schema validation and atomic host-snapshot publication.
+- Ed25519 signed support-matrix envelope: exact-byte payload SHA-256, pinned-key signature check,
+  strict payload schema validation, duplicate exact-PCI identity rejection and monotonic generation
+  anti-rollback protected by a cross-process file lock.
+- C DPDK ethdev collector and VPP binary API plugin skeleton. The DPDK collector is compile-checked
+  against the runner's DPDK development headers; the VPP glue is not yet built against a pinned VPP SDK.
+
+GitHub Actions run [47326607977](https://github.com/ahsan1250/vRouter/actions/runs/47326607977)
+passed the Rust unit/schema tests, real CI-runner sysfs discovery smoke test, Clippy and DPDK collector
+C syntax compile. The run also generated and committed `Cargo.lock` and rustfmt output to the G0
+branch. This is source-slice validation, not physical NIC qualification or full G0 acceptance.
+
+**Remaining engineering gates:** VPP/DPDK release pinning and Q-30 decision, runtime VPP binary API
+client/reconciliation, ethtool/devlink generic-netlink fields, exact device/firmware/driver/PMD/VPP
+tuple promotion, signed-matrix key rotation/revocation, startup admission integration, VPP SDK build,
+NIC-Q-001..014 hardware-in-the-loop evidence, and overall G0 exit criteria.
 
