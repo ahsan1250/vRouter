@@ -155,3 +155,8 @@ documents or interface contracts.
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
+
+
+## Multi-group RADIUS steering
+
+Multiple named RADIUS groups are part of the intended subscriber AAA architecture. Each group owns its Authentication IP/port, Accounting IP/port and access VLAN matches for 802.1Q or QinQ outer/inner tags. Subscriber ingress attachment and VLAN metadata select the group before authentication; the session retains that group for accounting. All groups share the global QoS/HQoS Filter-Id profile registry. See [RADIUS Group Steering](docs/02-subsystems/RADIUS_GROUP_STEERING.md). This remains a design baseline, not implemented functionality.
