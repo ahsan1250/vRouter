@@ -12,6 +12,8 @@ on:
     paths:
       - "docs/03-interfaces/openapi/**"
       - "docs/03-interfaces/protobuf/**"
+      - "docs/01-architecture/HARDWARE_ABSTRACTION.md"
+      - "docs/00-overview/PRODUCT_REQUIREMENTS.md"
       - ".github/workflows/contracts.yml"
   workflow_dispatch:
 
