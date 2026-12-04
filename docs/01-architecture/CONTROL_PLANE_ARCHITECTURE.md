@@ -5,7 +5,7 @@
 
 ## 1. Design goals
 
-The control plane is written primarily in Rust. It must:
+The complete vRouter control plane is written in Rust. There are no C/C++ control-plane services. This applies to every service listed in this document, the API gateway, CLI, hardware-probe orchestration and dp-agent. It must:
 
 - own all authoritative state and survive dataplane restarts;
 - serialize state changes through a single writer per object;
@@ -13,7 +13,11 @@ The control plane is written primarily in Rust. It must:
 - provide typed, versioned contracts to the API and dataplane;
 - recover by reconciliation rather than by replaying ad-hoc commands.
 
-## 2. Service decomposition
+## 2. Rust implementation rule
+
+All control-plane business logic, state machines, protocol control, management endpoints and orchestration are Rust. Rust crates may use audited native dependencies through narrow FFI only where unavoidable; such dependencies do not move packet processing into the control plane. C/C++ packet processing remains exclusively in vrouter-dp/VPP dataplane plugins.
+
+## 3. Service decomposition
 
 | Service | Process | Owns | Key APIs | Emits |
 |---|---|---|---|---|
@@ -40,7 +44,7 @@ The control plane is written primarily in Rust. It must:
 | System Health Manager | `vrouter-telemetry` | Health gates, watchdog, resource alarms | `SystemService` | `system.health.*` |
 | Compliance Logger | `vrouter-log` | Session/NAT logs, lookup index, integrity | `AuditService` | `compliance.record.*` |
 
-## 3. Concurrency model
+## 4. Concurrency model
 
 | Workload | Model | Rationale |
 |---|---|---|
@@ -62,7 +66,7 @@ Rules:
 - `parking_lot` mutexes for short critical sections; `arc-swap` for read-mostly snapshots.
 - Cross-service calls use deadlines; retries only for idempotent operations.
 
-## 4. State machine and lifecycle
+## 5. State machine and lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -86,7 +90,7 @@ Lifecycle rules:
 - `Draining` stops accepting new work, finishes in-flight transactions, checkpoints state, then exits.
 - A service that exceeds its restart budget enters `Failed` and raises a critical alarm.
 
-## 5. Configuration ownership and validation
+## 6. Configuration ownership and validation
 
 The Config Manager is the only writer of configuration. Each manager registers a schema fragment and
 a validator. Validation has three levels:
@@ -99,7 +103,7 @@ a validator. Validation has three levels:
 
 A commit fails if any level fails. The error includes the object path and error registry code.
 
-## 6. Event model
+## 7. Event model
 
 Events are immutable protobuf messages with:
 
@@ -113,7 +117,7 @@ Delivery semantics:
 - Compliance/accounting events: at-least-once through the broker abstraction, deduplicated by `event_id`.
 - Consumers must be idempotent. Event order is guaranteed per subject, not globally.
 
-## 7. Timer and session scale
+## 8. Timer and session scale
 
 At 100K sessions the control plane maintains:
 
@@ -127,7 +131,7 @@ Design: 64 shards, each with a hashed timing wheel of 1-second granularity and a
 Worst-case timer operations are O(1); expiry processing is batched per shard. Timer state is
 checkpointed every 30 s and on graceful shutdown.
 
-## 8. Failure behavior by service
+## 9. Failure behavior by service
 
 | Service failure | Forwarding impact | Recovery |
 |---|---|---|
@@ -140,7 +144,7 @@ checkpointed every 30 s and on graceful shutdown.
 | API gateway | None | Restart, clients retry |
 | Dataplane | Total forwarding outage | Restart VPP, restore ports, full reconciliation |
 
-## 9. Observability of the control plane
+## 10. Observability of the control plane
 
 Every service exposes:
 
@@ -149,8 +153,9 @@ Every service exposes:
 - structured logs with `trace_id`, `span_id`, `service`, `generation`;
 - OpenTelemetry traces for cross-service calls (sampled, never in the packet path).
 
-## 10. Related documents
+## 11. Related documents
 
+- `LANGUAGE_ALLOCATION.md`
 - `../03-interfaces/SERVICE_CONTRACTS.md`
 - `../03-interfaces/INTERNAL_APIS.md`
 - `../03-interfaces/EVENT_CATALOG.md`
