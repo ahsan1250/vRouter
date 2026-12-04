@@ -94,29 +94,45 @@ pub fn reconcile(
         let bdf = required_string(nic, "pci_bdf")?.to_ascii_lowercase();
         if !required.contains(&bdf) {
             nic["support_status"] = json!("unvalidated");
-            nic["support_reasons"] = json!(["Not included in the explicit forwarding BDF allow-list."]);
+            nic["support_reasons"] =
+                json!(["Not included in the explicit forwarding BDF allow-list."]);
             continue;
         }
         let Some(port) = runtime_by_bdf.get(&bdf) else {
             nic["support_status"] = json!("unvalidated");
-            nic["support_reasons"] = json!(["VPP runtime inventory is missing or cannot identify this BDF."]);
+            nic["support_reasons"] =
+                json!(["VPP runtime inventory is missing or cannot identify this BDF."]);
             continue;
         };
 
         merge_runtime_facts(nic, port);
-        let record = devices.iter().find(|record| exact_record_match(nic, port, record, release, runtime));
+        let record = devices
+            .iter()
+            .find(|record| exact_record_match(nic, port, record, release, runtime));
         match record {
             None => {
                 nic["support_status"] = json!("unvalidated");
                 nic["support_reasons"] = json!(["No exact signed matrix record matches PCI identity, SKU, firmware, kernel/driver, PMD, DPDK, VPP and release tuple."]);
-                blocked.push(json!({"pci_bdf":bdf,"reason":"exact signed support-matrix tuple not found"}));
+                blocked.push(
+                    json!({"pci_bdf":bdf,"reason":"exact signed support-matrix tuple not found"}),
+                );
             }
             Some(record) => {
-                let status = record.get("support_status").and_then(Value::as_str).unwrap_or("unsupported");
-                let restrictions = record.get("restrictions").and_then(Value::as_array).cloned().unwrap_or_default();
+                let status = record
+                    .get("support_status")
+                    .and_then(Value::as_str)
+                    .unwrap_or("unsupported");
+                let restrictions = record
+                    .get("restrictions")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
                 let mut reasons = Vec::new();
                 if status == "unsupported" {
-                    reasons.push("Exact signed support-matrix record explicitly denies this tuple.".to_owned());
+                    reasons.push(
+                        "Exact signed support-matrix record explicitly denies this tuple."
+                            .to_owned(),
+                    );
                 } else if status == "supported" && restrictions.is_empty() {
                     nic["support_status"] = json!("supported");
                     nic["support_reasons"] = json!([]);
@@ -134,7 +150,11 @@ pub fn reconcile(
                 } else {
                     reasons.push("Matrix restrictions are present but no enforcement policy is wired into admission yet.".to_owned());
                 }
-                nic["support_status"] = json!(if status == "unsupported" {"unsupported"} else {"unvalidated"});
+                nic["support_status"] = json!(if status == "unsupported" {
+                    "unsupported"
+                } else {
+                    "unvalidated"
+                });
                 nic["support_reasons"] = json!(reasons);
                 blocked.push(json!({"pci_bdf":bdf,"reason":reasons[0]}));
             }
@@ -142,7 +162,7 @@ pub fn reconcile(
     }
 
     admitted.sort();
-    blocked.sort_by(|a,b| a["pci_bdf"].as_str().cmp(&b["pci_bdf"].as_str()));
+    blocked.sort_by(|a, b| a["pci_bdf"].as_str().cmp(&b["pci_bdf"].as_str()));
     let all_admitted = admitted.len() == required.len() && blocked.is_empty();
     output["runtime_inventory"] = runtime.clone();
     output["admission"] = json!({
@@ -152,7 +172,11 @@ pub fn reconcile(
         "blocked": blocked,
         "matrix_signature_valid": signature_valid
     });
-    output["support_status"] = json!(if all_admitted {"supported"} else {"unvalidated"});
+    output["support_status"] = json!(if all_admitted {
+        "supported"
+    } else {
+        "unvalidated"
+    });
     output["support_reasons"] = json!(if all_admitted {
         Vec::<String>::new()
     } else {
@@ -164,11 +188,24 @@ pub fn reconcile(
 fn merge_runtime_facts(nic: &mut Value, port: &Value) {
     let mut facts = serde_json::Map::new();
     for field in [
-        "port_id", "device_name", "driver_name", "dpdk_pmd", "dpdk_version",
-        "link_state_known", "current_speed_known", "queues_known",
-        "rx_queues", "tx_queues", "max_rx_queues", "max_tx_queues",
-        "speed_capa", "link_speed_mbps", "link_up",
-        "rx_offload_capa", "tx_offload_capa", "rss_hash_types",
+        "port_id",
+        "device_name",
+        "driver_name",
+        "dpdk_pmd",
+        "dpdk_version",
+        "link_state_known",
+        "current_speed_known",
+        "queues_known",
+        "rx_queues",
+        "tx_queues",
+        "max_rx_queues",
+        "max_tx_queues",
+        "speed_capa",
+        "link_speed_mbps",
+        "link_up",
+        "rx_offload_capa",
+        "tx_offload_capa",
+        "rss_hash_types",
     ] {
         if let Some(value) = port.get(field) {
             facts.insert(field.to_owned(), value.clone());
@@ -178,7 +215,13 @@ fn merge_runtime_facts(nic: &mut Value, port: &Value) {
     nic["runtime"] = Value::Object(facts);
 }
 
-fn exact_record_match(nic: &Value, port: &Value, record: &Value, release: &Value, runtime: &Value) -> bool {
+fn exact_record_match(
+    nic: &Value,
+    port: &Value,
+    record: &Value,
+    release: &Value,
+    runtime: &Value,
+) -> bool {
     let fields = [
         ("vendor_id", nic, "pci_vendor_id"),
         ("device_id", nic, "pci_device_id"),
@@ -201,7 +244,8 @@ fn exact_record_match(nic: &Value, port: &Value, record: &Value, release: &Value
     let kernel_release = runtime.get("kernel_release").and_then(Value::as_str);
     record.get("vpp_version").and_then(Value::as_str) == vpp_version
         && release.get("kernel").and_then(Value::as_str) == kernel_release
-        && release.get("dpdk").and_then(Value::as_str) == port.get("dpdk_version").and_then(Value::as_str)
+        && release.get("dpdk").and_then(Value::as_str)
+            == port.get("dpdk_version").and_then(Value::as_str)
         && release.get("vpp").and_then(Value::as_str) == vpp_version
         && pcie_meets_minimum(nic, record)
 }
@@ -212,7 +256,9 @@ fn pcie_meets_minimum(nic: &Value, record: &Value) -> bool {
     if min_generation.is_none() && min_lanes.is_none() {
         return true;
     }
-    let generation = nic.get("pcie_negotiated_generation").and_then(Value::as_u64);
+    let generation = nic
+        .get("pcie_negotiated_generation")
+        .and_then(Value::as_u64);
     let lanes = nic.get("pcie_negotiated_lanes").and_then(Value::as_u64);
     match (min_generation, min_lanes, generation, lanes) {
         (Some(g), Some(l), Some(actual_g), Some(actual_l)) => actual_g >= g && actual_l >= l,
@@ -223,7 +269,9 @@ fn pcie_meets_minimum(nic: &Value, record: &Value) -> bool {
 }
 
 fn required_string<'a>(value: &'a Value, key: &str) -> Result<&'a str> {
-    value.get(key).and_then(Value::as_str)
+    value
+        .get(key)
+        .and_then(Value::as_str)
         .with_context(|| format!("required string field '{key}' missing"))
 }
 
@@ -268,8 +316,14 @@ mod tests {
 
     #[test]
     fn admits_only_exact_signed_runtime_tuple() {
-        let result = reconcile(&host_fixture(), &runtime_fixture(), Some(&matrix_fixture()), true,
-            &["0000:01:00.0".to_owned()]).unwrap();
+        let result = reconcile(
+            &host_fixture(),
+            &runtime_fixture(),
+            Some(&matrix_fixture()),
+            true,
+            &["0000:01:00.0".to_owned()],
+        )
+        .unwrap();
         assert_eq!(result["admission"]["decision"], "allow");
         assert_eq!(result["admission"]["allowed_bdfs"][0], "0000:01:00.0");
         assert_eq!(result["nic_capabilities"][0]["support_status"], "supported");
@@ -281,38 +335,75 @@ mod tests {
 
     #[test]
     fn denies_empty_allow_list_and_unsigned_matrix() {
-        assert!(reconcile(&host_fixture(), &runtime_fixture(), Some(&matrix_fixture()), true, &[]).is_err());
-        assert!(reconcile(&host_fixture(), &runtime_fixture(), Some(&matrix_fixture()), false,
-            &["0000:01:00.0".to_owned()]).is_err());
+        assert!(reconcile(
+            &host_fixture(),
+            &runtime_fixture(),
+            Some(&matrix_fixture()),
+            true,
+            &[]
+        )
+        .is_err());
+        assert!(reconcile(
+            &host_fixture(),
+            &runtime_fixture(),
+            Some(&matrix_fixture()),
+            false,
+            &["0000:01:00.0".to_owned()]
+        )
+        .is_err());
     }
 
     #[test]
     fn denies_missing_runtime_and_duplicate_bdf() {
         let mut runtime = runtime_fixture();
         runtime["ports"] = json!([]);
-        let denied = reconcile(&host_fixture(), &runtime, Some(&matrix_fixture()), true,
-            &["0000:01:00.0".to_owned()]).unwrap();
+        let denied = reconcile(
+            &host_fixture(),
+            &runtime,
+            Some(&matrix_fixture()),
+            true,
+            &["0000:01:00.0".to_owned()],
+        )
+        .unwrap();
         assert_eq!(denied["admission"]["decision"], "deny");
 
         let mut runtime = runtime_fixture();
         let port = runtime["ports"][0].clone();
         runtime["ports"].as_array_mut().unwrap().push(port);
-        assert!(reconcile(&host_fixture(), &runtime, Some(&matrix_fixture()), true,
-            &["0000:01:00.0".to_owned()]).is_err());
+        assert!(reconcile(
+            &host_fixture(),
+            &runtime,
+            Some(&matrix_fixture()),
+            true,
+            &["0000:01:00.0".to_owned()]
+        )
+        .is_err());
     }
 
     #[test]
     fn denies_tuple_mismatch_and_unenforced_restrictions() {
         let mut runtime = runtime_fixture();
         runtime["ports"][0]["dpdk_version"] = json!("26.11.0");
-        let denied = reconcile(&host_fixture(), &runtime, Some(&matrix_fixture()), true,
-            &["0000:01:00.0".to_owned()]).unwrap();
+        let denied = reconcile(
+            &host_fixture(),
+            &runtime,
+            Some(&matrix_fixture()),
+            true,
+            &["0000:01:00.0".to_owned()],
+        )
+        .unwrap();
         assert_eq!(denied["admission"]["decision"], "deny");
 
         let mut matrix = matrix_fixture();
         matrix["devices"][0]["restrictions"] = json!(["requires queue cap 8"]);
-        let denied = reconcile(&host_fixture(), &runtime_fixture(), Some(&matrix), true,
-            &["0000:01:00.0".to_owned()]).unwrap();
+        let denied = reconcile(
+            &host_fixture(),
+            &runtime_fixture(),
+            Some(&matrix),
+            true,
+            &["0000:01:00.0".to_owned()],
+        )
+        .unwrap();
         assert_eq!(denied["admission"]["decision"], "deny");
     }
 }
