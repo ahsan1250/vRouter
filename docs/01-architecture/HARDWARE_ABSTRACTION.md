@@ -223,6 +223,8 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 - `../05-performance/MEMORY_BUDGET.md`
 - `../04-dataplane/NUMA_DESIGN.md`
 - `../10-decisions/ADR-0013.md`, `ADR-0020.md`
+- `NIC_QUALIFICATION_MATRIX.md`
+- `HWPROBE_IMPLEMENTATION_SPEC.md`
 
 
 ## 11. Compact appliance profile: confirmed 2 x 14 physical cores
