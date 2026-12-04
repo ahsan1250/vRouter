@@ -36,7 +36,10 @@ Exit codes: 0 success, 1 command error, 2 usage error, 3 authorization error, 4 
 show version
 show system resources
 show system health
-show platform hardware
+show platform hardware [detail]
+show hardware inventory
+show hardware nic [<pci-bdf>] [detail]
+show hardware qualification [<status>]
 show processes
 show dataplane statistics
 show logging [last <n>] [level <level>]
@@ -97,6 +100,18 @@ show qos hierarchy [subscriber <id>]
 show acl policy [<name>]
 show acl statistics [<name>]
 ```
+
+### Hardware inventory
+
+```text
+show hardware inventory
+show hardware nic [<pci-bdf>] [detail]
+show hardware qualification [supported | supported-with-limits | candidate | unvalidated | unsupported]
+request platform hardware rescan
+```
+
+The rescan command is privileged, audited, read-only and rate-limited. It refreshes discovery; it
+does not rebind devices, change link settings, load firmware/DDP or reset NICs.
 
 ### Management
 
