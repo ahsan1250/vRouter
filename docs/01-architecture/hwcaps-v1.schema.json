@@ -829,6 +829,21 @@
           "items": {
             "type": "string"
           }
+        },
+        "ethtool_driver_info_known": {
+          "type": "boolean"
+        },
+        "kernel_driver": {
+          "type": "string"
+        },
+        "driver_version": {
+          "type": "string"
+        },
+        "firmware_version": {
+          "type": "string"
+        },
+        "bus_info": {
+          "type": "string"
         }
       }
     },
