@@ -1,7 +1,7 @@
 # Technical Recommendations for Open Engineering Decisions
 
 > Document ID: VROUTER-VAL-004 | Version: 0.1.0-audit | Status: Draft for owner review
-> Phase: 4 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 This document supports `OPEN_QUESTIONS.md` (VROUTER-VAL-003). It records the technical investigation
 behind the engineering and hybrid decisions. **Recommendations are proposals, not approvals.** No
@@ -491,3 +491,19 @@ These are used for hardware interface facts and as upper-bound evidence. They ar
 - `../02-subsystems/IPV6.md`, `../02-subsystems/RADIUS.md`, `../02-subsystems/DHCP.md`
 - `../07-compliance/PTA_REQUIREMENTS.md`, `../07-compliance/CGNAT_LOGGING.md`
 - `../10-decisions/ADR-0014.md`, `ADR-0015.md`, `ADR-0021.md`, `ADR-0022.md`
+
+
+## 13. Compact appliance CPU topology clarification (2026-12-04)
+
+The owner confirmed 28 physical cores arranged as 2 sockets x 14 physical cores per socket. This
+resolves the topology portion of Q-31, but not the CPU SKU, RAM/DIMM population, SMT policy, BIOS
+NUMA mode or NIC/PCIe mapping. The 56-core (2 x 28) reference remains a separate profile.
+
+The compact target is 100K sessions at 40G ingress + 40G egress. The <=10% sustained and <=25% peak
+CPU objectives remain feasibility targets. Recalculate packet-cycle budgets against the selected
+CPU's sustained all-core frequency, actual NIC/PCIe path, wire accounting and feature set. Do not
+use the illustrative 2.7 GHz estimate as a platform measurement.
+
+The new POLICY_PRECEDENCE.md is a candidate policy-composition model; Q-39 requires owner review.
+It does not change the accepted ACL-only firewall scope in ADR-0023 or authorize stateful firewall
+implementation.
