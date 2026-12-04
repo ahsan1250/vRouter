@@ -187,3 +187,23 @@ auth and one accounting endpoint per group, IP-literal endpoints, attachment-sco
 matches, no implicit default group, session pinning, global Filter-ID semantics, and
 auth-endpoint-only CoA/Disconnect authorization. G3 runtime implementation acceptance remains
 separate; this approval does not authorize source implementation.
+
+
+## 5.7 Exact NIC qualification and hardware discovery (2026-12-04)
+
+Added the exact-SKU candidate matrix `NIC_QUALIFICATION_MATRIX.md` and code-ready
+`HWPROBE_IMPLEMENTATION_SPEC.md`. The candidate list is Intel X520-DA2, XXV710-DA2, XL710-QDA2,
+E810-CQDA2 and E830-CQDA2; NVIDIA ConnectX-8 C8180 and C8240. None is certified. NIC-Q-001..014
+defines the mandatory per-SKU hardware evidence.
+
+The Rust `vrouter-hwprobe` contract separates Linux host inventory from VPP-owned DPDK runtime
+capability discovery through a read-only C `vrouter-hwcap` plugin. OpenAPI and `system.proto`
+were expanded additively for PCI identity, PCIe negotiated/max link, driver/RDMA/firmware/DDP,
+support-matrix provenance and per-port link/queue/RSS/FEC/offload details. New hardware error
+codes were registered.
+
+**Validation pending:** the prior successful contract CI run predates this schema expansion. A new
+OpenAPI/protobuf/Buf/oasdiff run must pass before the expanded contract is marked valid. A full
+cross-document link/ID/traceability audit also remains pending. No source code, generated bindings,
+physical NIC qualification or benchmark evidence has been added. G0 remains blocked on Q-08 exact
+SKU/tuple qualification, Q-22 host BOM and the other blocking inputs.
