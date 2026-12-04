@@ -29,7 +29,7 @@ All vRouter control-plane processes, services, state machines and management bac
 | Compliance/event logging | Rust | Event collection, durable spool orchestration, export, audit integrity |
 | API gateway | Rust | REST/OpenAPI, gRPC, WebSocket, authentication, RBAC, rate limiting |
 | CLI | Rust | Local/remote operator CLI and command processing |
-| Hardware orchestration | Rust | Capability discovery orchestration, support-matrix validation and lifecycle integration |
+| Hardware orchestration / `vrouter-hwprobe` | Rust | Read-only host inventory, support-matrix verification, VPP runtime API client, qualification decision and hwcaps publication |
 
 The Rust control plane owns authoritative configuration and service state. It computes desired forwarding state and programs it through `dp-agent`; it does not forward subscriber packets.
 
@@ -49,6 +49,7 @@ All packet-path processing is implemented in C/C++ within VPP/DPDK and vRouter d
 | QoS / HQoS | C/C++ | Classification, policing, shaping, queue scheduling and counters |
 | Packet metadata and counters | C/C++ | Fixed-layout metadata, per-worker state and batched counters |
 | Logging export hooks | C/C++ | Non-blocking event/flow record generation to bounded rings |
+| Hardware capability query plugin (`vrouter-hwcap`) | C (VPP plugin; not a packet graph node) | Read-only DPDK ethdev device/link/queue/offload query exposed through versioned VPP binary API |
 
 C is the native integration baseline because VPP and DPDK expose C APIs and plugin interfaces. C++ may be used for selected dataplane modules where justified, but it must remain behind a stable C-compatible boundary. C++ exceptions, RTTI-dependent ownership and C++ object lifetimes must not cross the VPP C ABI.
 
