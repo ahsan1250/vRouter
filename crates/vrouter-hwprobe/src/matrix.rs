@@ -1,6 +1,7 @@
 use anyhow::{bail, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+use fs2::FileExt;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{fs, io::Write, path::Path};
@@ -131,6 +132,13 @@ pub fn check_and_persist_generation(matrix: &MatrixMetadata, state_path: &Path) 
     if !matrix.signature_valid || matrix.generation == 0 {
         bail!("cannot persist an unsigned or generation-zero support matrix");
     }
+    let parent = state_path.parent().context("anti-rollback state path has no parent")?;
+    fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
+    let lock_path = state_path.with_extension("lock");
+    let lock_file = fs::OpenOptions::new().read(true).write(true).create(true).open(&lock_path)
+        .with_context(|| format!("open support-matrix state lock {}", lock_path.display()))?;
+    lock_file.lock_exclusive().context("lock support-matrix anti-rollback state")?;
+
     if state_path.exists() {
         let bytes = fs::read(state_path).context("read support-matrix anti-rollback state")?;
         let state: Value = serde_json::from_slice(&bytes).context("parse support-matrix anti-rollback state")?;
@@ -148,10 +156,9 @@ pub fn check_and_persist_generation(matrix: &MatrixMetadata, state_path: &Path) 
         }
     }
 
-    let parent = state_path.parent().context("anti-rollback state path has no parent")?;
-    fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
     let name = state_path.file_name().context("anti-rollback state path has no filename")?.to_string_lossy();
-    let temp = parent.join(format!(".{name}.{}.tmp", std::process::id()));
+    let nonce = chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default();
+    let temp = parent.join(format!(".{name}.{}.{nonce}.tmp", std::process::id()));
     let value = json!({"generation": matrix.generation, "sha256": matrix.sha256, "matrix_id": matrix.id, "version": matrix.version});
     let bytes = serde_json::to_vec_pretty(&value)?;
     let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&temp)
@@ -160,6 +167,7 @@ pub fn check_and_persist_generation(matrix: &MatrixMetadata, state_path: &Path) 
     file.sync_all()?;
     fs::rename(&temp, state_path).with_context(|| format!("replace anti-rollback state {}", state_path.display()))?;
     if let Ok(dir) = fs::File::open(parent) { let _ = dir.sync_all(); }
+    FileExt::unlock(&lock_file).context("unlock support-matrix anti-rollback state")?;
     Ok(())
 }
 
