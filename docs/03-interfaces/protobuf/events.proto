@@ -29,6 +29,8 @@ message Event {
     CgnatBinding cgnat = 23;
     ConfigEvent config = 24;
     HealthEvent health = 25;
+    HardwareInventoryEvent hardware_inventory = 26;
+    HardwareDeviceEvent hardware_device = 27;
   }
 }
 
@@ -36,6 +38,20 @@ message HealthEvent {
   string service = 1;
   string status = 2;
   string reason = 3;
+}
+
+message HardwareInventoryEvent {
+  uint64 snapshot_generation = 1;
+  string support_status = 2;
+  uint32 adapter_count = 3;
+  uint64 snapshot_age_seconds = 4;
+}
+
+message HardwareDeviceEvent {
+  string pci_bdf = 1;
+  string model = 2;
+  string support_status = 3;
+  string reason = 4;
 }
 
 message PublishRequest {
