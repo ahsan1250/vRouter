@@ -167,9 +167,13 @@ checks. It compares against the pre-expansion baseline
 attempts failed before reaching validation steps because checkout initialized a SHA-1 local Git
 repository while this repository serves SHA-256 objects (`mismatched algorithms: client sha1;
 server sha256`). The workflow now sets `init.defaultObjectFormat=sha256` through an explicit
-`GIT_CONFIG_GLOBAL` path before checkout. The latest corrected workflow run is currently in progress: `47243474630` (commit
-`178e245a2489264992a65b9e16b167f2c2db33618439a6ac99c04bce70753338`). Its result must be inspected
-before OpenAPI validation, `protoc` compilation or compatibility checks can be marked passed. The
+`GIT_CONFIG_GLOBAL` path before checkout. Run `47243474630` (commit `178e245a2489264992a65b9e16b167f2c2db33618439a6ac99c04bce70753338`)
+confirmed **OpenAPI 3.1 validation passed** (`vrouter-v1.yaml: OK`) and **all 14 protobuf files
+compiled successfully with `protoc`**. It then failed at Buf lint because the legacy flat proto
+folder does not match the `vrouter.v1` package directory convention. `buf.yaml` now explicitly
+exempts only `PACKAGE_DIRECTORY_MATCH` while retaining `MINIMAL` lint and `FILE` breaking rules.
+Corrected run `47243621352` (commit `2a185e4d7a298f78c4c2fe753642160d9daf7533e5d92a020404a1b666a7c798`)
+is in progress; Buf lint and both compatibility checks remain pending until that run completes. The
 failure is an Actions checkout/bootstrap issue, not a schema-validation result. No source code, generated stubs, service
 implementation or runtime tests were added.
 
