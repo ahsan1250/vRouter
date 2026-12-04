@@ -1497,7 +1497,7 @@ components:
         supported_port_speeds_gbps:
           type: array
           uniqueItems: true
-          items: {type: integer, enum: [1, 10, 25, 40, 50, 100, 200, 400]}
+          items: {type: integer, enum: [10, 25, 40, 50, 100, 200, 400]}
         negotiated_port_speeds_gbps:
           type: array
           description: Legacy adapter-level observed speeds; use ports for unambiguous per-port state.
