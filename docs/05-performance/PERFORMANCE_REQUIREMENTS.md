@@ -192,3 +192,27 @@ Latency is measured at the external traffic generator, not inside VPP.
 
 - `CPU_BUDGET.md`, `MEMORY_BUDGET.md`, `BENCHMARK_PLAN.md`, `SCALABILITY_MODEL.md`
 - `../09-testing/PERFORMANCE_TEST_STRATEGY.md`
+
+---
+
+## 15. Compact 28-core / 80G aggregate profile (unverified)
+
+| Metric | Objective | Status |
+|---|---:|---|
+| Physical cores | 28 | Exact CPU SKU/BOM open |
+| Concurrent subscriber sessions | 100,000 | Unverified |
+| Ingress + egress | 40G + 40G | Unverified |
+| Combined throughput | 80 Gbps aggregate | Unverified |
+| Sustained total-server CPU | <=10% (2.8 core-equivalents) | Aspirational feasibility gate |
+| Peak total-server CPU | <=25% (7 core-equivalents) | Aspirational feasibility gate |
+| Deadlocks/permanent worker stalls | 0 | Required, unverified |
+
+The complete combined workload must state PPPoE/IPoE, IPv4/IPv6, NAT/CGNAT/PBA, subscriber UP
+policing, DOWN HQoS, ACL/stateful firewall (only if approved), ASN classification, logging and
+telemetry enablement. CPU is reported total-server, per-core and per-worker. A low average cannot hide
+a saturated worker.
+
+At 40G each direction, minimum 64-byte frames plus 20 bytes preamble/SFD and IFG imply about
+119.05 Mpps combined. At illustrative 2.7 GHz, 10% CPU across 28 cores gives about 63.5 aggregate
+cycles per packet pass. This is a feasibility warning, not a guarantee. See
+`EXTREME_CPU_OPTIMIZATION.md`; packet-size-specific results are mandatory.
