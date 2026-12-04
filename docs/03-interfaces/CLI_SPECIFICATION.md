@@ -275,3 +275,25 @@ Translations: 3,982,110  Exhausted events: 0  Log loss: 0.000%
 - `../08-management/CLI_ARCHITECTURE.md`
 - `REST_API_SPECIFICATION.md`
 - `ERROR_CODE_REGISTRY.md`
+
+
+## RADIUS group configuration (proposed grammar)
+
+```text
+aaa radius group <group-name>
+  authentication-server <ip-address> port <port>
+  authentication-secret <secret-reference>
+  accounting-server <ip-address> port <port>
+  accounting-secret <secret-reference>
+  vlan <vlan-id-or-range> interface <access-interface>
+  qinq outer-vlan <s-vlan-or-range> inner-vlan <c-vlan-or-range> interface <access-interface>
+  no ...
+!
+show aaa radius groups
+show aaa radius group <group-name>
+show aaa radius group <group-name> vlan-matches
+test aaa radius group <group-name> authentication
+test aaa radius group <group-name> accounting
+```
+
+The group name is the primary object. Auth and accounting endpoint addresses/ports and VLAN matches are configured under that group. This is illustrative; grammar remains subject to CLI schema review. Secrets are always references and are redacted in running-config output. Commit validation rejects overlapping/ambiguous VLAN matches.
