@@ -109,8 +109,8 @@ Per group and per endpoint: auth attempts, accepts, rejects, challenges, timeout
 ## 10. Open implementation details
 
 - Final CLI grammar and error-code assignments.
-- OpenAPI and protobuf message definitions for group CRUD, VLAN match types and endpoint test operations.
-- Whether a later release needs multiple auth/accounting endpoints and ordered failover within a single group.
+- OpenAPI 3.1 and protobuf CRUD, VLAN-match and endpoint-test contracts are now defined in `../03-interfaces/openapi/vrouter-v1.yaml` and `../03-interfaces/protobuf/aaa.proto`; schema compilation and owner approval remain pending.
+- Multiple ordered auth/accounting endpoints are excluded from this initial contract; any later failover extension requires a separately versioned design.
 - Whether endpoint DNS names are permitted in addition to literal IP addresses and how resolution/TTL is handled.
 - Exact CoA source authorization model per group.
 
