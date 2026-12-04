@@ -29,8 +29,13 @@ define hwcap_details {
   u64 rss_hash_types;
 };
 
-define hwcap_dump_done {
+define hwcap_dump_reply {
   u32 context;
   i32 retval;
   u32 port_count;
+};
+
+service {
+  rpc hwcap_dump returns hwcap_dump_reply
+    stream hwcap_details;
 };
