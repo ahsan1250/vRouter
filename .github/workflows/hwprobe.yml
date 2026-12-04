@@ -46,3 +46,18 @@ jobs:
         run: cargo test --workspace --all-targets
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
+
+  dpdk-collector:
+    name: DPDK collector compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install DPDK development headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libdpdk-dev pkg-config
+      - name: Compile read-only ethdev collector
+        run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -Wno-deprecated-declarations \
+            -I vpp-plugin/hwcap $(pkg-config --cflags libdpdk) \
+            -fsyntax-only vpp-plugin/hwcap/hwcap_dpdk.c
