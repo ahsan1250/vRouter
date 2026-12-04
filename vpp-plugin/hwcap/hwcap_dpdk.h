@@ -17,9 +17,15 @@ typedef struct {
     char dpdk_version[HWCAP_VERSION_LEN];
     uint32_t max_rx_queues;
     uint32_t max_tx_queues;
+    uint32_t rx_queues;
+    uint32_t tx_queues;
     uint32_t speed_capa;
     uint32_t link_speed_mbps;
     uint8_t link_up;
+    uint8_t pci_bdf_known;
+    uint8_t link_state_known;
+    uint8_t current_speed_known;
+    uint8_t queues_known;
     uint64_t rx_offload_capa;
     uint64_t tx_offload_capa;
     uint64_t rss_hash_types;
