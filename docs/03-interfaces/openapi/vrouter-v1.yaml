@@ -457,7 +457,7 @@ paths:
       tags: [aaa]
       responses:
         "200":
-          description: Named RADIUS group; endpoint secrets are redacted
+          description: Named RADIUS group; secret material is never returned
           content:
             application/json:
               schema: {$ref: "#/components/schemas/RadiusGroup"}
