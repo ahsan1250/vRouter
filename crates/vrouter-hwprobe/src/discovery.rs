@@ -1,4 +1,5 @@
 use anyhow::Result;
+use chrono::Utc;
 use serde_json::{json, Map, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -270,6 +271,9 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             None => "unknown",
         };
         let numa = read_trim(&path.join("numa_node")).and_then(|s| s.parse::<i64>().ok()).filter(|n| *n >= 0);
+        let pci_identity_known = !vendor_id.is_empty() && !device_id.is_empty()
+            && !subsystem_vendor.is_empty() && !subsystem_device.is_empty();
+        let mut observation_sources = vec![format!("sysfs:bus/pci/devices/{bdf}")];
         let mut nic = json!({
             "vendor": vendor,
             "model": model,
@@ -279,6 +283,8 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             "pci_subsystem_vendor_id": subsystem_vendor,
             "pci_subsystem_device_id": subsystem_device,
             "function_type": function_type,
+            "pci_identity_known": pci_identity_known,
+            "numa_node_known": numa.is_some(),
             "port_count": 1,
             "supported_port_speeds_gbps": [],
             "negotiated_port_speeds_gbps": [],
@@ -286,7 +292,9 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             "binding_mode": binding,
             "kernel_driver": driver.unwrap_or_else(|| "unbound".to_owned()),
             "support_status": "unvalidated",
-            "support_reasons": ["Host preflight has no signed exact-SKU release matrix or VPP/DPDK runtime tuple."],
+            "support_reasons": ["Host preflight has no VPP/DPDK runtime tuple; exact signed matrix matching is not performed in host-only mode."],
+            "observed_at": Utc::now().to_rfc3339(),
+            "observation_sources": observation_sources,
             "ports": []
         });
         if let Some(n) = numa { nic["numa_node"] = json!(n); }
@@ -294,6 +302,9 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
         if let Some(parent) = parent_bdf { nic["parent_pci_bdf"] = json!(parent); }
         let mut pcie = pcie_fields(&path, "pcie_max", "max_link_speed", "max_link_width");
         pcie.extend(pcie_fields(&path, "pcie_negotiated", "current_link_speed", "current_link_width"));
+        let pcie_link_known = pcie.contains_key("pcie_negotiated_generation")
+            && pcie.contains_key("pcie_negotiated_lanes");
+        nic["pcie_link_known"] = json!(pcie_link_known);
         for (k,v) in pcie { nic[k] = v; }
 
         let net_root = path.join("net");
@@ -305,6 +316,7 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
                 let operstate = read_trim(&net_path.join("operstate")).unwrap_or_else(|| "unknown".to_owned());
                 let link_state_known = matches!(operstate.as_str(), "up" | "down" | "lowerlayerdown" | "dormant" | "notpresent");
                 let speed_mbps = read_trim(&net_path.join("speed")).and_then(|s| s.parse::<u64>().ok()).filter(|v| *v > 0);
+                observation_sources.push(format!("sysfs:class/net/{ifname}"));
                 let mut port = json!({
                     "port_index": ports.len(),
                     "linux_netdev": ifname,
@@ -329,6 +341,9 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
         if ports.is_empty() {
             ports.push(json!({"port_index":0,"link_up":false,"link_state_known":false,"current_speed_known":false,"queues_known":false,"fec_known":false,"supported_speeds_gbps":[],"support_status":"unvalidated","support_reasons":["No kernel netdev is currently associated with this PCI function; VPP runtime inventory may provide the port facts."]}));
         }
+        observation_sources.sort();
+        observation_sources.dedup();
+        nic["observation_sources"] = json!(observation_sources);
         nic["port_count"] = json!(ports.len());
         nic["ports"] = json!(ports);
         if let Some(driver) = nic["kernel_driver"].as_str() {
