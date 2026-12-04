@@ -19,7 +19,8 @@
 | `ConfigService` | `config.proto` | GetCandidate, ApplyCandidate, Validate, Commit, Rollback, GetRunning, GetStartup, Watch |
 | `InterfaceService` | `interface.proto` | List, Get, GetCounters, Watch |
 | `RoutingService` | `routing.proto` | GetIpv4Routes, GetIpv6Routes, GetBgpPeers, ResetBgpPeer, GetOspfNeighbors, GetIsisNeighbors, ListVrfs, Watch |
-| `SubscriberService` | `subscriber.proto` | List, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |\n| `RadiusGroupService` | `aaa.proto` | List, Get, Create, Update, Delete, TestEndpoint |
+| `SubscriberService` | `subscriber.proto` | List, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |
+| `RadiusGroupService` | `aaa.proto` | List, Get, Create, Update, Delete, TestEndpoint |
 | `NatService` | `nat.proto` | ListTranslations, GetCgnatBindings, GetCgnatStats, ListStatic, CreateStatic, GetPbaBlocks, GetDet44Bindings |
 | `QosService` | `qos.proto` | ListPolicies, GetInterfaceStats, GetHierarchyStats |
 | `AclService` | `acl.proto` | ListPolicies, GetStats |
