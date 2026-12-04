@@ -1,42 +1,27 @@
 #include <vlib/vlib.h>
 #include <vlibapi/api.h>
-#include <vlibapi/api_helper_macros.h>
 #include <vlibmemory/api.h>
 #include <vnet/vnet.h>
 #include <vnet/plugin/plugin.h>
+#include <vpp/app/version.h>
 
 #include <arpa/inet.h>
 #include <errno.h>
 #include <string.h>
 #include <sys/utsname.h>
-#include <vpp/app/version.h>
 
 #include "hwcap_dpdk.h"
 #include "hwcap.api_enum.h"
 #include "hwcap.api_types.h"
 
-/* VPP's generated API header is intentionally multi-included by macro phase. */
-#define vl_api_version(n, v) static u32 hwcap_api_version = (v);
-#include "hwcap.api.h"
-#undef vl_api_version
+typedef struct {
+    u16 msg_id_base;
+} hwcap_main_t;
 
-#define vl_typedefs
-#include "hwcap.api.h"
-#undef vl_typedefs
+static hwcap_main_t hwcap_main;
 
-#define vl_endianfun
-#include "hwcap.api.h"
-#undef vl_endianfun
-
-#define vl_print
-#include "hwcap.api.h"
-#undef vl_print
-
-#define vl_msg_name_crc_list
-#include "hwcap.api.h"
-#undef vl_msg_name_crc_list
-
-static u16 hwcap_msg_id_base;
+#define REPLY_MSG_ID_BASE hwcap_main.msg_id_base
+#include <vlibapi/api_helper_macros.h>
 
 static void
 hwcap_send_done(u32 client_index, u32 context, i32 retval, u32 count)
@@ -50,13 +35,14 @@ hwcap_send_done(u32 client_index, u32 context, i32 retval, u32 count)
         vl_msg_api_alloc(sizeof(*reply));
     if (reply == 0)
         return;
-    clib_memset(reply, 0, sizeof(*reply));
 
+    clib_memset(reply, 0, sizeof(*reply));
     reply->_vl_msg_id =
-        htons(VL_API_HWCAP_DUMP_REPLY + hwcap_msg_id_base);
-    reply->context = htonl(context);
-    reply->retval = htonl(retval);
-    reply->port_count = htonl(count);
+        htons(VL_API_HWCAP_DUMP_REPLY + hwcap_main.msg_id_base);
+    /* API context is an opaque network-order cookie: echo it unchanged. */
+    reply->context = context;
+    reply->retval = clib_host_to_net_u32((u32)retval);
+    reply->port_count = clib_host_to_net_u32(count);
     clib_memcpy(reply->vpp_version, VPP_BUILD_VER,
                 sizeof(reply->vpp_version) - 1);
 
@@ -92,11 +78,12 @@ vl_api_hwcap_dump_t_handler(vl_api_hwcap_dump_t *mp)
             hwcap_send_done(mp->client_index, mp->context, -ENOMEM, i);
             return;
         }
+
         clib_memset(reply, 0, sizeof(*reply));
         reply->_vl_msg_id =
-            htons(VL_API_HWCAP_DETAILS + hwcap_msg_id_base);
+            htons(VL_API_HWCAP_DETAILS + hwcap_main.msg_id_base);
         reply->context = mp->context;
-        reply->port_id = htonl(ports[i].port_id);
+        reply->port_id = clib_host_to_net_u32(ports[i].port_id);
         clib_memcpy(reply->pci_bdf, ports[i].pci_bdf,
                     sizeof(reply->pci_bdf));
         clib_memcpy(reply->device_name, ports[i].device_name,
@@ -111,12 +98,13 @@ vl_api_hwcap_dump_t_handler(vl_api_hwcap_dump_t *mp)
         reply->link_state_known = ports[i].link_state_known;
         reply->current_speed_known = ports[i].current_speed_known;
         reply->queues_known = ports[i].queues_known;
-        reply->rx_queues = htonl(ports[i].rx_queues);
-        reply->tx_queues = htonl(ports[i].tx_queues);
-        reply->max_rx_queues = htonl(ports[i].max_rx_queues);
-        reply->max_tx_queues = htonl(ports[i].max_tx_queues);
-        reply->speed_capa = htonl(ports[i].speed_capa);
-        reply->link_speed_mbps = htonl(ports[i].link_speed_mbps);
+        reply->rx_queues = clib_host_to_net_u32(ports[i].rx_queues);
+        reply->tx_queues = clib_host_to_net_u32(ports[i].tx_queues);
+        reply->max_rx_queues = clib_host_to_net_u32(ports[i].max_rx_queues);
+        reply->max_tx_queues = clib_host_to_net_u32(ports[i].max_tx_queues);
+        reply->speed_capa = clib_host_to_net_u32(ports[i].speed_capa);
+        reply->link_speed_mbps =
+            clib_host_to_net_u32(ports[i].link_speed_mbps);
         reply->link_up = ports[i].link_up;
         reply->rx_offload_capa =
             clib_host_to_net_u64(ports[i].rx_offload_capa);
@@ -130,53 +118,19 @@ vl_api_hwcap_dump_t_handler(vl_api_hwcap_dump_t *mp)
     hwcap_send_done(mp->client_index, mp->context, 0, count);
 }
 
-static void
-vl_api_hwcap_details_t_handler(vl_api_hwcap_details_t *mp)
-{
-    (void)mp;
-}
-
-static void
-vl_api_hwcap_dump_reply_t_handler(vl_api_hwcap_dump_reply_t *mp)
-{
-    (void)mp;
-}
+/* VPP generates message handlers and the name/CRC registration table. */
+#include "hwcap.api.c"
 
 static clib_error_t *
-hwcap_api_hookup(vlib_main_t *vm)
+hwcap_init(vlib_main_t *vm)
 {
     (void)vm;
-    u8 *name = format(0, "hwcap_%08x%c", hwcap_api_version, 0);
-    hwcap_msg_id_base =
-        vl_msg_api_get_msg_ids((char *)name, VL_MSG_FIRST_AVAILABLE);
-    vec_free(name);
-    if (hwcap_msg_id_base == (u16)~0)
-        return clib_error_return(0, "failed to allocate hwcap API message IDs");
-
-#define _(id, n, crc)                                                          \
-    vl_msg_api_add_msg_name_crc(vlibapi_get_main(), #n "_" #crc,               \
-                                id + hwcap_msg_id_base);
-    foreach_vl_msg_name_crc_hwcap;
-#undef _
-
-#define foreach_hwcap_api_msg                                                \
-    _(HWCAP_DUMP, hwcap_dump)                                                    \
-    _(HWCAP_DETAILS, hwcap_details)                                              \
-    _(HWCAP_DUMP_REPLY, hwcap_dump_reply)
-#define _(N, n)                                                                \
-    vl_msg_api_set_handlers(VL_API_##N + hwcap_msg_id_base, #n,                \
-                            vl_api_##n##_t_handler, vl_noop_handler,           \
-                            vl_api_##n##_t_endian, vl_api_##n##_t_print,       \
-                            sizeof(vl_api_##n##_t), 1);
-    foreach_hwcap_api_msg;
-#undef _
-#undef foreach_hwcap_api_msg
-
+    hwcap_main.msg_id_base = setup_message_id_table();
     return 0;
 }
-VLIB_API_INIT_FUNCTION(hwcap_api_hookup);
+VLIB_INIT_FUNCTION(hwcap_init);
 
 VLIB_PLUGIN_REGISTER() = {
-    .version = "0.1.0",
+    .version = VPP_BUILD_VER,
     .description = "Read-only DPDK hardware capability inventory"
 };
