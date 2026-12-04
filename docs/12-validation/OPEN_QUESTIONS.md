@@ -631,3 +631,21 @@ not an approval record.
 - `DOCUMENTATION_VALIDATION.md`, `COMPLETENESS_MATRIX.md`
 - `../10-decisions/ADR_INDEX.md`
 - `../11-implementation/ACCEPTANCE_GATES.md`, `../11-implementation/IMPLEMENTATION_ROADMAP.md`
+
+---
+
+## 7. New owner decisions added 2026-12-04
+
+| ID | Question | Class | Owner | Blocking |
+|---|---|---|---|---|
+| Q-31 | Is the 28-physical-core 1RU profile required, and which exact CPU SKU/socket topology is selected? | OWNER | Product/Platform | Yes |
+| Q-32 | Are <=10% sustained and <=25% peak total-server CPU objectives accepted for the full 100K-session, 40G-in + 40G-out workload, subject to packet-size feasibility gates? | OWNER | Product/Performance | Yes |
+| Q-33 | What is the required behavior for missing, duplicate or unknown RADIUS Filter-Id values? | OWNER | Product/Subscriber | Yes |
+| Q-34 | Is ASN-origin classification required for v1, and what MOAS/anycast/unknown-origin behavior is acceptable? | OWNER | Product/Routing | Yes |
+| Q-35 | Which stateful firewall scope is selected: stateless-only v1, scoped stateful v1, or optional module? | OWNER | Product/Security | Yes |
+| Q-36 | What concurrent firewall-flow capacity and new-connection rate are required in addition to 100K subscribers? | OWNER | Product/Performance | Yes |
+| Q-37 | Is ingress shaping/queueing required in addition to UP ingress policing and DOWN egress HQoS? | OWNER | Product/QoS | Yes |
+
+These questions are open; no default is approved. The 28-core CPU objectives remain aspirational until
+the hardware BOM and reproducible benchmarks close. Stateful firewall remains outside approved v1 scope
+until Q-35 and ADR-0024 are accepted.
