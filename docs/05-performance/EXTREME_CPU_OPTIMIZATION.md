@@ -8,11 +8,11 @@
 Design a 1RU 28-physical-core vRouter/vBNG/BRAS profile for 100,000 concurrent PPPoE/IPoE sessions,
 40 Gbps ingress + 40 Gbps egress (80 Gbps aggregate), with <=10% sustained total-server CPU and
 <=25% peak total-server CPU as owner-requested objectives. These are not measured results or promises.
-The existing 56-core reference remains separate until hardware baseline approval.
+The compact CPU topology is confirmed as 2 sockets x 14 physical cores per socket. The existing 56-core reference remains separate.
 
 ## 2. Metric definitions
 
-10% of 28 cores is 2.8 core-equivalents; 25% is 7.0. Report total-server, per-core, per-process/
+The 28 physical cores are arranged as 2 sockets x 14 cores. 10% of all 28 cores is 2.8 core-equivalents; 25% is 7.0. Report total-server, per-core, per-process/
 cgroup and per-worker CPU, effective frequency, thermal throttling, IRQ load and SMT state. A single
 saturated worker hidden by a low average is a failure. Deadlock is not a CPU metric: require zero
 deadlocks, permanent worker stalls, starvation and unbounded queues.
@@ -69,7 +69,7 @@ permanent starvation, no lock-order cycle and no forwarding worker waiting on an
 
 ## 9. Status
 
-28-core BOM: OPEN. 100K + 40G/40G: UNVERIFIED. <=10% sustained and <=25% peak CPU: ASPIRATIONAL /
+Core topology: CONFIRMED (2 x 14 physical cores). Exact CPU SKU and complete 28-core BOM: OPEN. 100K + 40G/40G: UNVERIFIED. <=10% sustained and <=25% peak CPU: ASPIRATIONAL /
 FEASIBILITY GATE. Zero deadlocks/stalls: REQUIRED, UNVERIFIED. No implementation authorization.
 
 ## 10. Related documents
@@ -77,3 +77,16 @@ FEASIBILITY GATE. Zero deadlocks/stalls: REQUIRED, UNVERIFIED. No implementation
 - `CPU_BUDGET.md`, `PERFORMANCE_REQUIREMENTS.md`, `BENCHMARK_PLAN.md`
 - `../04-dataplane/NUMA_DESIGN.md`, `../04-dataplane/PACKET_PIPELINE.md`
 - `../02-subsystems/QOS.md`, `../02-subsystems/HQOS.md`
+
+
+## 11. Confirmed socket topology
+
+The owner confirmed 2 physical CPU sockets with 14 physical cores each. The CPU model/SKU and
+microarchitecture are still unknown, so the illustrative 2.7 GHz cycle calculations in section 3
+are not hardware-specific acceptance numbers. Recalculate cycles-per-packet using the selected
+CPU's sustained all-core frequency under the real thermal/power envelope.
+
+The 28-core denominator is physical cores, not SMT threads. Record SMT enabled/disabled and the
+logical-to-physical map, but do not count SMT siblings as additional physical cores. The candidate
+2 + 3 + up to 23 core split is not a final placement: 14-core-per-socket locality, NIC attachment,
+NUMA memory channels and per-socket queue capacity determine the usable worker count.
