@@ -124,6 +124,19 @@ Until then it remains `candidate` or `unvalidated`. A NIC outside the two vendor
 unsupported by the default product matrix unless Platform explicitly approves and audits an
 experimental override.
 
+### 6.3 Vendor and DPDK references
+
+The family/rate envelope is based on vendor and upstream PMD capability documentation, not on a
+vRouter benchmark or certification:
+
+- Intel E830 adapter portfolio (up to 200GbE): https://www.intel.com/content/www/us/en/ark/products/series/241360/intel-ethernet-e830-network-adapters-up-to-200gbe.html
+- DPDK Intel ICE PMD supported controller families and 10/25/50/100/200G scope: https://doc.dpdk.org/guides-25.11/nics/ice.html
+- DPDK Intel PMD-to-family index: https://core.dpdk.org/supported/nics/intel/
+- DPDK NVIDIA/Mellanox MLX5 PMD and ConnectX family support: https://doc.dpdk.org/guides-25.11/nics/mlx5.html
+
+These upstream/vendor references establish that a PMD or family is available; they do not replace
+vRouter's own exact-SKU, firmware, PCIe, NUMA and workload qualification.
+
 ### 6.2 Required support-record fields
 
 Every qualified adapter/port combination records: vendor, exact product/SKU and PCI device ID,
