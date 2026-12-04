@@ -114,6 +114,10 @@ message NicPortCapability {
   bool current_speed_known = 23;
   bool fec_known = 24;
   bool queues_known = 25;
+  uint32 dev_port = 26;
+  string phys_port_name = 27;
+  string phys_switch_id = 28;
+  string operstate = 29;
 }
 
 message NicCapability {
