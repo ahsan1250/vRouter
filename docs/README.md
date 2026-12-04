@@ -41,7 +41,7 @@ decisions, and implementation planning.
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
 | [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow | 8 |
-| [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 22 |
+| [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, RADIUS group steering, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 23 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
 | [05 Performance](05-performance/) | Requirements, CPU, memory, benchmarks, scaling, extreme CPU optimization | 6 |
