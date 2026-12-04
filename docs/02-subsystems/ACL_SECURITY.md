@@ -1,7 +1,7 @@
 # ACL and Dataplane Security
 
 > Document ID: VROUTER-SS-SEC-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Scope
 
@@ -142,3 +142,6 @@ access-layer guards. Stateful firewall is a proposed expansion in
 `STATEFUL_FIREWALL_ARCHITECTURE.md` and proposed ADR-0024; it is not an approved v1 feature.
 Do not describe NAT conntrack as a firewall or claim stateful inspection until the owner approves
 ADR-0024 and its dataplane, memory, threat, recovery and performance contracts.
+
+
+Cross-domain security/QoS precedence and the proposed interaction with ASN and Filter-Id are specified in `POLICY_PRECEDENCE.md`. Q-39 remains open; this proposal does not change accepted ADR-0023.
