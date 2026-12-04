@@ -1,7 +1,7 @@
 # Traceability Matrix
 
 > Document ID: VROUTER-IM-005 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 3 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 Every requirement maps to design, contract, test, and evidence. A requirement without a test is not
 implementable; a test without a requirement is either a regression test or scope creep.
@@ -130,3 +130,17 @@ Traceability is complete at the document level. Implementation evidence is produ
 
 These proposed identifiers do not change the canonical product requirement count until the owner
 approves scope and the product requirements catalog is updated.
+
+
+## 6. Compact platform and policy precedence traceability (draft)
+
+| Proposed requirement | Design | Test evidence required | Status |
+|---|---|---|---|
+| CPU-28-TOPO: 28 physical cores arranged as 2 sockets x 14 | 01/HARDWARE_ABSTRACTION, 04/NUMA_DESIGN, 05/CPU_BUDGET | hwprobe topology test; CPU/socket/NUMA/SMT and NIC PCIe locality evidence | Topology confirmed; BOM pending |
+| CPU-28-PERF: 100K sessions, 40G ingress + 40G egress, <=10% sustained / <=25% peak | 05/EXTREME_CPU_OPTIMIZATION, 05/PERFORMANCE_REQUIREMENTS | C28 packet-size/feature matrix; per-socket/per-worker CPU and raw counters | Aspirational / unverified |
+| MEM-28: 28-core hugepage and runtime memory budget | 05/MEMORY_BUDGET, 04/MEMORY_OWNERSHIP | Per-NUMA hugepage/RSS/cgroup/peak-recovery measurements | Draft |
+| POL-PREC-01: deterministic cross-domain policy precedence | 02/POLICY_PRECEDENCE, 02/QOS, 02/ACL_SECURITY | conflicting ACL/QoS/ASN/Filter-Id matrix; atomic CoA tests | Proposed; Q-39 open |
+
+These supplemental rows do not alter the canonical 78 FR/NFR count until product approval and
+formal requirement registration. The 2 x 14 physical-core topology is owner-confirmed; throughput,
+CPU and memory performance remain unverified.
