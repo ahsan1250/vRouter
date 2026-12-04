@@ -110,6 +110,10 @@ message NicPortCapability {
   repeated string enabled_offloads = 19;
   NicSupportStatus support_status = 20;
   repeated string support_reasons = 21;
+  bool link_state_known = 22;
+  bool current_speed_known = 23;
+  bool fec_known = 24;
+  bool queues_known = 25;
 }
 
 message NicCapability {
@@ -164,6 +168,74 @@ message NicCapability {
   repeated string support_reasons = 49;
   string observed_at = 50;
   repeated string observation_sources = 51;
+  bool numa_node_known = 52;
+  bool pcie_link_known = 53;
+}
+
+message PlatformIdentity {
+  string vendor = 1;
+  string product_name = 2;
+  string product_sku = 3;
+  string bios_version = 4;
+  string board_name = 5;
+  string chassis_name = 6;
+}
+
+message CpuSocket {
+  uint32 socket_id = 1;
+  string model = 2;
+  string microcode = 3;
+  uint32 physical_cores = 4;
+  uint32 logical_cpus = 5;
+  repeated uint32 numa_nodes = 6;
+  repeated uint32 core_ids = 7;
+}
+
+message NumaNodeCapability {
+  uint32 node_id = 1;
+  repeated uint32 cpu_ids = 2;
+  uint64 memory_bytes = 3;
+  uint64 hugepages_1g_total = 4;
+  uint64 hugepages_1g_free = 5;
+  uint64 hugepages_2m_total = 6;
+  uint64 hugepages_2m_free = 7;
+}
+
+message CpuTopology {
+  string architecture = 1;
+  string model = 2;
+  string microcode = 3;
+  uint32 socket_count = 4;
+  uint32 physical_cores = 5;
+  uint32 logical_cpus = 6;
+  uint32 threads_per_core = 7;
+  repeated CpuSocket sockets = 8;
+  repeated NumaNodeCapability numa_nodes = 9;
+  repeated string cpu_flags = 10;
+}
+
+message NumaMemory {
+  uint32 node_id = 1;
+  uint64 memory_bytes = 2;
+  uint32 dimm_count = 3;
+  uint32 memory_channels = 4;
+}
+
+message MemoryTopology {
+  uint64 total_bytes = 1;
+  bool ecc = 2;
+  uint32 dimm_count = 3;
+  uint32 channels_per_socket = 4;
+  repeated NumaMemory numa_nodes = 5;
+}
+
+message StorageCapability {
+  string device = 1;
+  string model = 2;
+  uint64 size_bytes = 3;
+  string media_type = 4;
+  uint32 numa_node = 5;
+  bool numa_node_known = 6;
 }
 
 message Hardware {
@@ -183,6 +255,12 @@ message Hardware {
   repeated string support_reasons = 14;
   string support_matrix_signature_key_id = 15;
   bool support_matrix_signature_valid = 16;
+  PlatformIdentity platform_identity = 17;
+  CpuTopology cpu_topology = 18;
+  MemoryTopology memory_topology = 19;
+  repeated StorageCapability storage = 20;
+  repeated string discovery_errors = 21;
+  repeated string observation_sources = 22;
 }
 
 message DataplaneStats {
