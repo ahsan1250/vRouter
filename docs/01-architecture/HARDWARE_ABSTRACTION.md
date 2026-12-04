@@ -20,7 +20,7 @@ Unsupported combinations fail closed with a clear error rather than degrading si
   "probe_version": "not-yet-implemented",
   "generated_at": "2026-12-04T00:00:00Z",
   "inventory_generation": 0,
-  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft"},
+  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "signature_key_id": "not-configured", "signature_valid": false},
   "platform": {"vendor": "Dell", "model": "PowerEdge R640", "bios": "x.y.z"},
   "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "sockets": 2, "physical_cores": 56, "physical_cores_per_socket": 28, "threads": 56,
           "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
@@ -53,7 +53,7 @@ Unsupported combinations fail closed with a clear error rather than degrading si
 }
 ```
 
-The example is illustrative only; placeholder identity, queue, time and support-matrix values are not a discovered snapshot and must not be used as qualification evidence. It shows 128 GB in 8 x 16 GB (4 channels per socket). A 6-channel population requires 12 DIMMs
+The example is illustrative only; placeholder identity, queue, time and support-matrix values are not a discovered snapshot and must not be used as qualification evidence. The canonical file schema is `hwcaps-v1.schema.json`; the synthetic fixture is `hwcaps-v1.example.json`. It shows 128 GB in 8 x 16 GB (4 channels per socket). A 6-channel population requires 12 DIMMs
 and a different capacity, for example 192 GB in 12 x 16 GB. The exact population is part of the support
 matrix and must not be inferred from the total capacity.
 
