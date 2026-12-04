@@ -132,3 +132,25 @@ counters and a reader.
 - `HQOS.md`, `ACL_SECURITY.md`
 - `../04-dataplane/QUEUE_DESIGN.md`
 - `../10-decisions/ADR-0011.md`
+
+---
+
+## 12. Subscriber direction and Filter-Id binding
+
+Direction is always defined from the subscriber's perspective:
+- **UP / subscriber ingress / upload:** subscriber -> BNG -> provider. Required per-subscriber
+  classification and ingress policing/remarking. Ingress queueing/shaping is optional until validated.
+- **DOWN / subscriber egress / download:** provider -> BNG -> subscriber. Required per-subscriber
+  egress shaping and HQoS scheduling, with optional policing/remarking.
+
+Every subscriber profile resolves to explicit `up_policy_ref` and `down_policy_ref`; neither direction
+silently inherits the other. RADIUS Filter-Id (Attribute 11) is a named profile selector, not a rate
+string. Example: `FIBER-100M` -> bundle `FIBER-100M` containing `FIBER-100M-UP` and
+`FIBER-100M-DOWN`. Rates, CIR/PIR, CBS/PBS, class weights and queue limits are explicit fields and
+may differ by direction.
+
+The initial contract requires one unambiguous authoritative Filter-Id per session. Resolve it to
+immutable versioned policy handles at session activation; never do a string/database/RADIUS lookup per
+packet. CoA stages both directions and swaps one generation atomically. If either side fails, retain
+the complete old bundle and NAK; partial directional updates are prohibited. See
+`RADIUS_FILTER_ID_POLICY_MODEL.md` and `QOS_POLICY_NAMING_STANDARD.md`.
