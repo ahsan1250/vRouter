@@ -1,7 +1,7 @@
 # CPU Budget
 
 > Document ID: VROUTER-PF-002 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Reference platform
 
@@ -131,3 +131,36 @@ reclamation proofs.
 Deadlock is a correctness failure, not a CPU metric: require zero deadlocks, permanent worker stalls,
 starvation and unbounded queues. CPU <=25% is a separate peak objective. See
 `EXTREME_CPU_OPTIMIZATION.md` and the compact-profile benchmark suite.
+
+
+## 11. Confirmed compact CPU topology: 2 sockets x 14 physical cores
+
+Owner clarification: the compact appliance has **28 physical cores total, arranged as two sockets with
+14 physical cores per socket (2 x 14)**. This resolves the core-count/topology portion of Q-31. It does
+not identify the exact CPU SKU, stepping, base/all-core frequency, cache size, memory configuration,
+SMT policy, BIOS, or PCIe/NIC placement; those remain platform inputs.
+
+| Topology item | Confirmed / required value |
+|---|---|
+| Physical sockets | 2 |
+| Physical cores per socket | 14 |
+| Total physical cores | 28 |
+| NUMA expectation | Normally local-memory domains per socket; verify firmware/OS view |
+| Logical CPUs | Record separately; do not count SMT siblings as physical cores |
+| CPU numbering | Discover at boot; do not assume Linux CPU IDs map to socket/core IDs |
+| NUMA memory | Record per-node capacity, channels, speed and population |
+| PCIe/NIC locality | Discover per device and port; not yet specified |
+
+For illustrative contiguous numbering only, socket 0 may appear as CPUs 0-13 and socket 1 as 14-27.
+This is not a configuration guarantee. The hardware probe must read OS topology and PCI locality,
+map physical cores separately from SMT siblings, and reject duplicate worker assignments.
+
+The earlier 56-core reference allocation (2 x 28) remains a separate reference profile. It must not be
+scaled by retaining its fixed six-core database allocation or 36-worker dataplane allocation. For the
+28-core profile, 2 housekeeping + 3 control/service + up to 23 dataplane physical cores is an
+experiment, not an approved affinity plan. Actual workers are constrained by local NIC queues,
+control-plane placement, IRQ/RCU needs and memory bandwidth. If NIC ports attach to only one socket,
+do not assume the other socket contributes equivalent line-rate workers without cross-socket cost.
+
+The 10% and 25% objectives use all 28 physical cores as denominator (2.8 and 7.0 core-equivalents).
+Report socket-local and per-worker utilization; an average cannot hide one saturated NUMA node.
