@@ -66,7 +66,7 @@ explicitly labeled as historical where a complete post-expansion rerun has not b
 | No implementation evidence | Cannot claim performance or scale | Eng | G1+ |
 | PTA retention, time accuracy, metadata/payload, legal hold and breach notification unknown | Cannot claim compliance | Legal/Compliance | G6/GA |
 | Per-flow logging impact not measured | No mandatory/optional decision | Compliance/Performance | G4/G6 |
-| Exact NIC SKU/firmware/driver/PMD qualification matrix incomplete (vendor/speed envelope selected) | Deployment risk | Platform | G0 |
+| Exact NIC SKU matrix now documents candidates; physical firmware/driver/PMD/VPP/PCIe/NUMA qualification remains incomplete | Deployment risk | Platform | G0 |
 | Exact R640 BOM, PCIe/NUMA map and DIMM population undefined | Performance may be unachievable | Platform | G0 |
 | MIB enterprise number placeholder | SNMP registration incomplete | Platform | G6 |
 | Broker license and choice unresolved | Distribution and lock-in risk | Legal/Architecture | G0 |
