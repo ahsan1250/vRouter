@@ -34,3 +34,18 @@ suffixes and other device names are preserved separately and are not guessed.
   and qualification.
 - This plugin does not claim that any NIC is qualified.
 - VPP/DPDK release pinning and a real VPP SDK build remain acceptance tasks.
+
+
+## Rust control-plane runtime client
+
+The Rust `vrouter-hwprobe --phase runtime` process calls the narrow
+`vrouter-vpp-api-bridge` executable. CI generates the VAPI C binding from the
+plugin's versioned API JSON using the same pinned VPP source tree and links it
+against that tree's `libvppapiclient`. The bridge performs one dump/detail
+request and returns structured runtime facts; Rust owns the timeout, parsing,
+schema validation, exact-BDF join, signed-matrix matching and forwarding
+admission decision.
+
+This C executable is a control-plane transport adapter only. It is not a
+dataplane component and contains no policy decisions. It must be deployed
+alongside the exact VPP build against which it was generated.
