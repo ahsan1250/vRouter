@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.2.1-draft | Status: Design baseline for review; contract CI configured, first run pending | Updated: 2026-12-04
+> Version: 0.2.1-draft | Status: Design baseline for review; contract CI configured; SHA-256 checkout bootstrap fix queued for verification | Updated: 2026-12-04
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
