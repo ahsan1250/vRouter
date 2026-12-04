@@ -50,7 +50,7 @@ legal, regulatory, product and operational decisions remain with their named own
 | Q-05 | Resolved by accepted ADR-0021: single-node v1; no multi-node HA claim | Update register to reference ADR-0021; state recovery matrix is still required |
 | Q-06 | Engineering baseline: report per-port, per-direction, bidirectional and aggregate separately; compact 40G+40G and reference 100G+100G are different profiles | Architecture/Performance ratification; benchmark records |
 | Q-07 | Engineering baseline: 64-byte tests reported per port/per direction and aggregate separately; no guaranteed 100G-per-port 64B claim | Named NIC/BOM and zero-loss benchmark |
-| Q-08 | Owner/platform input: qualify exact E810 and ConnectX-6 SKU candidates; no generic family support claim | Exact NIC, firmware, driver, PMD, VPP, PCIe and NUMA test matrix |
+| Q-08 | Owner-confirmed vendor/speed envelope: standard Intel and NVIDIA/Mellanox PCIe DPDK NICs at 10/25/40/100/200/400G; exact SKUs remain unvalidated | Qualify exact NIC, firmware, kernel/RDMA driver, PMD, VPP, PCIe and NUMA combinations; no family-wide certification |
 | Q-09 | Owner input: obtain/verify IANA Private Enterprise Number; never use 99999 in production | Assigned PEN and regenerated MIBs |
 | Q-10 | Engineering baseline: mandatory local WAL/spool; broker optional behind Kafka-compatible interface; direct sink allowed only after replay/durability tests | Architecture approval; compare WAL-only and broker sink under failure/load |
 | Q-11 | Resolved by accepted ADR-0022: native dual-stack IPv6 is core; transition features separate | Update register to reference ADR-0022 |
