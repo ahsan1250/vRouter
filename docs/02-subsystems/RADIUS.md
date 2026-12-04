@@ -175,3 +175,90 @@ duplicate or conflicting values follow explicit authentication policy; never sil
 service. Resolve names to immutable handles at session activation. CoA stages both directions and
 swaps one generation atomically; on failure retain old policy and NAK. See
 `RADIUS_FILTER_ID_POLICY_MODEL.md` and `POLICY_PRECEDENCE.md`.
+
+
+## 10. Named RADIUS groups and VLAN steering (proposed design baseline)
+
+The operator-facing object is a **named RADIUS group**, for example `group1` or `group2`. The group name is the configuration identity. It directly contains:
+
+- Authentication server IP address and authentication port (normally UDP/1812).
+- Accounting server IP address and accounting port (normally UDP/1813).
+- One or more access VLAN match definitions: untagged/802.1Q where applicable, or QinQ outer S-tag and inner C-tag matching.
+- Shared secret / TLS security profile and transaction parameters for each configured endpoint.
+
+There is no separate operator-created RADIUS domain object, realm object, or mandatory server-group indirection in this model. A group is not a VRF, tenant, username realm, or QoS namespace. If a deployment later needs multiple redundant servers per function, that is an explicit extension to the group schema; it must not be implied by the initial single-endpoint contract.
+
+### 10.1 Group configuration model
+
+| Field | Meaning |
+|---|---|
+| `name` | Unique operator-defined group name, e.g. `group1` |
+| `auth.address` | Authentication RADIUS server IPv4/IPv6 address or resolvable host |
+| `auth.port` | Authentication destination port; default 1812/UDP |
+| `auth.secret_ref` / `auth.tls_profile` | Secret-manager reference or configured RADIUS/TLS security profile; never expose secret in show output |
+| `accounting.address` | Accounting RADIUS server IPv4/IPv6 address or resolvable host |
+| `accounting.port` | Accounting destination port; default 1813/UDP |
+| `accounting.secret_ref` / `accounting.tls_profile` | Accounting endpoint security settings |
+| `vlan_match[]` | One or more access attachment and VLAN-tag match entries |
+| `timeout`, `retries`, `dead_time` | Bounded transaction behavior, separately configurable for auth and accounting |
+
+### 10.2 VLAN match model
+
+Each VLAN match is evaluated against trusted ingress metadata from the access interface/attachment:
+
+- 802.1Q: attachment/interface + VLAN ID (single tag).
+- QinQ: attachment/interface + outer S-VLAN + inner C-VLAN. The match may specify both tags; outer-only or inner-only wildcard matching is permitted only when explicitly configured.
+- VLAN ranges may be configured for 802.1Q IDs and for QinQ outer/inner fields where the CLI/API schema supports ranges.
+- The same VLAN ID may be reused on different access interfaces/attachments.
+- Within the same attachment and tag depth, overlapping matches that could select different groups are a commit-time validation error.
+- More-specific exact QinQ tuple matches take precedence over an explicitly configured wildcard; equal-specificity ambiguity is rejected.
+- Untagged traffic has no implicit group. It requires an explicit untagged match if supported by the access service.
+
+Example: `group1` can match 802.1Q VLANs 100-110 on access interface `TenGigabitEthernet0/1` and QinQ outer VLAN 200, inner VLANs 10-30 on `TenGigabitEthernet0/2`. `group2` can match another set of VLANs and endpoints.
+
+### 10.3 Selection and session pinning
+
+1. PPPoE or IPoE ingress processing supplies the access interface and parsed VLAN stack to the Rust Subscriber Manager.
+2. The RADIUS Group Resolver selects exactly one configured group before the first Access-Request.
+3. Authentication requests use that group's auth address and port. Access-Reject is authoritative and does not trigger trying another group's server.
+4. On Access-Accept, the session stores the selected group name/config generation and the auth/accounting endpoint identities.
+5. Accounting Start, Interim and Stop are sent to the accounting endpoint of the same selected group, even if the subscriber's VLAN configuration later changes. Existing sessions are not silently re-steered.
+6. CoA/Disconnect is accepted only from an authorized RADIUS client identity and correlated to the existing session; the session's group association is retained for outbound accounting and audit.
+7. If no VLAN match exists, or the match is ambiguous, authentication fails closed with a specific operational reason. No global/default endpoint is silently selected.
+
+### 10.4 Authentication vs accounting failure semantics
+
+- Authentication timeout/unreachable follows configured bounded retries for that group's auth endpoint; after exhaustion, new authentication fails. An Access-Reject is not a transport failure and must not fail over.
+- Accounting is asynchronous and durable: queue locally, spool to the mandatory WAL when unavailable, retry with bounded backoff, and never block packet forwarding.
+- Accounting records retain stable Acct-Session-Id and event identity across retries. Delivery is at-least-once; receiver-side duplicate handling must be documented and tested.
+- Authentication and accounting addresses/ports may be different. Their secrets/TLS profiles and timeouts are configured independently.
+- Auth and accounting health, latency, timeout, retry, reject, queue depth, spool bytes and delivery lag are observable per group and endpoint.
+
+### 10.5 Shared QoS/HQoS policy namespace
+
+RADIUS groups select where AAA requests go; they do not own or duplicate QoS/HQoS profiles. All groups use the same global Filter-Id namespace and global QoS/HQoS profile registry. An Access-Accept from any group containing the same Filter-Id resolves to the same canonical profile and directional UP/DOWN policy. A domain/group-specific meaning for the same Filter-Id is prohibited. Profile authorization allow-lists may be added separately, but cannot change the canonical profile meaning.
+
+### 10.6 Illustrative CLI (syntax proposal, not frozen)
+
+```text
+aaa radius group group1
+  authentication-server 10.10.10.10 port 1812
+  authentication-secret SECRET-REF-AUTH-1
+  accounting-server 10.10.10.11 port 1813
+  accounting-secret SECRET-REF-ACCT-1
+  vlan 100-110 interface TenGigabitEthernet0/1
+  qinq outer-vlan 200 inner-vlan 10-30 interface TenGigabitEthernet0/2
+!
+aaa radius group group2
+  authentication-server 10.20.20.10 port 1812
+  accounting-server 10.20.20.11 port 1813
+  vlan 300-399 interface TenGigabitEthernet0/3
+!
+show aaa radius groups
+show aaa radius group group1
+show aaa radius group group1 vlan-matches
+test aaa radius group group1 authentication
+test aaa radius group group1 accounting
+```
+
+These commands illustrate the data model only. Final grammar, API schema, error codes and protocol contracts must be versioned together before implementation.
