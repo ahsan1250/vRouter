@@ -135,7 +135,7 @@ specific PCI ID to supported.
 
 ## 5. Support decision algorithm
 
-The production support matrix is a separately signed release artifact. Its signing public key is pinned in the trusted system image; the verifier rejects unknown key IDs, invalid signatures, rollback to a revoked matrix version and digest mismatch. The repository candidate YAML is not trusted for attach decisions. The matrix match key is exact and versioned:
+The production support matrix is a separately signed release artifact. Its signing public key is pinned in the trusted system image; the verifier rejects unknown key IDs, invalid signatures, rollback to a revoked matrix version and digest mismatch. The repository candidate YAML is not trusted for attach decisions. Signed payload structure is defined by [support-matrix-v1.schema.json](support-matrix-v1.schema.json), and the Ed25519 envelope by [SUPPORT_MATRIX_ENVELOPE.md](SUPPORT_MATRIX_ENVELOPE.md). The matrix match key is exact and versioned:
 
 `vendor_id + device_id + subsystem_vendor_id + subsystem_device_id + SKU + firmware/NVM +
 kernel/RDMA driver + PMD/DPDK + VPP + host/PCIe constraints + port mode`.
