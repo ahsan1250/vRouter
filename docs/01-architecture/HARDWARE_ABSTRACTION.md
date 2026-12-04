@@ -195,7 +195,13 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 | Condition | Result |
 |---|---|
 | Unsupported CPU architecture | Boot refused, `VR-HW-1101` |
-| Unsupported NIC model | Port left unbound, alarm, `VR-HW-1103` |
+| Unsupported or unknown NIC model/PCI ID | Port left unbound, alarm, `VR-HW-1103` |
+| Hardware inventory incomplete or ambiguous | Refuse affected device, `VR-HW-1105` / `VR-HW-1107` |
+| Support matrix digest invalid | Reject matrix, `VR-HW-1106` |
+| DPDK/VPP runtime capability unavailable | Refuse production attach, `VR-HW-1108` |
+| Stale hardware snapshot | Alarm and enforce age policy, `VR-HW-1109` |
+| PCIe link below qualified minimum | Apply exact row policy, `VR-HW-1202` |
+| NIC NUMA locality unknown | No locality claim, `VR-HW-1203` |
 | Insufficient hugepages | `vrouter-dp` refuses to start, `VR-HW-1102` |
 | IOMMU disabled | Boot refused unless `iommu=pt` validated, `VR-HW-1104` |
 | Mixed NUMA port placement | Warning; cross-node penalty documented, `VR-HW-1201` |
@@ -217,7 +223,7 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 - PCIe error injection (AER) and recovery.
 - Thermal/power soak at sustained 70% load.
 
-## 11. Related documents
+## 12. Related documents
 
 - `../05-performance/CPU_BUDGET.md`
 - `../05-performance/MEMORY_BUDGET.md`
