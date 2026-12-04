@@ -38,7 +38,7 @@ in every hardware snapshot.
 
 ## 3. Exact candidate adapter records
 
-All rows below are **candidates**, not certified vRouter hardware. PCI IDs, firmware and full
+The machine-readable candidate inventory is [nic-candidate-matrix.yaml](nic-candidate-matrix.yaml). It is a planning manifest, not a signed production allow-list. All rows below are **candidates**, not certified vRouter hardware. PCI IDs, firmware and full
 software tuples must be captured from the actual adapter and matched against the exact vendor/DPDK
 release documentation before promotion.
 
