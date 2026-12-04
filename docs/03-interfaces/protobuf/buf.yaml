@@ -2,9 +2,11 @@ version: v2
 
 modules:
   - path: .
-    lint:
-      use:
-        - MINIMAL
-    breaking:
-      use:
-        - FILE
+
+lint:
+  use:
+    - MINIMAL
+
+breaking:
+  use:
+    - FILE
