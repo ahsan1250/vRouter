@@ -84,3 +84,21 @@ decisions in section 6 of that document are recorded. The technical analysis is 
 ## License
 
 Apache-2.0. See [LICENSE](../LICENSE).
+
+---
+
+## 2026-12-04 architecture expansion (draft)
+
+New documents: [Extreme CPU Optimization](05-performance/EXTREME_CPU_OPTIMIZATION.md),
+[RADIUS Filter-Id Policy Model](02-subsystems/RADIUS_FILTER_ID_POLICY_MODEL.md),
+[ASN-Based Traffic Classification](02-subsystems/ASN_BASED_TRAFFIC_CLASSIFICATION.md),
+[Stateful Firewall Architecture](02-subsystems/STATEFUL_FIREWALL_ARCHITECTURE.md), and
+[proposed ADR-0024](10-decisions/ADR-0024.md).
+
+The compact appliance study now covers 28 physical cores, 100K sessions, 40G ingress + 40G egress,
+<=10% sustained CPU and <=25% peak CPU objectives. These remain unverified feasibility targets;
+64-byte full-feature line rate has an explicit cycle-budget warning. Subscriber QoS now has separate
+UP (subscriber ingress/upload) and DOWN (subscriber egress/download) Filter-Id policy bindings.
+
+ADR-0023 remains authoritative: stateful firewall is only a proposal until ADR-0024 is approved.
+No source code or implementation was changed.
