@@ -2,7 +2,7 @@
 
 > Version: 0.2.1-draft | Status: Design baseline for review; OpenAPI, protobuf compilation, Buf lint and compatibility CI passed | Updated: 2026-12-04
 
-This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
+This is the design and implementation baseline for a carrier-grade software-defined vRouter / vBNG / BRAS. Scoped G0 hardware discovery source is now in progress on branch `g0/hwprobe-hwcap`.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
 decisions, and implementation planning.
 
@@ -16,7 +16,7 @@ decisions, and implementation planning.
 
 ## What this is not
 
-- Not source code, not a build, not a tested product.
+- Not a complete vRouter source implementation or installable product. The initial hardware discovery slice exists on `g0/hwprobe-hwcap`; it does not imply product-wide build or runtime acceptance.
 - Not a performance claim: all targets are unverified until benchmarked.
 - Not a compliance claim: PTA retention and access rules require legal approval.
 - Not multi-node HA: v1 is single-node by ADR-0021.
@@ -40,7 +40,7 @@ decisions, and implementation planning.
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation | 10 |
+| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation, signed support matrix | 12 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, RADIUS group steering, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 23 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
@@ -76,7 +76,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
 
-See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
+The initial G0 source slice contains a Rust host inventory CLI, schema validation, Ed25519 support-matrix envelope verification and a C DPDK ethdev collector with VPP binary API plugin skeleton. Runtime VPP API client, exact tuple promotion, anti-rollback, systemd admission, hardware-in-the-loop qualification and full G0 acceptance remain open. See [HWPROBE Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md), [Signed Support-Matrix Envelope](01-architecture/SUPPORT_MATRIX_ENVELOPE.md) and [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
 ## Decision closure
 
