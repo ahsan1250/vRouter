@@ -1,9 +1,9 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use serde_json::{json, Map, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
-    path::{Path, PathBuf},
+    path::Path,
 };
 
 #[derive(Debug)]
@@ -146,7 +146,8 @@ fn cpu_inventory(sysfs: &Path, proc_root: &Path) -> Value {
                     if w[0].ends_with("MemTotal:") { w[1].parse::<u64>().ok().map(|kb| kb * 1024) } else { None }
                 })
             }).unwrap_or(0);
-            let mut node = json!({"node_id": node_id, "cpu_ids": cpus, "memory_bytes": memory_bytes});
+            let node = json!({"node_id": node_id, "cpu_ids": cpus, "memory_bytes": memory_bytes});
+            let mut node = node;
             if let Some(obj) = node.as_object_mut() {
                 for (size, label) in [("hugepages-1048576kB", "1g"), ("hugepages-2048kB", "2m")] {
                     let hp = node_path.join("hugepages").join(size);
