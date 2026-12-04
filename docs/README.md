@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.2.0-audit | Status: Design baseline for review; implementation not started | Updated: 2026-12-03
+> Version: 0.2.1-draft | Status: Design baseline for review; post-expansion validation pending | Updated: 2026-12-04
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
@@ -10,7 +10,7 @@ decisions, and implementation planning.
 
 - A reviewed architectural and interface baseline with explicit open decisions.
 - Machine-readable contracts: OpenAPI 3.1 and 13 protobuf files.
-- 23 Architecture Decision Records with explicit trade-offs.
+- 23 existing Architecture Decision Records plus proposed ADR-0024; the proposal is not approved.
 - A traceability matrix from every requirement to design, API, and test.
 - A classified decision register and technical recommendation set.
 
@@ -41,15 +41,15 @@ decisions, and implementation planning.
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
 | [01 Architecture](01-architecture/) | System, control plane, dataplane, HAL, process, dependencies, data flow | 7 |
-| [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL | 18 |
+| [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, proposed stateful firewall | 21 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
-| [05 Performance](05-performance/) | Requirements, CPU, memory, benchmarks, scaling | 5 |
+| [05 Performance](05-performance/) | Requirements, CPU, memory, benchmarks, scaling, extreme CPU optimization | 6 |
 | [06 Security](06-security/) | Threat model, architecture, trust boundaries, test plan | 4 |
 | [07 Compliance](07-compliance/) | PTA, CGNAT logging, audit, retention | 4 |
 | [08 Management](08-management/) | CLI, web GUI, SNMP, telemetry | 4 |
 | [09 Testing](09-testing/) | Unit, integration, system, performance, failure | 5 |
-| [10 Decisions](10-decisions/) | 23 ADRs + index | 24 |
+| [10 Decisions](10-decisions/) | 24 ADR files (ADR-0024 proposed) + index | 25 |
 | [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates | 6 |
 | [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations | 4 |
 
@@ -65,12 +65,12 @@ decisions, and implementation planning.
 
 ## Validation
 
-- 0 broken relative links, 0 duplicate document IDs.
-- 13/13 protobuf files compile with zero warnings.
-- OpenAPI 3.1 parses: 44 paths, 46 unique operations, 29 schemas.
-- 75 error codes, all registered and referenced.
-- 78/78 requirements traced at document level.
-- 30 open questions classified; 0 defaults approved.
+- Prior audit snapshot only: 0 broken relative links, 0 duplicate document IDs; post-expansion validation is pending.
+- Prior audit snapshot only: 13/13 protobuf files compiled with zero warnings.
+- Prior audit snapshot only: OpenAPI 3.1 parsed with 44 paths, 46 unique operations, 29 schemas.
+- Prior audit snapshot only: 75 error codes registered and referenced.
+- Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
+- Open questions now include Q-31..Q-38; Q-31 is partially resolved (2 x 14 physical cores), remaining platform details are open.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
@@ -95,10 +95,18 @@ New documents: [Extreme CPU Optimization](05-performance/EXTREME_CPU_OPTIMIZATIO
 [Stateful Firewall Architecture](02-subsystems/STATEFUL_FIREWALL_ARCHITECTURE.md), and
 [proposed ADR-0024](10-decisions/ADR-0024.md).
 
-The compact appliance study now covers 28 physical cores, 100K sessions, 40G ingress + 40G egress,
+The compact appliance study now covers 28 physical cores (2 sockets x 14 cores), 100K sessions, 40G ingress + 40G egress,
 <=10% sustained CPU and <=25% peak CPU objectives. These remain unverified feasibility targets;
 64-byte full-feature line rate has an explicit cycle-budget warning. Subscriber QoS now has separate
 UP (subscriber ingress/upload) and DOWN (subscriber egress/download) Filter-Id policy bindings.
 
 ADR-0023 remains authoritative: stateful firewall is only a proposal until ADR-0024 is approved.
 No source code or implementation was changed.
+
+
+## Compact platform clarification (2026-12-04)
+
+Confirmed: 2 CPU sockets x 14 physical cores per socket = 28 physical cores total. This resolves
+the topology portion of Q-31 only. Exact CPU SKU, RAM/DIMM population, SMT policy, BIOS NUMA mode
+and NIC/PCIe-to-socket mapping remain open. See CPU_BUDGET.md, NUMA_DESIGN.md and
+HARDWARE_ABSTRACTION.md. The 56-core (2 x 28) reference profile remains separate.
