@@ -54,3 +54,13 @@
 - Each ADR in this directory
 - `../11-implementation/IMPLEMENTATION_ROADMAP.md`
 - `../12-validation/DOCUMENTATION_VALIDATION.md`
+
+---
+
+## Proposed ADR-0024
+
+| ADR | Title | Status |
+|---|---|---|
+| [ADR-0024](ADR-0024.md) | Stateful Carrier-Grade Firewall Scope | Proposed; not approved |
+
+ADR-0024 does not supersede accepted ADR-0023 until explicitly approved.
