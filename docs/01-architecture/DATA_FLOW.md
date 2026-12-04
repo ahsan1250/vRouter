@@ -202,3 +202,21 @@ The full commit sequence is in `SYSTEM_ARCHITECTURE.md` section 5. Data ownershi
 - `../02-subsystems/PPPOE.md`, `../02-subsystems/IPOE.md`, `../02-subsystems/RADIUS.md`
 - `../04-dataplane/PACKET_PIPELINE.md`
 - `../07-compliance/CGNAT_LOGGING.md`
+
+
+## RADIUS group selection before authentication
+
+```mermaid
+flowchart TD
+  A[PPPoE or IPoE ingress] --> B[Read access attachment and VLAN stack]
+  B --> C[Rust RADIUS Group Resolver]
+  C --> D{Exactly one named group?}
+  D -- No match or ambiguity --> E[Fail closed; emit reason and alarm]
+  D -- Yes --> F[Group authentication IP and port]
+  F --> G[Access-Accept / Reject]
+  G --> H[Global Filter-Id to QoS/HQoS registry]
+  H --> I[Install subscriber session and pin group identity]
+  I --> J[Accounting to pinned group's accounting IP and port]
+```
+
+Each named group directly defines its auth endpoint, accounting endpoint and 802.1Q/QinQ VLAN matches. The selected group is pinned for the session lifetime; Accounting Start/Interim/Stop must not drift to a different group after a configuration change. See `../02-subsystems/RADIUS_GROUP_STEERING.md`.
