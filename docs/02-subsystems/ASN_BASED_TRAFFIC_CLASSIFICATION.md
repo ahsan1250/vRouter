@@ -40,5 +40,5 @@ at 40G each direction, independently and with QoS/firewall enabled.
 
 ## 6. Related
 
-- `BGP.md`, `QOS.md`, `HQOS.md`, `STATEFUL_FIREWALL_ARCHITECTURE.md`
+- `BGP.md`, `QOS.md`, `HQOS.md`, `POLICY_PRECEDENCE.md`, `STATEFUL_FIREWALL_ARCHITECTURE.md`
 - `../04-dataplane/PACKET_PIPELINE.md`
