@@ -27,8 +27,10 @@ struct Args {
     sysfs_root: PathBuf,
     #[arg(long, default_value = "/proc")]
     proc_root: PathBuf,
-    #[arg(long, default_value = "/run/vrouter/hwcaps.json")]
+    #[arg(long, default_value = "/run/vrouter/hwcaps-host.json")]
     output: PathBuf,
+    #[arg(long, default_value = "/run/vrouter/hwcaps.json")]
+    runtime_output: PathBuf,
     #[arg(long, default_value = "/run/vrouter/hwcaps-host.json")]
     host_snapshot: PathBuf,
     #[arg(long, default_value = "/usr/libexec/vrouter/vrouter-vpp-api-bridge")]
@@ -122,7 +124,7 @@ fn run_runtime(args: Args) -> Result<()> {
     let schema: serde_json::Value = serde_json::from_slice(&schema_bytes)
         .context("parse hwcaps JSON Schema")?;
     snapshot::validate_snapshot(&schema, &final_snapshot)?;
-    snapshot::write_atomic(&args.output, &final_snapshot)?;
+    snapshot::write_atomic(&args.runtime_output, &final_snapshot)?;
     println!("{}", serde_json::to_string_pretty(&final_snapshot)?);
 
     if final_snapshot.get("admission").and_then(|v| v.get("decision")).and_then(serde_json::Value::as_str) != Some("allow") {
