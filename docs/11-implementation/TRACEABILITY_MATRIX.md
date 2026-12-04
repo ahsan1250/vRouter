@@ -16,7 +16,7 @@ implementable; a test without a requirement is either a regression test or scope
 | FR-004 | 04/RX_TX | - | TS-004 | Queue counters |
 | FR-005 | 01/PROCESS, 04/MEMORY | DPI | TS-005 F-09 | Recovery log |
 | FR-006 | 04/PIPELINE | Telemetry | TS-003 S-01 | Counter dump |
-| FR-007 | 02/PPPOE, 02/IPOE | REST | TS-003 S-16 | Soak report |
+| FR-007 | 02/PPPOE, 02/IPOE | REST | TS-003 S-16 | Soak report |\n| FR-008 | 01/HARDWARE_ABSTRACTION, 05/BENCHMARK | OpenAPI HardwareCapabilities, gRPC NicCapability | Hardware qualification H-01..H-06 | Per-SKU support record + benchmark report |
 | FR-101 | 02/ROUTING | Routing API | TS-003 S-06 | Route dump |
 | FR-102 | 02/BGP | Routing API | TS-002, S-06 | Peer/prefix dump |
 | FR-103 | 02/OSPF | Routing API | TS-002, S-06 | LSDB dump |
