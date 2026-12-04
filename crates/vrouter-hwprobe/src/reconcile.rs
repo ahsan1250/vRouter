@@ -232,13 +232,21 @@ mod tests {
     use super::*;
 
     fn host_fixture() -> Value {
-        json!({"nic_capabilities":[{
-            "pci_bdf":"0000:01:00.0","pci_vendor_id":"8086","pci_device_id":"1592",
-            "pci_subsystem_vendor_id":"8086","pci_subsystem_device_id":"0001",
-            "product_sku":"SKU-A","firmware_version":"1.2","kernel_driver":"ice",
-            "driver_version":"1.0","pcie_negotiated_generation":4,"pcie_negotiated_lanes":16,
-            "support_status":"unvalidated","support_reasons":[]
-        }]})
+        json!({
+            "schema_version":"vrouter.hwcaps/v1","probe_version":"0.1.0",
+            "generated_at":"2026-12-04T00:00:00Z","inventory_generation":1,
+            "support_matrix":{"id":"test","version":"1","generation":1,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","signature_key_id":"test-key","signature_valid":true},
+            "support_status":"unvalidated","support_reasons":[],"discovery_errors":[],
+            "nic_capabilities":[{
+                "vendor":"Intel","model":"Test NIC","pci_bdf":"0000:01:00.0",
+                "pci_vendor_id":"8086","pci_device_id":"1592",
+                "pci_subsystem_vendor_id":"8086","pci_subsystem_device_id":"0001",
+                "product_sku":"SKU-A","firmware_version":"1.2","kernel_driver":"ice",
+                "driver_version":"1.0","pcie_negotiated_generation":4,"pcie_negotiated_lanes":16,
+                "port_count":1,"supported_port_speeds_gbps":[100],"dpdk_pmd":"unknown",
+                "binding_mode":"vfio-pci","support_status":"unvalidated","support_reasons":[]
+            }]
+        })
     }
 
     fn runtime_fixture() -> Value {
@@ -265,6 +273,10 @@ mod tests {
         assert_eq!(result["admission"]["decision"], "allow");
         assert_eq!(result["admission"]["allowed_bdfs"][0], "0000:01:00.0");
         assert_eq!(result["nic_capabilities"][0]["support_status"], "supported");
+        let schema_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../docs/01-architecture/hwcaps-v1.schema.json");
+        let schema: Value = serde_json::from_slice(&std::fs::read(schema_path).unwrap()).unwrap();
+        crate::snapshot::validate_snapshot(&schema, &result).unwrap();
     }
 
     #[test]
