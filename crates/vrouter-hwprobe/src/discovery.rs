@@ -19,7 +19,10 @@ pub struct HostInventory {
 }
 
 fn read_trim(path: &Path) -> Option<String> {
-    fs::read_to_string(path).ok().map(|s| s.trim().to_owned()).filter(|s| !s.is_empty())
+    fs::read_to_string(path)
+        .ok()
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty())
 }
 
 fn parse_u64(path: &Path) -> Option<u64> {
@@ -29,30 +32,51 @@ fn parse_u64(path: &Path) -> Option<u64> {
 fn parse_hex_id(path: &Path) -> Option<String> {
     let raw = read_trim(path)?;
     let value = raw.strip_prefix("0x").unwrap_or(&raw);
-    u16::from_str_radix(value, 16).ok().map(|v| format!("{v:04x}"))
+    u16::from_str_radix(value, 16)
+        .ok()
+        .map(|v| format!("{v:04x}"))
 }
 
 fn pci_generation(gtps: f64) -> Option<u64> {
-    if gtps >= 63.0 { Some(6) }
-    else if gtps >= 31.0 { Some(5) }
-    else if gtps >= 15.0 { Some(4) }
-    else if gtps >= 7.5 { Some(3) }
-    else if gtps >= 5.0 { Some(2) }
-    else if gtps >= 2.5 { Some(1) }
-    else { None }
+    if gtps >= 63.0 {
+        Some(6)
+    } else if gtps >= 31.0 {
+        Some(5)
+    } else if gtps >= 15.0 {
+        Some(4)
+    } else if gtps >= 7.5 {
+        Some(3)
+    } else if gtps >= 5.0 {
+        Some(2)
+    } else if gtps >= 2.5 {
+        Some(1)
+    } else {
+        None
+    }
 }
 
-fn pcie_fields(path: &Path, prefix: &str, speed_file: &str, width_file: &str) -> Map<String, Value> {
+fn pcie_fields(
+    path: &Path,
+    prefix: &str,
+    speed_file: &str,
+    width_file: &str,
+) -> Map<String, Value> {
     let mut out = Map::new();
     if let Some(raw) = read_trim(&path.join(speed_file)) {
-        if let Some(first) = raw.split_whitespace().next().and_then(|s| s.parse::<f64>().ok()) {
+        if let Some(first) = raw
+            .split_whitespace()
+            .next()
+            .and_then(|s| s.parse::<f64>().ok())
+        {
             if let Some(generation) = pci_generation(first) {
                 out.insert(format!("{prefix}_generation"), json!(generation));
             }
         }
     }
     if let Some(width) = parse_u64(&path.join(width_file)) {
-        if width > 0 { out.insert(format!("{prefix}_lanes"), json!(width)); }
+        if width > 0 {
+            out.insert(format!("{prefix}_lanes"), json!(width));
+        }
     }
     out
 }
@@ -82,9 +106,15 @@ fn parse_cpu_list(text: &str) -> Vec<u64> {
     for part in text.trim().split(',').filter(|s| !s.is_empty()) {
         if let Some((start, end)) = part.split_once('-') {
             if let (Ok(a), Ok(b)) = (start.parse::<u64>(), end.parse::<u64>()) {
-                if b >= a && b - a < 1_000_000 { for cpu in a..=b { cpus.insert(cpu); } }
+                if b >= a && b - a < 1_000_000 {
+                    for cpu in a..=b {
+                        cpus.insert(cpu);
+                    }
+                }
             }
-        } else if let Ok(cpu) = part.parse::<u64>() { cpus.insert(cpu); }
+        } else if let Ok(cpu) = part.parse::<u64>() {
+            cpus.insert(cpu);
+        }
     }
     cpus.into_iter().collect()
 }
@@ -99,11 +129,16 @@ fn cpu_inventory(sysfs: &Path, proc_root: &Path) -> Value {
     if let Ok(entries) = fs::read_dir(&cpu_root) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            let Some(id) = name.strip_prefix("cpu").and_then(|s| s.parse::<u64>().ok()) else { continue };
+            let Some(id) = name.strip_prefix("cpu").and_then(|s| s.parse::<u64>().ok()) else {
+                continue;
+            };
             let topology = entry.path().join("topology");
             let package = parse_u64(&topology.join("physical_package_id")).unwrap_or(0);
             let core = parse_u64(&topology.join("core_id")).unwrap_or(id);
-            cores_by_socket.entry(package).or_default().insert((package, core));
+            cores_by_socket
+                .entry(package)
+                .or_default()
+                .insert((package, core));
             *logical_by_socket.entry(package).or_default() += 1;
         }
     }
@@ -112,7 +147,9 @@ fn cpu_inventory(sysfs: &Path, proc_root: &Path) -> Value {
         for line in text.lines() {
             if socket_model.is_empty() {
                 if let Some((key, value)) = line.split_once(':') {
-                    if key.trim() == "model name" { socket_model = value.trim().to_owned(); }
+                    if key.trim() == "model name" {
+                        socket_model = value.trim().to_owned();
+                    }
                 }
             }
             if let Some((key, value)) = line.split_once(':') {
@@ -123,15 +160,18 @@ fn cpu_inventory(sysfs: &Path, proc_root: &Path) -> Value {
         }
     }
 
-    let sockets: Vec<Value> = cores_by_socket.iter().map(|(socket, cores)| {
-        json!({
-            "socket_id": socket,
-            "model": socket_model,
-            "physical_cores": cores.len(),
-            "logical_cpus": logical_by_socket.get(socket).copied().unwrap_or(0),
-            "numa_nodes": []
+    let sockets: Vec<Value> = cores_by_socket
+        .iter()
+        .map(|(socket, cores)| {
+            json!({
+                "socket_id": socket,
+                "model": socket_model,
+                "physical_cores": cores.len(),
+                "logical_cpus": logical_by_socket.get(socket).copied().unwrap_or(0),
+                "numa_nodes": []
+            })
         })
-    }).collect();
+        .collect();
     let physical_cores: usize = cores_by_socket.values().map(BTreeSet::len).sum();
     let logical_cpus: u64 = logical_by_socket.values().sum();
     let mut numa_nodes = Vec::new();
@@ -139,15 +179,32 @@ fn cpu_inventory(sysfs: &Path, proc_root: &Path) -> Value {
     if let Ok(entries) = fs::read_dir(&node_root) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            let Some(node_id) = name.strip_prefix("node").and_then(|s| s.parse::<u64>().ok()) else { continue };
+            let Some(node_id) = name
+                .strip_prefix("node")
+                .and_then(|s| s.parse::<u64>().ok())
+            else {
+                continue;
+            };
             let node_path = entry.path();
-            let cpus = read_trim(&node_path.join("cpulist")).map(|s| parse_cpu_list(&s)).unwrap_or_default();
-            let memory_bytes = read_trim(&node_path.join("meminfo")).and_then(|text| {
-                text.split_whitespace().collect::<Vec<_>>().windows(3).find_map(|w| {
-                    if w[0].ends_with("MemTotal:") { w[1].parse::<u64>().ok().map(|kb| kb * 1024) } else { None }
+            let cpus = read_trim(&node_path.join("cpulist"))
+                .map(|s| parse_cpu_list(&s))
+                .unwrap_or_default();
+            let memory_bytes = read_trim(&node_path.join("meminfo"))
+                .and_then(|text| {
+                    text.split_whitespace()
+                        .collect::<Vec<_>>()
+                        .windows(3)
+                        .find_map(|w| {
+                            if w[0].ends_with("MemTotal:") {
+                                w[1].parse::<u64>().ok().map(|kb| kb * 1024)
+                            } else {
+                                None
+                            }
+                        })
                 })
-            }).unwrap_or(0);
-            let mut node = json!({"node_id": node_id, "cpu_ids": cpus, "memory_bytes": memory_bytes});
+                .unwrap_or(0);
+            let mut node =
+                json!({"node_id": node_id, "cpu_ids": cpus, "memory_bytes": memory_bytes});
             if let Some(obj) = node.as_object_mut() {
                 for (size, label) in [("hugepages-1048576kB", "1g"), ("hugepages-2048kB", "2m")] {
                     let hp = node_path.join("hugepages").join(size);
@@ -179,7 +236,12 @@ fn memory_inventory(proc_root: &Path, sysfs: &Path) -> (Value, Value) {
     if let Some(meminfo) = read_trim(&proc_root.join("meminfo")) {
         for line in meminfo.lines() {
             if let Some(value) = line.strip_prefix("MemTotal:") {
-                total_bytes = value.split_whitespace().next().and_then(|v| v.parse::<u64>().ok()).unwrap_or(0) * 1024;
+                total_bytes = value
+                    .split_whitespace()
+                    .next()
+                    .and_then(|v| v.parse::<u64>().ok())
+                    .unwrap_or(0)
+                    * 1024;
                 break;
             }
         }
@@ -189,12 +251,26 @@ fn memory_inventory(proc_root: &Path, sysfs: &Path) -> (Value, Value) {
     if let Ok(entries) = fs::read_dir(node_root) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            let Some(node_id) = name.strip_prefix("node").and_then(|s| s.parse::<u64>().ok()) else { continue };
-            let memory_bytes = read_trim(&entry.path().join("meminfo")).and_then(|text| {
-                text.split_whitespace().collect::<Vec<_>>().windows(3).find_map(|w| {
-                    if w[0].ends_with("MemTotal:") { w[1].parse::<u64>().ok().map(|kb| kb * 1024) } else { None }
+            let Some(node_id) = name
+                .strip_prefix("node")
+                .and_then(|s| s.parse::<u64>().ok())
+            else {
+                continue;
+            };
+            let memory_bytes = read_trim(&entry.path().join("meminfo"))
+                .and_then(|text| {
+                    text.split_whitespace()
+                        .collect::<Vec<_>>()
+                        .windows(3)
+                        .find_map(|w| {
+                            if w[0].ends_with("MemTotal:") {
+                                w[1].parse::<u64>().ok().map(|kb| kb * 1024)
+                            } else {
+                                None
+                            }
+                        })
                 })
-            }).unwrap_or(0);
+                .unwrap_or(0);
             numa_memory.push(json!({"node_id": node_id, "memory_bytes": memory_bytes, "dimm_count": 0, "memory_channels": 0}));
         }
     }
@@ -215,16 +291,23 @@ fn storage_inventory(sysfs: &Path) -> Vec<Value> {
     if let Ok(entries) = fs::read_dir(root) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            if name.starts_with("loop") || name.starts_with("ram") || name.starts_with("fd") { continue; }
+            if name.starts_with("loop") || name.starts_with("ram") || name.starts_with("fd") {
+                continue;
+            }
             let path = entry.path();
             let sectors = parse_u64(&path.join("size")).unwrap_or(0);
-            let model = read_trim(&path.join("device/model")).unwrap_or_else(|| "unknown".to_owned());
+            let model =
+                read_trim(&path.join("device/model")).unwrap_or_else(|| "unknown".to_owned());
             let rotational = read_trim(&path.join("queue/rotational")).unwrap_or_default();
-            let media_type = match rotational.as_str() { "0" => "non-rotational", "1" => "rotational", _ => "unknown" };
+            let media_type = match rotational.as_str() {
+                "0" => "non-rotational",
+                "1" => "rotational",
+                _ => "unknown",
+            };
             storage.push(json!({"device": name, "model": model, "size_bytes": sectors.saturating_mul(512), "media_type": media_type}));
         }
     }
-    storage.sort_by(|a,b| a["device"].as_str().cmp(&b["device"].as_str()));
+    storage.sort_by(|a, b| a["device"].as_str().cmp(&b["device"].as_str()));
     storage
 }
 
@@ -241,7 +324,9 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
     for entry in entries.flatten() {
         let path = entry.path();
         let class = read_trim(&path.join("class")).unwrap_or_default();
-        if !class.starts_with("0x02") { continue; }
+        if !class.starts_with("0x02") {
+            continue;
+        }
         let bdf = entry.file_name().to_string_lossy().to_string();
         let vendor_id = parse_hex_id(&path.join("vendor")).unwrap_or_default();
         let device_id = parse_hex_id(&path.join("device")).unwrap_or_default();
@@ -250,18 +335,31 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
         if vendor_id.is_empty() || device_id.is_empty() {
             errors.push(format!("{bdf}: incomplete PCI identity"));
         }
-        let vendor = match vendor_id.as_str() { "8086" => "Intel", "15b3" => "NVIDIA", _ => "Unknown" };
+        let vendor = match vendor_id.as_str() {
+            "8086" => "Intel",
+            "15b3" => "NVIDIA",
+            _ => "Unknown",
+        };
         let model = format!("PCI Ethernet controller {vendor_id}:{device_id}");
-        let driver = fs::read_link(path.join("driver")).ok().and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_string()));
-        let driver_version = driver.as_deref().and_then(|name| read_trim(&sysfs.join("module").join(name).join("version")));
+        let driver = fs::read_link(path.join("driver"))
+            .ok()
+            .and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_string()));
+        let driver_version = driver
+            .as_deref()
+            .and_then(|name| read_trim(&sysfs.join("module").join(name).join("version")));
         let function_type = if path.join("physfn").exists() {
             "virtual_function"
-        } else if fs::read_dir(&path).ok().is_some_and(|entries| entries.flatten().any(|e| e.file_name().to_string_lossy().starts_with("virtfn"))) {
+        } else if fs::read_dir(&path).ok().is_some_and(|entries| {
+            entries
+                .flatten()
+                .any(|e| e.file_name().to_string_lossy().starts_with("virtfn"))
+        }) {
             "physical_function"
         } else {
             "unknown"
         };
-        let parent_bdf = fs::read_link(path.join("physfn")).ok()
+        let parent_bdf = fs::read_link(path.join("physfn"))
+            .ok()
             .and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_string()));
         let binding = match driver.as_deref() {
             Some("vfio-pci") => "vfio-pci",
@@ -270,9 +368,13 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             Some(_) => "kernel-netdev",
             None => "unknown",
         };
-        let numa = read_trim(&path.join("numa_node")).and_then(|s| s.parse::<i64>().ok()).filter(|n| *n >= 0);
-        let pci_identity_known = !vendor_id.is_empty() && !device_id.is_empty()
-            && !subsystem_vendor.is_empty() && !subsystem_device.is_empty();
+        let numa = read_trim(&path.join("numa_node"))
+            .and_then(|s| s.parse::<i64>().ok())
+            .filter(|n| *n >= 0);
+        let pci_identity_known = !vendor_id.is_empty()
+            && !device_id.is_empty()
+            && !subsystem_vendor.is_empty()
+            && !subsystem_device.is_empty();
         let mut observation_sources = vec![format!("sysfs:bus/pci/devices/{bdf}")];
         let mut nic = json!({
             "vendor": vendor,
@@ -296,15 +398,28 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             "observed_at": Utc::now().to_rfc3339(),
             "ports": []
         });
-        if let Some(n) = numa { nic["numa_node"] = json!(n); }
-        if let Some(version) = driver_version { nic["driver_version"] = json!(version); }
-        if let Some(parent) = parent_bdf { nic["parent_pci_bdf"] = json!(parent); }
+        if let Some(n) = numa {
+            nic["numa_node"] = json!(n);
+        }
+        if let Some(version) = driver_version {
+            nic["driver_version"] = json!(version);
+        }
+        if let Some(parent) = parent_bdf {
+            nic["parent_pci_bdf"] = json!(parent);
+        }
         let mut pcie = pcie_fields(&path, "pcie_max", "max_link_speed", "max_link_width");
-        pcie.extend(pcie_fields(&path, "pcie_negotiated", "current_link_speed", "current_link_width"));
+        pcie.extend(pcie_fields(
+            &path,
+            "pcie_negotiated",
+            "current_link_speed",
+            "current_link_width",
+        ));
         let pcie_link_known = pcie.contains_key("pcie_negotiated_generation")
             && pcie.contains_key("pcie_negotiated_lanes");
         nic["pcie_link_known"] = json!(pcie_link_known);
-        for (k,v) in pcie { nic[k] = v; }
+        for (k, v) in pcie {
+            nic[k] = v;
+        }
 
         let net_root = path.join("net");
         let mut ports = Vec::new();
@@ -312,9 +427,15 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             for net in net_entries.flatten() {
                 let ifname = net.file_name().to_string_lossy().to_string();
                 let net_path = sysfs.join("class/net").join(&ifname);
-                let operstate = read_trim(&net_path.join("operstate")).unwrap_or_else(|| "unknown".to_owned());
-                let link_state_known = matches!(operstate.as_str(), "up" | "down" | "lowerlayerdown" | "dormant" | "notpresent");
-                let speed_mbps = read_trim(&net_path.join("speed")).and_then(|s| s.parse::<u64>().ok()).filter(|v| *v > 0);
+                let operstate =
+                    read_trim(&net_path.join("operstate")).unwrap_or_else(|| "unknown".to_owned());
+                let link_state_known = matches!(
+                    operstate.as_str(),
+                    "up" | "down" | "lowerlayerdown" | "dormant" | "notpresent"
+                );
+                let speed_mbps = read_trim(&net_path.join("speed"))
+                    .and_then(|s| s.parse::<u64>().ok())
+                    .filter(|v| *v > 0);
                 observation_sources.push(format!("sysfs:class/net/{ifname}"));
                 let mut port = json!({
                     "port_index": ports.len(),
@@ -329,11 +450,21 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
                     "support_status": "unvalidated",
                     "support_reasons": ["Host sysfs does not provide the full DPDK port capability set."]
                 });
-                if let Some(dev_port) = parse_u64(&net_path.join("dev_port")) { port["dev_port"] = json!(dev_port); }
-                if let Some(value) = read_trim(&net_path.join("phys_port_name")) { port["phys_port_name"] = json!(value); }
-                if let Some(value) = read_trim(&net_path.join("phys_switch_id")) { port["phys_switch_id"] = json!(value); }
-                if let Some(speed) = speed_mbps { port["current_speed_gbps"] = json!((speed + 500) / 1000); }
-                if let Some(mtu) = parse_u64(&net_path.join("mtu")) { port["mtu_max"] = json!(mtu); }
+                if let Some(dev_port) = parse_u64(&net_path.join("dev_port")) {
+                    port["dev_port"] = json!(dev_port);
+                }
+                if let Some(value) = read_trim(&net_path.join("phys_port_name")) {
+                    port["phys_port_name"] = json!(value);
+                }
+                if let Some(value) = read_trim(&net_path.join("phys_switch_id")) {
+                    port["phys_switch_id"] = json!(value);
+                }
+                if let Some(speed) = speed_mbps {
+                    port["current_speed_gbps"] = json!((speed + 500) / 1000);
+                }
+                if let Some(mtu) = parse_u64(&net_path.join("mtu")) {
+                    port["mtu_max"] = json!(mtu);
+                }
                 ports.push(port);
             }
         }
@@ -352,12 +483,14 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
         }
         nics.push(nic);
     }
-    nics.sort_by(|a,b| a["pci_bdf"].as_str().cmp(&b["pci_bdf"].as_str()));
+    nics.sort_by(|a, b| a["pci_bdf"].as_str().cmp(&b["pci_bdf"].as_str()));
     nics
 }
 
 pub fn discover(sysfs_root: &Path, proc_root: &Path) -> Result<HostInventory> {
-    if !sysfs_root.exists() { anyhow::bail!("sysfs root does not exist: {}", sysfs_root.display()); }
+    if !sysfs_root.exists() {
+        anyhow::bail!("sysfs root does not exist: {}", sysfs_root.display());
+    }
     let mut errors = Vec::new();
     let nics = nic_inventory(sysfs_root, &mut errors);
     if nics.is_empty() {
@@ -382,7 +515,7 @@ mod tests {
 
     #[test]
     fn parses_cpu_ranges_deterministically() {
-        assert_eq!(parse_cpu_list("0-3,8,10-11"), vec![0,1,2,3,8,10,11]);
+        assert_eq!(parse_cpu_list("0-3,8,10-11"), vec![0, 1, 2, 3, 8, 10, 11]);
     }
 
     #[test]
@@ -396,11 +529,16 @@ mod tests {
         let pci = sys.path().join("bus/pci/devices/0000:01:00.0");
         fs::create_dir_all(&pci).unwrap();
         for (name, value) in [
-            ("class", "0x020000"), ("vendor", "0x8086"), ("device", "0x1234"),
-            ("subsystem_vendor", "0x8086"), ("subsystem_device", "0x0001"),
-            ("numa_node", "0"), ("max_link_speed", "16.0 GT/s PCIe"),
-            ("max_link_width", "16"), ("current_link_speed", "16.0 GT/s PCIe"),
-            ("current_link_width", "16")
+            ("class", "0x020000"),
+            ("vendor", "0x8086"),
+            ("device", "0x1234"),
+            ("subsystem_vendor", "0x8086"),
+            ("subsystem_device", "0x0001"),
+            ("numa_node", "0"),
+            ("max_link_speed", "16.0 GT/s PCIe"),
+            ("max_link_width", "16"),
+            ("current_link_speed", "16.0 GT/s PCIe"),
+            ("current_link_width", "16"),
         ] {
             fs::write(pci.join(name), value).unwrap();
         }
@@ -413,7 +551,12 @@ mod tests {
         fs::create_dir_all(&net).unwrap();
         let net_class = sys.path().join("class/net/eth0");
         fs::create_dir_all(&net_class).unwrap();
-        for (name, value) in [("operstate", "up"), ("speed", "10000"), ("mtu", "9000"), ("dev_port", "0")] {
+        for (name, value) in [
+            ("operstate", "up"),
+            ("speed", "10000"),
+            ("mtu", "9000"),
+            ("dev_port", "0"),
+        ] {
             fs::write(net_class.join(name), value).unwrap();
         }
 
@@ -426,7 +569,11 @@ mod tests {
         fs::write(node.join("cpulist"), "0").unwrap();
         fs::write(node.join("meminfo"), "Node 0 MemTotal: 1024 kB").unwrap();
         fs::write(proc_root.path().join("meminfo"), "MemTotal: 2048 kB").unwrap();
-        fs::write(proc_root.path().join("cpuinfo"), "model name : Fixture CPU\nflags : sse avx2").unwrap();
+        fs::write(
+            proc_root.path().join("cpuinfo"),
+            "model name : Fixture CPU\nflags : sse avx2",
+        )
+        .unwrap();
 
         let inventory = discover(sys.path(), proc_root.path()).unwrap();
         assert_eq!(inventory.nics.len(), 1);

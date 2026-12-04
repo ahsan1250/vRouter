@@ -13,7 +13,11 @@ enum Phase {
 }
 
 #[derive(Debug, Parser)]
-#[command(name = "vrouter-hwprobe", version, about = "Read-only vRouter hardware capability discovery")]
+#[command(
+    name = "vrouter-hwprobe",
+    version,
+    about = "Read-only vRouter hardware capability discovery"
+)]
 struct Args {
     #[arg(long, value_enum, default_value_t = Phase::Host)]
     phase: Phase,
@@ -42,10 +46,10 @@ fn main() -> Result<()> {
 }
 
 fn run_host(args: Args) -> Result<()> {
-    let schema_bytes = fs::read(&args.schema)
-        .with_context(|| format!("read schema {}", args.schema.display()))?;
-    let schema: serde_json::Value = serde_json::from_slice(&schema_bytes)
-        .context("parse hwcaps JSON Schema")?;
+    let schema_bytes =
+        fs::read(&args.schema).with_context(|| format!("read schema {}", args.schema.display()))?;
+    let schema: serde_json::Value =
+        serde_json::from_slice(&schema_bytes).context("parse hwcaps JSON Schema")?;
 
     let inventory = discovery::discover(&args.sysfs_root, &args.proc_root)?;
     let matrix = match args.matrix_envelope.as_deref() {

@@ -7,10 +7,12 @@ use crate::discovery::HostInventory;
 use crate::matrix::MatrixMetadata;
 
 pub fn next_generation(path: &Path) -> u64 {
-    fs::read(path).ok()
+    fs::read(path)
+        .ok()
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
         .and_then(|v| v.get("inventory_generation").and_then(Value::as_u64))
-        .unwrap_or(0).saturating_add(1)
+        .unwrap_or(0)
+        .saturating_add(1)
 }
 
 pub fn build_host_snapshot(host: HostInventory, generation: u64, matrix: MatrixMetadata) -> Value {
@@ -37,38 +39,59 @@ pub fn build_host_snapshot(host: HostInventory, generation: u64, matrix: MatrixM
 
 pub fn validate_snapshot(schema: &Value, snapshot: &Value) -> Result<()> {
     let validator = jsonschema::validator_for(schema).context("compile hwcaps JSON Schema")?;
-    let errors: Vec<String> = validator.iter_errors(snapshot).map(|e| format!("{}: {}", e.instance_path, e)).collect();
-    if !errors.is_empty() { bail!("hwcaps snapshot failed schema validation: {}", errors.join("; ")); }
+    let errors: Vec<String> = validator
+        .iter_errors(snapshot)
+        .map(|e| format!("{}: {}", e.instance_path, e))
+        .collect();
+    if !errors.is_empty() {
+        bail!(
+            "hwcaps snapshot failed schema validation: {}",
+            errors.join("; ")
+        );
+    }
     Ok(())
 }
 
 pub fn write_atomic(path: &Path, value: &Value) -> Result<()> {
     let parent = path.parent().context("snapshot path has no parent")?;
     fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
-    let file_name = path.file_name().context("snapshot path has no filename")?.to_string_lossy();
+    let file_name = path
+        .file_name()
+        .context("snapshot path has no filename")?
+        .to_string_lossy();
     let temp = parent.join(format!(".{file_name}.{}.tmp", std::process::id()));
     let bytes = serde_json::to_vec_pretty(value)?;
-    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&temp)
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)
         .with_context(|| format!("create temporary snapshot {}", temp.display()))?;
     file.write_all(&bytes)?;
     file.sync_all()?;
     fs::rename(&temp, path).with_context(|| format!("atomically replace {}", path.display()))?;
-    if let Ok(dir) = fs::File::open(parent) { let _ = dir.sync_all(); }
+    if let Ok(dir) = fs::File::open(parent) {
+        let _ = dir.sync_all();
+    }
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::tempdir;
     use crate::discovery::HostInventory;
     use std::path::PathBuf;
+    use tempfile::tempdir;
 
     #[test]
     fn host_snapshot_is_always_unvalidated_without_signed_matrix() {
         let host = HostInventory {
-            platform: json!({}), cpu: json!({}), memory: json!({}), hugepages: json!({}),
-            storage: vec![], nics: vec![], discovery_errors: vec![],
+            platform: json!({}),
+            cpu: json!({}),
+            memory: json!({}),
+            hugepages: json!({}),
+            storage: vec![],
+            nics: vec![],
+            discovery_errors: vec![],
         };
         let value = build_host_snapshot(host, 1, MatrixMetadata::not_installed());
         assert_eq!(value["support_status"], "unvalidated");
