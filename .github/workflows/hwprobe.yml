@@ -134,5 +134,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vrouter-hwcap-vpp-26.10-dpdk-26.07
-          path: ${{ runner.temp }}/vpp-*/build-root/**/hwcap_plugin.so
+          path: |
+            ${{ runner.temp }}/vpp-*/build-root/**/hwcap_plugin.so
+            ${{ runner.temp }}/vpp-*/build-root/bin/vrouter-vpp-api-bridge
           if-no-files-found: error
