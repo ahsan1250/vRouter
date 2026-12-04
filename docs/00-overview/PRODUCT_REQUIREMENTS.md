@@ -1,7 +1,7 @@
 # Product Requirements
 
 > Document ID: VROUTER-OV-003 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 Requirements use MUST / SHOULD / MAY. Acceptance criteria are verifiable by the test strategy in
 `09-testing/`. Performance numbers are targets until measured per `05-performance/BENCHMARK_PLAN.md`.
@@ -134,3 +134,17 @@ Requirements use MUST / SHOULD / MAY. Acceptance criteria are verifiable by the 
 - No ML/AI dependency in the forwarding path or control loop in v1.
 - No promise of 200 Gbps at 64-byte packets without measurement; the 64-byte target is separate.
 - No claim of regulatory compliance until legal approval of the PTA specification.
+
+
+## 4. Supplemental compact-appliance target (draft; not canonical NFR)
+
+The owner has confirmed the CPU topology as 28 physical cores total, arranged as 2 sockets x 14
+physical cores each. The compact-profile workload target is 100K concurrent PPPoE/IPoE sessions and
+40 Gbps ingress + 40 Gbps egress (80 Gbps aggregate). Requested CPU objectives are <=10% sustained
+(2.8 core-equivalents) and <=25% peak (7 core-equivalents).
+
+These values are a draft feasibility target only. They do not replace NFR-201/NFR-202, which describe
+the separate 100G + 100G reference profile. Exact CPU SKU, RAM, NIC/PCIe/NUMA topology and full-feature
+benchmark evidence remain open. Do not treat this addendum as an approved product requirement or
+claim the target has been achieved. Canonical requirement IDs and acceptance criteria will be assigned
+only after product approval and benchmark-model reconciliation.
