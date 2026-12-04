@@ -283,3 +283,10 @@ and its hugepages are host-native.
 - `DEPENDENCY_MAP.md`, `DATA_FLOW.md`
 - `../04-dataplane/PACKET_PIPELINE.md`
 - `../10-decisions/ADR-0001.md`
+
+
+## RADIUS group steering architecture (proposed)
+
+The subscriber control-plane path includes a Rust RADIUS Group Resolver. An operator-defined named group (for example `group1`) directly contains its authentication endpoint IP/port, accounting endpoint IP/port, security references and one or more 802.1Q/QinQ access VLAN match entries. The group name is the configuration object; it is not a separate realm, tenant, VRF or QoS namespace.
+
+At session admission, trusted access-interface plus VLAN-stack metadata selects exactly one group before RADIUS authentication. The selected group identity and configuration generation are pinned to the subscriber session. Authentication and accounting may use different server addresses/ports. All groups share the global QoS/HQoS Filter-Id profile registry. See `../02-subsystems/RADIUS_GROUP_STEERING.md` and `../02-subsystems/RADIUS.md`.
