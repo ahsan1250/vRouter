@@ -26,10 +26,11 @@ Unsupported combinations fail closed with a clear error rather than degrading si
           "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
   "memory": {"total_gb": 128, "channels_per_socket": 4, "dimm_population": "8 x 16 GB", "ecc": true},
   "hugepages": {"size_1g": 8, "size_2m": 0},
-  "nics": [{"pci_bdf": "0000:3b:00.0", "pci_device_id": "vendor-specific-id",
+  "nics": ["Intel E810-CQDA2 (0000:3b:00.0)"],
+  "nic_capabilities": [{"pci_bdf": "0000:3b:00.0", "pci_device_id": "0000",
             "vendor": "Intel", "model": "Intel E810-CQDA2", "port_count": 2,
             "supported_port_speeds_gbps": [10, 25, 50, 100],
-            "negotiated_port_speeds_gbps": [100, 100],
+            "negotiated_port_speeds_gbps": [100],
             "kernel_driver": "ice", "driver_version": "qualified-version",
             "dpdk_pmd": "ice", "dpdk_version": "qualified-version", "vpp_version": "qualified-version",
             "binding_mode": "vfio-pci", "firmware_version": "qualified-NVM-DDP",
@@ -38,7 +39,7 @@ Unsupported combinations fail closed with a clear error rather than degrading si
             "offloads": ["rx_checksum", "tx_checksum", "tso", "vlan_strip", "vlan_insert"],
             "support_status": "unvalidated",
             "product_sku": "E810-CQDA2", "pci_vendor_id": "8086",
-            "pci_subsystem_vendor_id": "unknown", "pci_subsystem_device_id": "unknown",
+            "pci_subsystem_vendor_id": "0000", "pci_subsystem_device_id": "0000",
             "pcie_max_generation": 4, "pcie_max_lanes": 16,
             "pcie_negotiated_generation": 4, "pcie_negotiated_lanes": 16,
             "ports": [
@@ -49,7 +50,9 @@ Unsupported combinations fail closed with a clear error rather than degrading si
                "current_speed_gbps": 0, "supported_speeds_gbps": [10, 25, 50, 100],
                "rx_queues": 0, "tx_queues": 0, "support_status": "unvalidated"}]}],
   "storage": [{"device": "/dev/nvme0n1", "model": "Dell Express Flash", "size_gb": 1920}],
-  "support_status": "unvalidated"
+  "support_status": "unvalidated",
+  "support_reasons": ["Synthetic example; PCI IDs and versions are placeholders."],
+  "discovery_errors": []
 }
 ```
 
