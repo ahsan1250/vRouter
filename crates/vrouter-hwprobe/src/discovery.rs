@@ -252,6 +252,16 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
         let vendor = match vendor_id.as_str() { "8086" => "Intel", "15b3" => "NVIDIA", _ => "Unknown" };
         let model = format!("PCI Ethernet controller {vendor_id}:{device_id}");
         let driver = fs::read_link(path.join("driver")).ok().and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_string()));
+        let driver_version = driver.as_deref().and_then(|name| read_trim(&sysfs.join("module").join(name).join("version")));
+        let function_type = if path.join("physfn").exists() {
+            "virtual_function"
+        } else if fs::read_dir(&path).ok().is_some_and(|entries| entries.flatten().any(|e| e.file_name().to_string_lossy().starts_with("virtfn"))) {
+            "physical_function"
+        } else {
+            "unknown"
+        };
+        let parent_bdf = fs::read_link(path.join("physfn")).ok()
+            .and_then(|p| p.file_name().map(|s| s.to_string_lossy().to_string()));
         let binding = match driver.as_deref() {
             Some("vfio-pci") => "vfio-pci",
             Some("uio_pci_generic") | Some("igb_uio") => "uio",
@@ -268,7 +278,7 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             "pci_device_id": device_id,
             "pci_subsystem_vendor_id": subsystem_vendor,
             "pci_subsystem_device_id": subsystem_device,
-            "function_type": "unknown",
+            "function_type": function_type,
             "port_count": 1,
             "supported_port_speeds_gbps": [],
             "negotiated_port_speeds_gbps": [],
@@ -280,6 +290,8 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             "ports": []
         });
         if let Some(n) = numa { nic["numa_node"] = json!(n); }
+        if let Some(version) = driver_version { nic["driver_version"] = json!(version); }
+        if let Some(parent) = parent_bdf { nic["parent_pci_bdf"] = json!(parent); }
         let mut pcie = pcie_fields(&path, "pcie_max", "max_link_speed", "max_link_width");
         pcie.extend(pcie_fields(&path, "pcie_negotiated", "current_link_speed", "current_link_width"));
         for (k,v) in pcie { nic[k] = v; }
@@ -291,22 +303,31 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
                 let ifname = net.file_name().to_string_lossy().to_string();
                 let net_path = sysfs.join("class/net").join(&ifname);
                 let operstate = read_trim(&net_path.join("operstate")).unwrap_or_else(|| "unknown".to_owned());
+                let link_state_known = matches!(operstate.as_str(), "up" | "down" | "lowerlayerdown" | "dormant" | "notpresent");
                 let speed_mbps = read_trim(&net_path.join("speed")).and_then(|s| s.parse::<u64>().ok()).filter(|v| *v > 0);
                 let mut port = json!({
                     "port_index": ports.len(),
                     "linux_netdev": ifname,
+                    "operstate": operstate,
+                    "link_state_known": link_state_known,
+                    "current_speed_known": speed_mbps.is_some(),
+                    "queues_known": false,
+                    "fec_known": false,
                     "link_up": operstate == "up",
                     "supported_speeds_gbps": [],
                     "support_status": "unvalidated",
                     "support_reasons": ["Host sysfs does not provide the full DPDK port capability set."]
                 });
+                if let Some(dev_port) = parse_u64(&net_path.join("dev_port")) { port["dev_port"] = json!(dev_port); }
+                if let Some(value) = read_trim(&net_path.join("phys_port_name")) { port["phys_port_name"] = json!(value); }
+                if let Some(value) = read_trim(&net_path.join("phys_switch_id")) { port["phys_switch_id"] = json!(value); }
                 if let Some(speed) = speed_mbps { port["current_speed_gbps"] = json!((speed + 500) / 1000); }
                 if let Some(mtu) = parse_u64(&net_path.join("mtu")) { port["mtu_max"] = json!(mtu); }
                 ports.push(port);
             }
         }
         if ports.is_empty() {
-            ports.push(json!({"port_index":0,"link_up":false,"supported_speeds_gbps":[],"support_status":"unvalidated","support_reasons":["No kernel netdev is currently associated with this PCI function."]}));
+            ports.push(json!({"port_index":0,"link_up":false,"link_state_known":false,"current_speed_known":false,"queues_known":false,"fec_known":false,"supported_speeds_gbps":[],"support_status":"unvalidated","support_reasons":["No kernel netdev is currently associated with this PCI function; VPP runtime inventory may provide the port facts."]}));
         }
         nic["port_count"] = json!(ports.len());
         nic["ports"] = json!(ports);
