@@ -1266,7 +1266,7 @@ components:
               counters: {type: object, additionalProperties: true}
     RadiusServerEndpoint:
       type: object
-      description: RADIUS endpoint; the secret itself is never accepted or returned by this API.
+      description: RADIUS endpoint; secret material is never accepted or returned. References identify secret-manager entries or TLS profiles.
       required: [address, port]
       properties:
         address:
@@ -1279,7 +1279,7 @@ components:
         secret_ref:
           type: string
           minLength: 1
-          description: Reference to a secret stored in the appliance secret manager.
+          description: Reference identifier for a secret stored in the appliance secret manager; never the secret value.
         tls_profile:
           type: string
           minLength: 1
@@ -1377,7 +1377,7 @@ components:
           items: {$ref: "#/components/schemas/RadiusVlanMatch"}
         config_generation: {type: integer, format: int64, minimum: 0}
       additionalProperties: false
-      description: One authentication endpoint and one accounting endpoint per named group. Secrets are write-only references and are redacted in reads.
+      description: One authentication endpoint and one accounting endpoint per named group. Secret material is never exposed; reference identifiers may be returned.
     RadiusGroupWrite:
       type: object
       required: [name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches]
@@ -1392,7 +1392,7 @@ components:
           minItems: 1
           items: {$ref: "#/components/schemas/RadiusVlanMatch"}
       additionalProperties: false
-      description: Secret values are not accepted; provide secret_ref or tls_profile.
+      description: Secret values are not accepted; provide a secret_ref or tls_profile reference.
     RadiusGroupTestRequest:
       type: object
       required: [endpoint]
