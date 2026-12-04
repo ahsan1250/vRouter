@@ -277,17 +277,19 @@ Translations: 3,982,110  Exhausted events: 0  Log loss: 0.000%
 - `ERROR_CODE_REGISTRY.md`
 
 
-## RADIUS group configuration (proposed grammar)
+## RADIUS group configuration (v1 design grammar)
 
 ```text
 aaa radius group <group-name>
   authentication-server <ip-address> port <port>
-  authentication-secret <secret-reference>
+  authentication-secret-ref <secret-reference> | authentication-tls-profile <tls-profile>
   accounting-server <ip-address> port <port>
-  accounting-secret <secret-reference>
+  accounting-secret-ref <secret-reference> | accounting-tls-profile <tls-profile>
+  authentication timeout <milliseconds> retries <count>
+  accounting timeout <milliseconds> retry-policy bounded-exponential
   vlan <vlan-id-or-range> interface <access-interface>
-  qinq outer-vlan <s-vlan-or-range> inner-vlan <c-vlan-or-range> interface <access-interface>
-  no ...
+  qinq outer-vlan <s-vlan-or-range|any> inner-vlan <c-vlan-or-range|any> interface <access-interface>
+  no aaa radius group <group-name>
 !
 show aaa radius groups
 show aaa radius group <group-name>
@@ -296,4 +298,4 @@ test aaa radius group <group-name> authentication
 test aaa radius group <group-name> accounting
 ```
 
-The group name is the primary object. Auth and accounting endpoint addresses/ports and VLAN matches are configured under that group. This is illustrative; grammar remains subject to CLI schema review. Secrets are always references and are redacted in running-config output. Commit validation rejects overlapping/ambiguous VLAN matches.
+The group name is the primary object. Endpoint addresses are IPv4/IPv6 literals only; defaults are UDP/1812 for authentication and UDP/1813 for accounting. Each endpoint must have exactly one secret reference or TLS profile. VLAN matches are attachment-scoped; a QinQ selector may use an explicit wildcard. The command grammar and field semantics are the v1 CLI design baseline and must be implemented consistently with `RADIUS_GROUP_STEERING.md`, OpenAPI and `aaa.proto`. Secrets are always references and are redacted in running-config output. Candidate validation rejects overlapping/ambiguous VLAN matches; no-match has no default-group fallback. Existing sessions retain their pinned group after configuration changes. CoA/Disconnect UDP/3799 is accepted only from the pinned group's authentication endpoint IP using its authentication security reference.
