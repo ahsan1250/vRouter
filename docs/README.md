@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.2.1-draft | Status: Design baseline for review; post-expansion validation pending | Updated: 2026-12-04
+> Version: 0.2.1-draft | Status: Design baseline for review; contract CI configured, first run pending | Updated: 2026-12-04
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
@@ -115,7 +115,7 @@ HARDWARE_ABSTRACTION.md. The 56-core (2 x 28) reference profile remains separate
 
 ### RADIUS group steering (2026-12-04)
 
-The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources are now represented in OpenAPI and protobuf contracts; schema compilation, OpenAPI validation and full cross-document validation remain pending.
+The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources and structured NIC capability reporting are represented in OpenAPI and protobuf contracts. Contract CI is configured; no passing CI run has yet been observed. Full cross-document validation remains pending.
 
 
 ### RADIUS group API contract update (2026-12-04)
@@ -127,3 +127,13 @@ The group service is hosted by the Rust `vrouter-subscriber` control-plane proce
 separate state owner. These are design contracts only. No generated code or source implementation
 was added. OpenAPI parsing, protobuf compilation, breaking-change checks and cross-document
 validation remain pending.
+
+
+### NIC vendor and speed-class baseline (2026-12-04)
+
+The selected hardware envelope is standard PCIe Intel and NVIDIA/Mellanox Ethernet adapters with
+DPDK PMDs at 10G, 25G, 40G, 100G, 200G and 400G port-rate classes. Intel candidates use
+`ixgbe`/`i40e`/`ice`; NVIDIA/Mellanox candidates use `mlx5`. This is a candidate support envelope,
+not a blanket SKU certification. Exact model, firmware, kernel/RDMA driver, PMD, VPP, PCIe width,
+NUMA locality, queues, optics and offloads require a passing qualification record. The hardware
+capability API now exposes structured per-adapter and per-port-rate details.
