@@ -1467,6 +1467,8 @@ components:
             id: {type: string}
             version: {type: string}
             sha256: {type: string, pattern: "^[a-fA-F0-9]{64}$"}
+            signature_key_id: {type: string}
+            signature_valid: {type: boolean}
         support_status:
           type: string
           enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
