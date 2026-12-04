@@ -91,6 +91,7 @@ unvalidated and unsupported adapters are excluded from production dataplane atta
 | Config | Managers | gRPC/UDS | 30 s | No (transaction abort) |
 | Managers | `dp-agent` | gRPC/UDS | 10 s | Idempotent stage/apply |
 | `dp-agent` | VPP | binary API | 5 s | Reconnect + resync |
+| `vrouter-hwprobe` | `vrouter-dp` / `vrouter-hwcap` | VPP binary API | 5 s | Retry bounded; fail closed |
 | Subscriber | RADIUS | UDP/TLS | 3 s per try, 3 tries | Yes, with duplicate detection |
 | Subscriber | PostgreSQL | SQL/TLS | 5 s | Idempotent writes |
 | Log | Broker | Kafka protocol | 5 s | Yes, at-least-once |
@@ -107,6 +108,7 @@ No circular runtime dependency is permitted. The following apparent cycles are r
   on events.
 - `vrouter-telemetry` reads dataplane counters, and the dataplane exports logs to `vrouter-log`; these
   are separate one-way channels.
+- Hardware admission is a bounded **startup-only readiness handshake**, not a steady-state service cycle: host preflight -> VPP starts in management-only mode -> `vrouter-hwcap` returns DPDK facts -> Rust `vrouter-hwprobe` verifies the signed tuple -> one admission result enables qualified ports. The VPP API remains available while forwarding is held; no subscriber packets pass before admission. Timeout or mismatch fails closed, and no runtime manager callback is introduced.
 
 Any proposed cycle must be documented in an ADR with a deadlock analysis and a timeout strategy.
 
