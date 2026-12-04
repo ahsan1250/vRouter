@@ -184,5 +184,3 @@ auth and one accounting endpoint per group, IP-literal endpoints, attachment-sco
 matches, no implicit default group, session pinning, global Filter-ID semantics, and
 auth-endpoint-only CoA/Disconnect authorization. G3 runtime implementation acceptance remains
 separate; this approval does not authorize source implementation.
-engineering evidence gate; Q-40 owner approval does not authorize source implementation.
-
