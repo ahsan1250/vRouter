@@ -74,7 +74,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 - Prior audit snapshot only: OpenAPI 3.1 parsed with 44 paths, 46 unique operations, 29 schemas.
 - Prior audit snapshot only: 75 error codes registered and referenced.
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
-- Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed, and the remaining approvals/engineering evidence are tracked in the closure plan.
+- Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
