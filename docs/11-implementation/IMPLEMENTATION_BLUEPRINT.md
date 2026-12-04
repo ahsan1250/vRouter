@@ -38,6 +38,7 @@ crates/
   vrouter-cli/             CLI binary
   vrouter-hwprobe/         hardware discovery and capabilities
 plugins/
+  vrouter-hwcap/           read-only DPDK ethdev capability API; no packet graph node
   bng-input/               access decap, session classify
   bng-subscriber/          session tables, feature bitmaps
   bng-pba/                 port-block allocation
@@ -56,7 +57,7 @@ docs/                      this documentation set
 
 - Every vRouter control-plane crate/process is Rust. This includes dp-agent, protocol control, subscriber/session managers, RADIUS/DHCP, policy managers, telemetry, logging, API gateway, CLI and hardware orchestration.
 - vrouter-dp, VPP graph nodes and custom packet-processing plugins are C/C++. C is the native VPP integration language; C++ is allowed for selected dataplane modules behind a C-compatible ABI.
-- The packet fast path must never call into Rust control-plane code. All CP-to-DP programming crosses the versioned VPP binary API boundary.
+- The `vrouter-hwcap` VPP plugin is a read-only management/diagnostic API component; it is not a packet graph node and does not configure NICs. Rust `vrouter-hwprobe` owns discovery normalization and support decisions. The packet fast path must never call into Rust control-plane code. All CP-to-DP programming crosses the versioned VPP binary API boundary.
 - TypeScript/React is management UI only; shell/Python are build/test/lab automation only. They are not alternative CP or DP implementation languages.
 
 See ../01-architecture/LANGUAGE_ALLOCATION.md for the authoritative allocation matrix.
