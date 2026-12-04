@@ -141,7 +141,8 @@ message Session {
 
 | File | Contents |
 |---|---|
-| `common.proto` | IDs, timestamps, error, pagination, enums |\n| `aaa.proto` | RadiusGroupService, named groups, auth/accounting endpoints, 802.1Q/QinQ VLAN matches, endpoint test |
+| `common.proto` | IDs, timestamps, error, pagination, enums |
+| `aaa.proto` | RadiusGroupService, named groups, auth/accounting endpoints, 802.1Q/QinQ VLAN matches, endpoint test |
 | `config.proto` | ConfigService, candidate, commit, validation |
 | `subscriber.proto` | SubscriberService, session, PPPoE/IPoE, pools |
 | `routing.proto` | RoutingService, routes, BGP/OSPF/IS-IS/BFD, VRF |
