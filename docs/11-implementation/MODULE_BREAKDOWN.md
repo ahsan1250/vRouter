@@ -26,7 +26,16 @@ LOC values are rough planning estimates, not commitments. Owners are roles, not 
 | `vrouter-log` | Ring drain, normalize, broker abstraction, ClickHouse, chain | common | 10,000 | Compliance |
 | `vrouter-api` | REST/OpenAPI, gRPC, WebSocket, OIDC, RBAC | all | 12,000 | Management |
 | `vrouter-cli` | Parser, registry, modes, renderer | api | 8,000 | Management |
-| `vrouter-hwprobe` | CPU/NUMA/NIC discovery, hwcaps | common | 3,000 | Platform |
+| `vrouter-hwprobe` | Rust read-only CPU/NUMA/PCI/NIC discovery, exact support-matrix matching, versioned hwcaps snapshots | common, VPP API client | 3,000 | Platform |
+
+### Hardware capability plugin (C; VPP process, not packet path)
+
+| Module | Responsibility | Owner |
+|---|---|---|
+| `vrouter-hwcap` | Read-only DPDK ethdev/device-info/link/queue/offload queries exposed through a versioned VPP binary API; no packet graph node and no device configuration | Dataplane/Platform |
+
+The plugin must not perform filesystem, support-matrix or policy work. Rust remains the only owner of
+inventory normalization, qualification status, snapshot publication and startup enforcement.
 
 ## 2. Dataplane plugins (C)
 
