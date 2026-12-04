@@ -1450,9 +1450,12 @@ components:
         probe_version: {type: string}
         generated_at: {type: string, format: date-time}
         inventory_generation: {type: integer, format: int64, minimum: 0}
-        platform: {type: object, additionalProperties: true}
-        cpu: {type: object, additionalProperties: true}
-        memory: {type: object, additionalProperties: true}
+        platform: {$ref: "#/components/schemas/PlatformIdentity"}
+        cpu: {$ref: "#/components/schemas/CpuTopology"}
+        memory: {$ref: "#/components/schemas/MemoryTopology"}
+        storage:
+          type: array
+          items: {$ref: "#/components/schemas/StorageCapability"}
         nics:
           type: array
           description: Legacy human-readable adapter strings; nic_capabilities is authoritative.
@@ -1478,6 +1481,74 @@ components:
         discovery_errors:
           type: array
           items: {type: string}
+    PlatformIdentity:
+      type: object
+      properties:
+        vendor: {type: string}
+        product_name: {type: string}
+        product_sku: {type: string}
+        bios_version: {type: string}
+        board_name: {type: string}
+        chassis_name: {type: string}
+    CpuSocket:
+      type: object
+      properties:
+        socket_id: {type: integer, minimum: 0}
+        model: {type: string}
+        microcode: {type: string}
+        physical_cores: {type: integer, minimum: 0}
+        logical_cpus: {type: integer, minimum: 0}
+        numa_nodes: {type: array, items: {type: integer, minimum: 0}}
+        core_ids: {type: array, items: {type: integer, minimum: 0}}
+    NumaNodeCapability:
+      type: object
+      properties:
+        node_id: {type: integer, minimum: 0}
+        cpu_ids: {type: array, items: {type: integer, minimum: 0}}
+        memory_bytes: {type: integer, format: int64, minimum: 0}
+        hugepages_1g_total: {type: integer, format: int64, minimum: 0}
+        hugepages_1g_free: {type: integer, format: int64, minimum: 0}
+        hugepages_2m_total: {type: integer, format: int64, minimum: 0}
+        hugepages_2m_free: {type: integer, format: int64, minimum: 0}
+    CpuTopology:
+      type: object
+      properties:
+        architecture: {type: string}
+        model: {type: string}
+        microcode: {type: string}
+        socket_count: {type: integer, minimum: 0}
+        physical_cores: {type: integer, minimum: 0}
+        logical_cpus: {type: integer, minimum: 0}
+        threads_per_core: {type: integer, minimum: 0}
+        sockets: {type: array, items: {$ref: "#/components/schemas/CpuSocket"}}
+        numa_nodes: {type: array, items: {$ref: "#/components/schemas/NumaNodeCapability"}}
+        cpu_flags: {type: array, items: {type: string}}
+    NumaMemory:
+      type: object
+      properties:
+        node_id: {type: integer, minimum: 0}
+        memory_bytes: {type: integer, format: int64, minimum: 0}
+        dimm_count: {type: integer, minimum: 0}
+        memory_channels: {type: integer, minimum: 0}
+    MemoryTopology:
+      type: object
+      properties:
+        total_bytes: {type: integer, format: int64, minimum: 0}
+        total_gb: {type: number, minimum: 0}
+        ecc: {type: boolean}
+        dimm_count: {type: integer, minimum: 0}
+        channels_per_socket: {type: integer, minimum: 0}
+        dimm_population: {type: string}
+        numa_nodes: {type: array, items: {$ref: "#/components/schemas/NumaMemory"}}
+    StorageCapability:
+      type: object
+      properties:
+        device: {type: string}
+        model: {type: string}
+        size_bytes: {type: integer, format: int64, minimum: 0}
+        size_gb: {type: number, minimum: 0}
+        media_type: {type: string}
+        numa_node: {type: integer, minimum: 0}
     NicCapability:
       type: object
       required: [vendor, model, pci_bdf, port_count, supported_port_speeds_gbps, dpdk_pmd, binding_mode, support_status]
