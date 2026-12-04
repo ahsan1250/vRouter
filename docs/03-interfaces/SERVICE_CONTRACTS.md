@@ -51,7 +51,9 @@ another service's state only through its API, never through its database or memo
 | Health | `ready` when pools loaded and checkpoint reconciled |
 | Metrics | sessions, setup/teardown rate, auth failures, pool utilization |
 
-### 3.1 RADIUS group service contract (same subscriber-service owner)\n\nThe gRPC surface is `RadiusGroupService` in `protobuf/aaa.proto`. It is hosted by the Rust `vrouter-subscriber` process; it is not a separate state owner. Create/update/delete modify candidate configuration and are subject to global candidate validation and commit. VLAN-match collisions are rejected before commit. Reads never return secret material.
+### 3.1 RADIUS group service contract (same subscriber-service owner)
+
+The gRPC surface is `RadiusGroupService` in `protobuf/aaa.proto`. It is hosted by the Rust `vrouter-subscriber` process; it is not a separate state owner. Create/update/delete modify candidate configuration and are subject to global candidate validation and commit. VLAN-match collisions are rejected before commit. Reads never return secret material.
 
 ## 4. Policy Service
 
