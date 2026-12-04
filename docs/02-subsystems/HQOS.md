@@ -1,7 +1,7 @@
 # HQoS (Hierarchical QoS)
 
 > Document ID: VROUTER-SS-QOS-002 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Purpose
 
@@ -158,3 +158,6 @@ four classes, budget 100K UP bindings, 100K DOWN bindings and up to 400K DOWN cl
 separately approved ingress queues. Share immutable profile/class metadata where possible; keep
 mutable token buckets, queues and counters direction-local. Apply CoA as one atomic generation across
 both directions. See `QOS.md` and `RADIUS_FILTER_ID_POLICY_MODEL.md`.
+
+
+Policy conflict resolution, direction-specific precedence and the ASN-class fallback model are described in `POLICY_PRECEDENCE.md` (proposed; Q-39 open).
