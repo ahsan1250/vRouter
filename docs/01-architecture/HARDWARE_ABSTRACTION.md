@@ -20,7 +20,7 @@ Unsupported combinations fail closed with a clear error rather than degrading si
   "probe_version": "not-yet-implemented",
   "generated_at": "2026-12-04T00:00:00Z",
   "inventory_generation": 0,
-  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "signature_key_id": "not-configured", "signature_valid": false},
+  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft", "generation": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "signature_key_id": "not-configured", "signature_valid": false},
   "platform": {"vendor": "Dell", "model": "PowerEdge R640", "bios": "x.y.z"},
   "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "socket_count": 2, "physical_cores": 56, "physical_cores_per_socket": 28, "logical_cpus": 56, "threads": 56, "threads_per_core": 1,
           "numa_nodes": [{"node_id": 0, "cpu_ids": [], "memory_bytes": 68719476736}, {"node_id": 1, "cpu_ids": [], "memory_bytes": 68719476736}], "base_mhz": 2700, "flags": ["avx2", "avx512f"],
