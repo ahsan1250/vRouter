@@ -156,13 +156,18 @@ hwcap_api_hookup(vlib_main_t *vm)
     foreach_vl_msg_name_crc_hwcap;
 #undef _
 
+#define foreach_hwcap_api_msg                                                \
+    _(HWCAP_DUMP, hwcap_dump)                                                    \
+    _(HWCAP_DETAILS, hwcap_details)                                              \
+    _(HWCAP_DUMP_REPLY, hwcap_dump_reply)
 #define _(N, n)                                                                \
     vl_msg_api_set_handlers(VL_API_##N + hwcap_msg_id_base, #n,                \
                             vl_api_##n##_t_handler, vl_noop_handler,           \
                             vl_api_##n##_t_endian, vl_api_##n##_t_print,       \
                             sizeof(vl_api_##n##_t), 1);
-    foreach_vl_msg_name_crc_hwcap;
+    foreach_hwcap_api_msg;
 #undef _
+#undef foreach_hwcap_api_msg
 
     return 0;
 }
