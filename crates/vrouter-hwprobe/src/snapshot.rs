@@ -4,6 +4,7 @@ use serde_json::{json, Value};
 use std::{fs, io::Write, path::Path};
 
 use crate::discovery::HostInventory;
+use crate::matrix::MatrixMetadata;
 
 pub fn next_generation(path: &Path) -> u64 {
     fs::read(path).ok()
@@ -12,8 +13,7 @@ pub fn next_generation(path: &Path) -> u64 {
         .unwrap_or(0).saturating_add(1)
 }
 
-pub fn build_host_snapshot(host: HostInventory, generation: u64) -> Value {
-    let digest = hex_zero_digest();
+pub fn build_host_snapshot(host: HostInventory, generation: u64, matrix: MatrixMetadata) -> Value {
     let overall_status = "unvalidated";
     json!({
         "schema_version": "vrouter.hwcaps/v1",
@@ -27,20 +27,12 @@ pub fn build_host_snapshot(host: HostInventory, generation: u64) -> Value {
         "storage": host.storage,
         "nics": host.nics.iter().map(|nic| format!("{} ({})", nic["model"].as_str().unwrap_or("unknown"), nic["pci_bdf"].as_str().unwrap_or("unknown"))).collect::<Vec<_>>(),
         "nic_capabilities": host.nics,
-        "support_matrix": {
-            "id": "not-installed",
-            "version": "0.0.0",
-            "sha256": digest,
-            "signature_key_id": "not-installed",
-            "signature_valid": false
-        },
+        "support_matrix": matrix.as_json(),
         "support_status": overall_status,
         "support_reasons": ["Host-only inventory is not production NIC qualification. No signed support matrix and VPP runtime facts were provided."],
         "discovery_errors": host.discovery_errors
     })
 }
-
-fn hex_zero_digest() -> String { "0".repeat(64) }
 
 pub fn validate_snapshot(schema: &Value, snapshot: &Value) -> Result<()> {
     let validator = jsonschema::validator_for(schema).context("compile hwcaps JSON Schema")?;
@@ -77,7 +69,7 @@ mod tests {
             platform: json!({}), cpu: json!({}), memory: json!({}), hugepages: json!({}),
             storage: vec![], nics: vec![], discovery_errors: vec![],
         };
-        let value = build_host_snapshot(host, 1);
+        let value = build_host_snapshot(host, 1, MatrixMetadata::not_installed());
         assert_eq!(value["support_status"], "unvalidated");
         assert_eq!(value["support_matrix"]["signature_valid"], false);
     }
