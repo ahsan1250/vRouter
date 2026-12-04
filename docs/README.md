@@ -111,3 +111,8 @@ Confirmed: 2 CPU sockets x 14 physical cores per socket = 28 physical cores tota
 the topology portion of Q-31 only. Exact CPU SKU, RAM/DIMM population, SMT policy, BIOS NUMA mode
 and NIC/PCIe-to-socket mapping remain open. See CPU_BUDGET.md, NUMA_DESIGN.md and
 HARDWARE_ABSTRACTION.md. The 56-core (2 x 28) reference profile remains separate.
+
+
+### RADIUS group steering (2026-12-04)
+
+The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). API resource additions are proposed; OpenAPI/protobuf schema changes and full cross-document validation remain pending.
