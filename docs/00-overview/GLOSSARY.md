@@ -59,3 +59,8 @@
 | api.<svc>.<method> | API operation ID | api.subscriber.disconnect |
 | <domain>.<entity>.<action> | Event name | subscriber.session.activated |
 | cfg.<domain>.<object> | Configuration object | cfg.qos.policy |
+
+| RADIUS group | Named AAA steering object containing authentication endpoint, accounting endpoint and access VLAN match definitions | `group1` |
+| RADIUS group resolver | Rust control-plane function selecting one group from ingress attachment and 802.1Q/QinQ tags before authentication | VLAN 100 -> group1 |
+| 802.1Q match | Access VLAN selector using attachment/interface and one VLAN tag | VLAN 100-110 |
+| QinQ match | Access VLAN selector using attachment/interface, outer S-VLAN and inner C-VLAN | S-VLAN 200 / C-VLAN 10-30 |
