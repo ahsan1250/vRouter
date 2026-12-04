@@ -100,7 +100,7 @@ Top-level required fields:
 - CPU package/socket/core/thread/NUMA topology and CPU flags.
 - Memory total, NUMA-local memory and DIMM population where safely discoverable.
 - NIC adapter records and physical port records.
-- Support-matrix ID, version and SHA-256 digest.
+- Support-matrix ID, version, SHA-256 digest, signature key ID and signature-verification result.
 - Overall support status plus machine-readable reasons.
 
 Each NIC adapter record contains:
@@ -129,7 +129,7 @@ specific PCI ID to supported.
 
 ## 5. Support decision algorithm
 
-The matrix match key is exact and versioned:
+The production support matrix is a separately signed release artifact. Its signing public key is pinned in the trusted system image; the verifier rejects unknown key IDs, invalid signatures, rollback to a revoked matrix version and digest mismatch. The repository candidate YAML is not trusted for attach decisions. The matrix match key is exact and versioned:
 
 `vendor_id + device_id + subsystem_vendor_id + subsystem_device_id + SKU + firmware/NVM +
 kernel/RDMA driver + PMD/DPDK + VPP + host/PCIe constraints + port mode`.
@@ -246,6 +246,7 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 
 - [Hardware Abstraction](HARDWARE_ABSTRACTION.md)
 - [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md)
+- [Machine-readable candidate inventory](nic-candidate-matrix.yaml)
 - [OpenAPI](../03-interfaces/openapi/vrouter-v1.yaml)
 - [Protobuf system contract](../03-interfaces/protobuf/system.proto)
 - [Acceptance Gates](../11-implementation/ACCEPTANCE_GATES.md)
