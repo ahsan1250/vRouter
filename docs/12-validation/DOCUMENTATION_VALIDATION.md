@@ -167,7 +167,8 @@ checks. It compares against the pre-expansion baseline
 attempts failed before reaching validation steps because checkout initialized a SHA-1 local Git
 repository while this repository serves SHA-256 objects (`mismatched algorithms: client sha1;
 server sha256`). The workflow now sets `init.defaultObjectFormat=sha256` through an explicit
-`GIT_CONFIG_GLOBAL` path before checkout. A subsequent run is queued; its result must be inspected
+`GIT_CONFIG_GLOBAL` path before checkout. The latest corrected workflow run is currently in progress: `47243474630` (commit
+`178e245a2489264992a65b9e16b167f2c2db33618439a6ac99c04bce70753338`). Its result must be inspected
 before OpenAPI validation, `protoc` compilation or compatibility checks can be marked passed. The
 failure is an Actions checkout/bootstrap issue, not a schema-validation result. No source code, generated stubs, service
 implementation or runtime tests were added.
