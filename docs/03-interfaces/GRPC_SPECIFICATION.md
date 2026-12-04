@@ -136,7 +136,7 @@ message Session {
 - Unknown enum values are handled as `UNSPECIFIED` with a log.
 - Proto files are the source of truth for internal contracts.
 
-## 7. Proto files
+## 7. Key proto files
 
 | File | Contents |
 |---|---|
