@@ -22,12 +22,19 @@ pub struct VppApiClient {
 
 impl VppApiClient {
     pub fn new(bridge: impl Into<PathBuf>, socket: impl Into<PathBuf>, timeout: Duration) -> Self {
-        Self { bridge: bridge.into(), socket: socket.into(), timeout }
+        Self {
+            bridge: bridge.into(),
+            socket: socket.into(),
+            timeout,
+        }
     }
 
     pub fn dump_hardware(&self) -> Result<Value> {
         if !self.bridge.is_file() {
-            bail!("VPP API bridge executable is missing: {}", self.bridge.display());
+            bail!(
+                "VPP API bridge executable is missing: {}",
+                self.bridge.display()
+            );
         }
         if !Path::new(&self.socket).exists() {
             bail!("VPP API socket is unavailable: {}", self.socket.display());
@@ -46,8 +53,10 @@ impl VppApiClient {
         let mut stderr = child.stderr.take().context("capture VPP bridge stderr")?;
         // Bound both pipes: a faulty or compromised bridge must not exhaust the
         // control-plane process by emitting unbounded data.
-        let stdout_reader = thread::spawn(move || read_limited(&mut stdout, MAX_RUNTIME_JSON_BYTES));
-        let stderr_reader = thread::spawn(move || read_limited(&mut stderr, MAX_BRIDGE_STDERR_BYTES));
+        let stdout_reader =
+            thread::spawn(move || read_limited(&mut stdout, MAX_RUNTIME_JSON_BYTES));
+        let stderr_reader =
+            thread::spawn(move || read_limited(&mut stderr, MAX_BRIDGE_STDERR_BYTES));
 
         let deadline = Instant::now() + self.timeout.max(Duration::from_millis(1));
         let status = loop {
@@ -58,7 +67,8 @@ impl VppApiClient {
                 let _ = child.kill();
                 let _ = child.wait();
                 let _ = stdout_reader.join();
-                let (_, error_bytes, _) = stderr_reader.join()
+                let (_, error_bytes, _) = stderr_reader
+                    .join()
                     .unwrap_or_else(|_| (Ok(0), Vec::new(), false));
                 bail!(
                     "VPP binary API request timed out after {:?}: {}",
@@ -69,14 +79,19 @@ impl VppApiClient {
             thread::sleep(Duration::from_millis(20));
         };
 
-        let (stdout_result, stdout_bytes, stdout_truncated) = stdout_reader.join()
+        let (stdout_result, stdout_bytes, stdout_truncated) = stdout_reader
+            .join()
             .map_err(|_| anyhow::anyhow!("VPP bridge stdout reader panicked"))?;
-        let (stderr_result, stderr_bytes, _) = stderr_reader.join()
+        let (stderr_result, stderr_bytes, _) = stderr_reader
+            .join()
             .map_err(|_| anyhow::anyhow!("VPP bridge stderr reader panicked"))?;
         stdout_result.context("read VPP bridge stdout")?;
         stderr_result.context("read VPP bridge stderr")?;
         if stdout_truncated {
-            bail!("VPP bridge runtime inventory exceeds the {} byte limit", MAX_RUNTIME_JSON_BYTES);
+            bail!(
+                "VPP bridge runtime inventory exceeds the {} byte limit",
+                MAX_RUNTIME_JSON_BYTES
+            );
         }
         if !status.success() {
             bail!(
@@ -110,22 +125,32 @@ fn validate_runtime_inventory(runtime: &Value) -> Result<()> {
         bail!("VPP bridge returned an unsupported runtime inventory schema");
     }
     for field in ["kernel_release", "vpp_version"] {
-        if runtime.get(field).and_then(Value::as_str).is_none_or(str::is_empty) {
+        if runtime
+            .get(field)
+            .and_then(Value::as_str)
+            .is_none_or(str::is_empty)
+        {
             bail!("VPP bridge returned an empty or missing {field}");
         }
     }
-    let ports = runtime.get("ports").and_then(Value::as_array)
+    let ports = runtime
+        .get("ports")
+        .and_then(Value::as_array)
         .context("VPP bridge returned no ports array")?;
     let mut port_ids = std::collections::BTreeSet::new();
     let mut bdfs = std::collections::BTreeSet::new();
     for port in ports {
-        let id = port.get("port_id").and_then(Value::as_u64)
+        let id = port
+            .get("port_id")
+            .and_then(Value::as_u64)
             .context("VPP runtime port has no valid port_id")?;
         if !port_ids.insert(id) {
             bail!("VPP runtime inventory contains duplicate DPDK port_id {id}");
         }
         if port.get("pci_bdf_known").and_then(Value::as_bool) == Some(true) {
-            let bdf = port.get("pci_bdf").and_then(Value::as_str)
+            let bdf = port
+                .get("pci_bdf")
+                .and_then(Value::as_str)
                 .context("VPP runtime marks PCI BDF known but omits pci_bdf")?;
             if !valid_pci_bdf(bdf) {
                 bail!("VPP runtime reports a non-canonical PCI BDF: {bdf}");
@@ -139,10 +164,19 @@ fn validate_runtime_inventory(runtime: &Value) -> Result<()> {
 }
 
 fn valid_pci_bdf(value: &str) -> bool {
-    let Some((domain, rest)) = value.split_once(':') else { return false; };
-    let Some((bus, rest)) = rest.split_once(':') else { return false; };
-    let Some((device, function)) = rest.split_once('.') else { return false; };
-    domain.len() == 4 && bus.len() == 2 && device.len() == 2 && function.len() == 1
+    let Some((domain, rest)) = value.split_once(':') else {
+        return false;
+    };
+    let Some((bus, rest)) = rest.split_once(':') else {
+        return false;
+    };
+    let Some((device, function)) = rest.split_once('.') else {
+        return false;
+    };
+    domain.len() == 4
+        && bus.len() == 2
+        && device.len() == 2
+        && function.len() == 1
         && domain.bytes().all(|b| b.is_ascii_hexdigit())
         && bus.bytes().all(|b| b.is_ascii_hexdigit())
         && device.bytes().all(|b| b.is_ascii_hexdigit())
@@ -181,7 +215,10 @@ mod tests {
         assert!(validate_runtime_inventory(&valid).is_ok());
 
         let mut duplicate = valid.clone();
-        duplicate["ports"].as_array_mut().unwrap().push(valid["ports"][0].clone());
+        duplicate["ports"]
+            .as_array_mut()
+            .unwrap()
+            .push(valid["ports"][0].clone());
         assert!(validate_runtime_inventory(&duplicate).is_err());
 
         let mut malformed = valid;

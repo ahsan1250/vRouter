@@ -165,7 +165,10 @@ pub fn reconcile(
     blocked.sort_by(|a, b| a["pci_bdf"].as_str().cmp(&b["pci_bdf"].as_str()));
     let all_admitted = admitted.len() == required.len() && blocked.is_empty();
     output["generated_at"] = json!(chrono::Utc::now().to_rfc3339());
-    let prior_generation = host.get("inventory_generation").and_then(Value::as_u64).unwrap_or(0);
+    let prior_generation = host
+        .get("inventory_generation")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
     output["inventory_generation"] = json!(prior_generation.saturating_add(1));
     output["runtime_inventory"] = runtime.clone();
     output["admission"] = json!({
