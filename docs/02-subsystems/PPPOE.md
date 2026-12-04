@@ -232,3 +232,8 @@ Order:
 - `../04-dataplane/SESSION_LOOKUP.md`
 - `../03-interfaces/protobuf/subscriber.proto`
 - `../10-decisions/ADR-0007.md`, `ADR-0008.md`
+
+
+## RADIUS group selection for PPPoE
+
+Before sending Access-Request, the subscriber service resolves the PPPoE session's trusted access interface and received VLAN stack against the configured named RADIUS groups. The match supports single-tag 802.1Q and QinQ outer-S/inner-C VLAN tuples. Exactly one group must match; no match or ambiguous configuration fails closed. The selected group supplies auth IP/port and is pinned in the session so Accounting Start/Interim/Stop use its accounting IP/port. See `RADIUS_GROUP_STEERING.md`.
