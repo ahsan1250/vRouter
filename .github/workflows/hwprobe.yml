@@ -8,6 +8,7 @@ on:
       - "crates/vrouter-hwprobe/**"
       - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
       - "docs/12-validation/DOCUMENTATION_VALIDATION.md"
+      - "docs/12-validation/DECISION_CLOSURE_PLAN.md"
       - "docs/README.md"
       - "docs/01-architecture/hwcaps-v1.schema.json"
       - "docs/01-architecture/support-matrix-v1.schema.json"
