@@ -136,3 +136,20 @@ The DPI returns per-object errors so a manager can report the exact failing obje
 | `GetPinnedAccountingEndpoint` | session ID | original group's accounting endpoint for Start/Interim/Stop |
 
 These are Rust control-plane operations. No RADIUS lookup, VLAN matching or database call is permitted in the packet fast path.
+
+
+## 10. RADIUS group management service
+
+The named-group management contract is exposed by `RadiusGroupService` in
+`protobuf/aaa.proto`, hosted inside the Rust `vrouter-subscriber` process. Its methods are
+`List`, `Get`, `Create`, `Update`, `Delete` and `TestEndpoint`.
+
+- Create/update/delete operate on candidate configuration and carry generation checks where applicable.
+- The resolver validates attachment-scoped 802.1Q and QinQ selectors globally; ambiguous overlaps
+  reject validation/commit rather than selecting an arbitrary group.
+- Group selection occurs before Access-Request using trusted ingress metadata.
+- A successful session pins group ID/name, configuration generation and selected endpoint identity.
+  Accounting Start/Interim/Stop uses the pinned accounting endpoint even after later config changes.
+- Endpoint tests are diagnostics only; they do not authenticate subscribers.
+- The API exposes secret-manager references or TLS profile references, never secret material.
+- No RADIUS transaction, VLAN group selection, DB lookup or secret resolution runs in the packet fast path.
