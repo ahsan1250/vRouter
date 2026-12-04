@@ -130,6 +130,9 @@ REST query names and protobuf field names are not always identical. The mapping 
 | `radius_group` | `radius_group` | `string` | Pinned RADIUS group name |
 | `client_mac` | `client_mac` | `string` | Client MAC address |
 
+`access_type` is a string rather than an enum so a new access type does not require a protobuf enum
+change; the REST contract currently restricts it to `pppoe` and `ipoe`.
+
 Only `dual_stack=true` is supported as a filter. `false` and an omitted parameter both mean "no
 filter"; there is no single-stack-only request in v1. The proto field remains a plain `bool` because
 changing it to `optional bool` changes cardinality from implicit to explicit presence and fails
