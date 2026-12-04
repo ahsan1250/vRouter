@@ -134,3 +134,26 @@ duplicate document IDs, README document counts, OpenAPI/protobuf consistency, ca
 traceability, and cross-document CPU/QoS/ASN/firewall policy checks, including POLICY_PRECEDENCE.md and Q-39, remain pending. Earlier
 zero-error/count results describe the prior audit snapshot only. No source code, implementation or
 benchmark evidence was changed.
+
+
+## 5.5 RADIUS group API/protobuf contract expansion (2026-12-04)
+
+The named RADIUS group and VLAN steering model has been added to the machine-readable interface
+contracts:
+
+- OpenAPI: list/get/create/update/delete and endpoint-test operations under `/aaa/radius-groups`;
+  schemas cover auth/accounting endpoints, independent security references, transaction settings,
+  attachment-scoped 802.1Q/QinQ selectors and diagnostic results.
+- Protobuf: new `protobuf/aaa.proto` defines `RadiusGroupService`, typed endpoint/security
+  messages, VLAN match oneofs, CRUD requests and endpoint diagnostics.
+- Subscriber session contract: pinned RADIUS group name, ID and configuration generation are
+  exposed in REST and protobuf session models.
+- API catalog, REST specification, gRPC specification, service ownership and internal API
+  documentation have been aligned.
+
+**Validation has not yet been run for these changes.** The earlier 13/13 protobuf compile and
+44-path/46-operation OpenAPI parse results describe the pre-expansion snapshot only. The new
+`aaa.proto` Timestamp import, all protobuf imports, OpenAPI 3.1 schema validity, duplicate
+operation IDs, references, API catalog parity and cross-document links must be checked before
+marking this expansion validated. No source code, generated stubs, service implementation or
+runtime tests were added.
