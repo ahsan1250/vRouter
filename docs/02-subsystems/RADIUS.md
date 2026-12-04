@@ -160,3 +160,18 @@ sequenceDiagram
 - `../07-compliance/CGNAT_LOGGING.md`
 - `../03-interfaces/protobuf/subscriber.proto`
 - `../10-decisions/ADR-0007.md`
+
+---
+
+## 12. Filter-Id directional policy contract
+
+RADIUS Filter-Id (Attribute 11) is a named subscriber profile selector. The profile registry maps it
+to a bundle with explicit UP and DOWN QoS policy references and optional subscriber security policy.
+Example: `FIBER-100M` -> `FIBER-100M-UP` (subscriber ingress/upload policing) and
+`FIBER-100M-DOWN` (subscriber egress/download shaping and HQoS). It is not a free-form rate string.
+
+The initial model requires one unambiguous authoritative Filter-Id per session. Missing, unknown,
+duplicate or conflicting values follow explicit authentication policy; never silently assign unlimited
+service. Resolve names to immutable handles at session activation. CoA stages both directions and
+swaps one generation atomically; on failure retain old policy and NAK. See
+`RADIUS_FILTER_ID_POLICY_MODEL.md`.
