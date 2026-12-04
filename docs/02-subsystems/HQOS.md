@@ -143,3 +143,18 @@ Packet buffers dominate memory and are budgeted in `../05-performance/MEMORY_BUD
 - `../04-dataplane/QUEUE_DESIGN.md`
 - `../05-performance/MEMORY_BUDGET.md`
 - `../10-decisions/ADR-0011.md`
+
+---
+
+## 13. Bidirectional subscriber policy
+
+The hierarchy is subscriber-directional. UP receives per-subscriber ingress classification and policing;
+DOWN receives per-subscriber egress shaping and hierarchical scheduling. Ingress policing is not
+equivalent to shaping: a policer drops/remarks excess traffic, while a shaper queues and delays it.
+Do not claim ingress HQoS queueing unless the selected implementation supports and benchmarks it.
+
+Filter-Id maps to a bundle with independent UP and DOWN policy references. For 100K subscribers and
+four classes, budget 100K UP bindings, 100K DOWN bindings and up to 400K DOWN class queues, plus any
+separately approved ingress queues. Share immutable profile/class metadata where possible; keep
+mutable token buckets, queues and counters direction-local. Apply CoA as one atomic generation across
+both directions. See `QOS.md` and `RADIUS_FILTER_ID_POLICY_MODEL.md`.
