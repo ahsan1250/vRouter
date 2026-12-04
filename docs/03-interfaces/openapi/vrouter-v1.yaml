@@ -1451,6 +1451,11 @@ components:
         memory: {type: object, additionalProperties: true}
         nics:
           type: array
+          description: Legacy human-readable adapter strings; use nic_capabilities for structured support data.
+          items: {type: string}
+        nic_capabilities:
+          type: array
+          description: Authoritative structured per-adapter capability and qualification records.
           items: {$ref: "#/components/schemas/NicCapability"}
         support_status:
           type: string
