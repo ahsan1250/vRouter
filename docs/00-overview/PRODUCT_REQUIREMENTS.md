@@ -12,7 +12,7 @@ Requirements use MUST / SHOULD / MAY. Acceptance criteria are verifiable by the 
 
 | ID | Requirement | Priority | Acceptance criterion |
 |---|---|---|---|
-| FR-001 | Forward IPv4 and IPv6 at line rate on supported 100G NICs | MUST | Benchmark matrix passes on approved hardware |
+| FR-001 | Forward IPv4 and IPv6 at line rate on qualified Intel and NVIDIA/Mellanox DPDK Ethernet adapters | MUST | Benchmark matrix passes on the exact approved NIC/SKU/port-rate combination |\n| FR-008 | Support standard PCIe Intel and NVIDIA/Mellanox DPDK NIC port-rate classes of 10G, 25G, 40G, 100G, 200G and 400G | MUST | Hardware probe reports exact model, negotiated speed, PMD, driver mode and qualification status; each SKU/firmware/PCIe/NUMA combination passes hardware qualification before being marked supported |
 | FR-002 | Support VLAN (802.1Q) and QinQ (802.1ad) access | MUST | Tagged and double-tagged frames forwarded with correct rewrite |
 | FR-003 | Support jumbo frames up to 9000 bytes on configured interfaces | MUST | 9000-byte traffic forwards without fragmentation or drop |
 | FR-004 | Use RSS to distribute flows across workers | MUST | Per-queue counters show balanced distribution for IMIX |
