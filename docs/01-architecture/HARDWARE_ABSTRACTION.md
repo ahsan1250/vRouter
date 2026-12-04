@@ -119,7 +119,9 @@ ConnectX families including 400G-capable adapters. The precise model, PCI device
 kernel/RDMA driver, DPDK version, VPP version, queue/RSS limits, optics and offload set must be
 recorded for each qualified combination.
 
-The performance reference profile currently names DPDK 24.11; that older pin is not evidence that it supports the E830 or ConnectX-7/8 candidates described here. In particular, the DPDK 25.11 ICE/MLX5 documentation is the current reference for the 200G/400G candidate families. Select a VPP/DPDK-compatible release pair and pin it per support-matrix row before qualification.\n\nA row becomes **supported** only after section 10 qualification passes and its evidence is attached.
+The performance reference profile currently names DPDK 24.11; that older pin is not evidence that it supports the E830 or ConnectX-7/8 candidates described here. In particular, the DPDK 25.11 ICE/MLX5 documentation is the current reference for the 200G/400G candidate families. Select a VPP/DPDK-compatible release pair and pin it per support-matrix row before qualification.
+
+A row becomes **supported** only after section 10 qualification passes and its evidence is attached.
 Until then it remains `candidate` or `unvalidated`. A NIC outside the two vendor families is
 unsupported by the default product matrix unless Platform explicitly approves and audits an
 experimental override.
