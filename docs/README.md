@@ -115,7 +115,7 @@ HARDWARE_ABSTRACTION.md. The 56-core (2 x 28) reference profile remains separate
 
 ### RADIUS group steering (2026-12-04)
 
-The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources and structured NIC capability reporting are represented in OpenAPI and protobuf contracts. Contract CI run 47243792336 passed for the previous contract revision; the expanded NIC per-port contract is awaiting a fresh CI validation. Full cross-document validation remains pending.
+The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources and structured NIC capability reporting are represented in OpenAPI and protobuf contracts. Contract CI run 47243792336 passed for the previous contract revision; the expanded NIC per-port, CPU/NUMA and hardware event contracts passed CI run 47246677909. Full cross-document validation remains pending.
 
 
 ### RADIUS group API contract update (2026-12-04)
