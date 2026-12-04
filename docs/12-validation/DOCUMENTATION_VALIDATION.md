@@ -163,11 +163,13 @@ validation, compile all 14 protobuf files, Buf lint, protobuf breaking checks an
 checks. It compares against the pre-expansion baseline
 `430438f64537ec3541dcfeaed7b3bd2dcc51dca30fa6cc2bddc32c9cb94d67e9` and the current push/PR base.
 
-**CI execution status: pending.** GitHub reports the workflow as active but has returned zero workflow
-runs and zero check-runs for the attempted push/PR triggers. Do not claim OpenAPI validation,
-`protoc` compilation or compatibility checks passed until an authorized Actions run completes green.
-If repository policy suppresses app-originated events, a maintainer must manually dispatch the
-workflow from GitHub Actions and attach its run URL here. No source code, generated stubs, service
+**CI execution status: not yet passed.** Initial GitHub Actions runs were created, but the first
+attempts failed before reaching validation steps because checkout initialized a SHA-1 local Git
+repository while this repository serves SHA-256 objects (`mismatched algorithms: client sha1;
+server sha256`). The workflow now sets `init.defaultObjectFormat=sha256` through an explicit
+`GIT_CONFIG_GLOBAL` path before checkout. A subsequent run is queued; its result must be inspected
+before OpenAPI validation, `protoc` compilation or compatibility checks can be marked passed. The
+failure is an Actions checkout/bootstrap issue, not a schema-validation result. No source code, generated stubs, service
 implementation or runtime tests were added.
 
 ## 5.6 Owner decisions and qualification boundaries (2026-12-04)
