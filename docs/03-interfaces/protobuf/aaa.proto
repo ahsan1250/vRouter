@@ -101,7 +101,7 @@ message CreateRadiusGroupRequest {
 }
 
 message CreateRadiusGroupResponse {
-  RadiusGroupConfig group = 1;
+  RadiusGroup group = 1;
   uint64 candidate_generation = 2;
 }
 
@@ -112,7 +112,7 @@ message UpdateRadiusGroupRequest {
 }
 
 message UpdateRadiusGroupResponse {
-  RadiusGroupConfig group = 1;
+  RadiusGroup group = 1;
   uint64 candidate_generation = 2;
 }
 
