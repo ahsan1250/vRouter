@@ -151,9 +151,15 @@ contracts:
 - API catalog, REST specification, gRPC specification, service ownership and internal API
   documentation have been aligned.
 
-**Validation has not yet been run for these changes.** The earlier 13/13 protobuf compile and
-44-path/46-operation OpenAPI parse results describe the pre-expansion snapshot only. The new
-`aaa.proto` Timestamp import, all protobuf imports, OpenAPI 3.1 schema validity, duplicate
-operation IDs, references, API catalog parity and cross-document links must be checked before
-marking this expansion validated. No source code, generated stubs, service implementation or
-runtime tests were added.
+**Only limited static structural checks have been run; formal validation is still pending.** The
+post-edit text scan found 47 OpenAPI paths, 52 operations, 42 schema definitions, 52 unique
+operation IDs and no unresolved component-schema references. The new `aaa.proto` has balanced
+message braces, no duplicate declarations, and all six RPC request/response type names resolve.
+These checks do not parse YAML or compile Protocol Buffers. The earlier 13/13 protobuf compile and
+44-path/46-operation OpenAPI parse results describe the pre-expansion snapshot only.
+
+Still required: OpenAPI 3.1 parser/linter validation, `protoc` compilation of all 14 files,
+`buf breaking` against the previous contract baseline, full component-reference and path-parameter
+validation, API catalog parity, and cross-document link/consistency checks. Do not mark this
+expansion validated until those checks pass. No source code, generated stubs, service implementation
+or runtime tests were added.
