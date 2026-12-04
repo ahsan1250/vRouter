@@ -62,6 +62,15 @@ jobs:
           print(f"Host discovery produced {len(snapshot['nic_capabilities'])} fail-closed PCI NIC records.")
           PY
 
+      - name: Upload rustfmt sources and generated Cargo lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: hwprobe-rustfmt-and-lock
+          path: |
+            Cargo.lock
+            crates/vrouter-hwprobe/src/
+          if-no-files-found: error
+
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
 
