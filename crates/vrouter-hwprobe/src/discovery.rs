@@ -294,7 +294,6 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
             "support_status": "unvalidated",
             "support_reasons": ["Host preflight has no VPP/DPDK runtime tuple; exact signed matrix matching is not performed in host-only mode."],
             "observed_at": Utc::now().to_rfc3339(),
-            "observation_sources": observation_sources,
             "ports": []
         });
         if let Some(n) = numa { nic["numa_node"] = json!(n); }
