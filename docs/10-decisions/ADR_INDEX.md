@@ -40,14 +40,14 @@
 
 | ID | Decision | ADR |
 |---|---|---|
-| A-01 | Multi-node HA | ADR-0021 (single node accepted; HA deferred) |
-| A-02 | IPv6 scope: native dual-stack core + transition subset | ADR-0022 |
-| A-03 | Stateful firewall | ADR-0023 |
+| A-01 | Multi-node HA | Resolved for v1 by ADR-0021: single node; multi-node HA deferred |
+| A-02 | IPv6 scope: native dual-stack core + transition subset | Resolved by ADR-0022 |
+| A-03 | Stateful firewall | Resolved for v1 by ADR-0023: stateless ACL only; stateful firewall deferred |
 | A-04 | PTA retention values | Not an ADR; legal input |
-| A-05 | 200 Gbps measurement basis | `05-performance/PERFORMANCE_REQUIREMENTS.md` |
-| A-06 | NIC support matrix | `01-architecture/HARDWARE_ABSTRACTION.md` |
+| A-05 | 200 Gbps measurement basis | Proposed measurement baseline in `12-validation/DECISION_CLOSURE_PLAN.md`; benchmark evidence pending |
+| A-06 | NIC support matrix | Exact SKU/firmware/driver qualification pending; see `12-validation/DECISION_CLOSURE_PLAN.md` |
 | A-07 | ML scope | Out of v1 |
-| A-08 | Database and broker stack | ADR-0015 |
+| A-08 | Database and broker stack | ADR-0015 accepted; local WAL requirement and optional broker refinement proposed in `12-validation/DECISION_CLOSURE_PLAN.md` |
 
 ## Related documents
 
