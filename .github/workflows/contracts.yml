@@ -25,7 +25,7 @@ jobs:
     name: OpenAPI and protobuf contracts
     runs-on: ubuntu-latest
     env:
-      GIT_CONFIG_GLOBAL: ${{ runner.temp }}/vrouter-gitconfig
+      GIT_CONFIG_GLOBAL: /home/runner/.gitconfig
     steps:
       - name: Configure Git SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
