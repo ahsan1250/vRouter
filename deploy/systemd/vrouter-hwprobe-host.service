@@ -1,0 +1,21 @@
+[Unit]
+Description=vRouter host hardware preflight and signed NIC matrix verification
+DefaultDependencies=no
+After=local-fs.target
+Before=vpp.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/sbin/vrouter-hwprobe --phase host --matrix-envelope /etc/vrouter/support-matrix/envelope.json --trusted-key-dir /etc/vrouter/trust --schema /etc/vrouter/hwcaps-v1.schema.json --output /run/vrouter/hwcaps-host.json
+RemainAfterExit=yes
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadOnlyPaths=/sys /proc
+ReadWritePaths=/run/vrouter /var/lib/vrouter
+
+[Install]
+WantedBy=multi-user.target
