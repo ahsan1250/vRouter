@@ -10,6 +10,8 @@ on:
       - "docs/01-architecture/NIC_QUALIFICATION_MATRIX.md"
       - "docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md"
       - "docs/01-architecture/nic-candidate-matrix.yaml"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "docs/01-architecture/hwcaps-v1.example.json"
       - "docs/00-overview/PRODUCT_REQUIREMENTS.md"
       - ".github/workflows/contracts.yml"
   pull_request:
@@ -82,6 +84,26 @@ jobs:
               assert item["pci_identity"]["status"] == "capture_from_physical_adapter"
               assert item["source_refs"]
           print(f"Validated {len(devices)} candidate NIC SKUs; none is production-approved.")
+          PY
+
+      - name: Validate hardware capability JSON Schema and fixture
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+
+          schema = json.loads(Path("docs/01-architecture/hwcaps-v1.schema.json").read_text())
+          fixture = json.loads(Path("docs/01-architecture/hwcaps-v1.example.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          errors = sorted(
+              Draft202012Validator(schema).iter_errors(fixture),
+              key=lambda error: list(error.path),
+          )
+          assert not errors, "\\n".join(error.message for error in errors)
+          assert fixture["support_status"] == "unvalidated"
+          assert fixture["support_matrix"]["signature_valid"] is False
+          print("Validated hwcaps/v1 JSON Schema and synthetic fail-closed fixture.")
           PY
 
       - name: Install Protocol Buffers compiler
