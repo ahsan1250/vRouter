@@ -46,5 +46,5 @@ sessions, CoA churn and policy swaps.
 
 ## 6. Related
 
-- `QOS.md`, `HQOS.md`, `../04-dataplane/PACKET_PIPELINE.md`
+- `QOS.md`, `HQOS.md`, `POLICY_PRECEDENCE.md`, `../04-dataplane/PACKET_PIPELINE.md`
 - `../03-interfaces/protobuf/qos.proto`, `../03-interfaces/protobuf/subscriber.proto`
