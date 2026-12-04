@@ -132,5 +132,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vrouter-hwcap-vpp-26.10-dpdk-26.07
-          path: /tmp/vpp-*/build-root/**/hwcap_plugin.so
+          path: ${{ runner.temp }}/vpp-*/build-root/**/hwcap_plugin.so
           if-no-files-found: error
