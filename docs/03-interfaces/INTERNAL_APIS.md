@@ -173,8 +173,8 @@ Discovery uses two phases:
 The VPP plugin API is defined in VPP's native versioned `.api` message format, not in protobuf.
 The Rust service joins host and DPDK data by PCI BDF and physical-port identity, validates the signed
 release matrix, writes the atomic snapshot and returns final support status. The `Hardware` message
-contains schema/probe versions, generation, support-matrix digest/signature result and per-adapter
-and per-port capability data.
+contains schema/probe versions, generation, support-matrix digest/signature result typed platform identity, CPU sockets/core/SMT and NUMA topology, memory/hugepage and storage data,
+and per-adapter and per-port capability data.
 
 `vrouter-hwprobe` must not initialize a second DPDK EAL against VPP-owned NICs. The probe is
 read-only; rescan is privileged, audited and rate-limited. Candidate, unvalidated or unsupported
