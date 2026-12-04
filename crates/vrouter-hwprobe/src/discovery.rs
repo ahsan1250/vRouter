@@ -346,6 +346,9 @@ pub fn discover(sysfs_root: &Path, proc_root: &Path) -> Result<HostInventory> {
     if !sysfs_root.exists() { anyhow::bail!("sysfs root does not exist: {}", sysfs_root.display()); }
     let mut errors = Vec::new();
     let nics = nic_inventory(sysfs_root, &mut errors);
+    if nics.is_empty() {
+        anyhow::bail!("no PCI Ethernet controller was discovered; host preflight cannot admit a dataplane device");
+    }
     let (memory, hugepages) = memory_inventory(proc_root, sysfs_root);
     Ok(HostInventory {
         platform: read_dmi(sysfs_root),
