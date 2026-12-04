@@ -16,10 +16,10 @@ A RADIUS group is not a tenant, VRF, username realm, routing domain, subscriber 
 | Attribute | Required | Description |
 |---|---|---|
 | `name` | Yes | Unique operator-defined name such as `group1` |
-| `authentication.address` | Yes | Auth server IPv4/IPv6 address or hostname |
+| `authentication.address` | Yes | Auth server IPv4/IPv6 literal address; DNS names are not accepted in v1 |
 | `authentication.port` | Yes | Auth destination port; default 1812/UDP |
 | `authentication.secret_ref` or `tls_profile` | Yes | Secure reference for endpoint authentication |
-| `accounting.address` | Yes | Accounting server IPv4/IPv6 address or hostname |
+| `accounting.address` | Yes | Accounting server IPv4/IPv6 literal address; DNS names are not accepted in v1 |
 | `accounting.port` | Yes | Accounting destination port; default 1813/UDP |
 | `accounting.secret_ref` or `tls_profile` | Yes | Secure reference for accounting endpoint |
 | `vlan_matches[]` | Yes, one or more | Access attachment and VLAN tag selector(s) |
@@ -70,7 +70,15 @@ Outer-only or inner-only wildcard matching is permitted only if explicitly confi
 
 Accounting is asynchronous and must never block forwarding. When the endpoint is unavailable, events are persisted in the mandatory local WAL/spool and retried with bounded backoff. Event identity and Acct-Session-Id remain stable across retries. Delivery is at-least-once; duplicate behavior is explicit and tested.
 
-CoA/Disconnect source clients must be authenticated and authorized. Incoming requests are correlated to the target session; the session's pinned group remains the source of truth for outbound accounting and audit. A CoA from an untrusted endpoint or one not authorized for that group is rejected.
+CoA/Disconnect uses the standard RADIUS CoA listener on UDP/3799. In v1, the only authorized
+source for a group is that group's configured authentication endpoint IP, authenticated with the
+same `authentication.secret_ref` (or its configured TLS profile where the transport supports it).
+The accounting endpoint is not implicitly trusted as a CoA source. A request is accepted only when
+the source address matches the session's pinned group's authentication endpoint and the request
+correlates to a session pinned to that same group. The source UDP port is not an identity key.
+A separate CoA source address, wildcard client or cross-group CoA authority is not supported in v1.
+Invalid source, secret or group/session correlation is rejected and audited. The session's pinned
+group remains the source of truth for outbound accounting.
 
 ## 6. Global QoS/HQoS integration
 
@@ -108,10 +116,10 @@ Per group and per endpoint: auth attempts, accepts, rejects, challenges, timeout
 
 ## 10. Open implementation details
 
-- Final CLI grammar and error-code assignments.
-- OpenAPI 3.1 and protobuf CRUD, VLAN-match and endpoint-test contracts are now defined in `../03-interfaces/openapi/vrouter-v1.yaml` and `../03-interfaces/protobuf/aaa.proto`; schema compilation and owner approval remain pending.
+- Final CLI grammar and error-code assignments are captured in the CLI/API contract documents; the initial resource model is frozen for v1 review.
+- OpenAPI 3.1 and protobuf CRUD, VLAN-match and endpoint-test contracts are now defined in `../03-interfaces/openapi/vrouter-v1.yaml` and `../03-interfaces/protobuf/aaa.proto`; formal schema validation and compatibility checks are tracked in `../12-validation/DOCUMENTATION_VALIDATION.md`.
 - Multiple ordered auth/accounting endpoints are excluded from this initial contract; any later failover extension requires a separately versioned design.
-- Whether endpoint DNS names are permitted in addition to literal IP addresses and how resolution/TTL is handled.
-- Exact CoA source authorization model per group.
+- DNS endpoint names are excluded from v1; authentication and accounting endpoint addresses are IPv4/IPv6 literals only.
+- CoA/Disconnect authorization is defined: only the pinned group's authentication endpoint IP and authentication security reference may authorize requests for sessions in that group.
 
 These details must be closed before implementation; this document does not authorize source-code work.
