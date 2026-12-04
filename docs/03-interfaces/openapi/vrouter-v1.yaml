@@ -1150,6 +1150,9 @@ components:
         delegated_prefixes: {type: array, items: {type: string}}
         interface: {type: string}
         started_at: {type: string, format: date-time}
+        radius_group_name: {type: string}
+        radius_group_id: {type: string, format: uuid}
+        radius_group_generation: {type: integer, format: int64}
     SessionDetail:
       allOf:
         - {$ref: "#/components/schemas/Session"}
