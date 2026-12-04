@@ -210,7 +210,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Prior review | Revise (2026-12-03) |
 | Question | Which exact Intel and NVIDIA/Mellanox adapter SKUs, firmware, drivers, DPDK PMDs, PCIe configurations, RSS/queue limits and offloads are qualified? |
 | Confirmed baseline | Standard PCIe Ethernet adapters from Intel and NVIDIA/Mellanox using upstream DPDK PMDs. Port-rate classes in scope: 10G, 25G, 40G, 100G, 200G and 400G. Intel candidate PMDs: `ixgbe`, `i40e`, `ice`; NVIDIA/Mellanox candidate PMD: `mlx5`. |
-| Recommended decision | Use `NIC_QUALIFICATION_MATRIX.md` as the candidate SKU inventory: Intel X520-DA2, XXV710-DA2, XL710-QDA2, E810-CQDA2, E830-CQDA2; NVIDIA ConnectX-8 C8180 (900-9X81E-00EX-ST0) and C8240 (900-9X81Q-00CN-ST0). All remain candidate/unvalidated. Require NIC-Q-001..014 and exact PCI IDs/software/host tuple before promotion. No family-wide certification or throughput guarantee. |
+| Recommended decision | Use `NIC_QUALIFICATION_MATRIX.md` as the candidate SKU inventory: Intel X520-DA2, X710-DA2, XXV710-DA2, XL710-QDA2, E810-CQDA2, E830-CQDA2; NVIDIA ConnectX-8 C8180 (900-9X81E-00EX-ST0) and C8240 (900-9X81Q-00CN-ST0). All remain candidate/unvalidated. Require NIC-Q-001..014 and exact PCI IDs/software/host tuple before promotion. No family-wide certification or throughput guarantee. |
 | Reasoning and trade-offs | The owner has selected the vendor and speed-class envelope, but NIC model variants, PCIe topology and firmware combinations remain materially different. |
 | Dependencies | Q-14 (sizing), Q-22 (reference BOM), Q-30 (firmware/upgrade policy), Q-38 (compact NIC topology) |
 | If unresolved | The platform cannot publish a qualified model list or claim line-rate performance for any untested SKU. |
