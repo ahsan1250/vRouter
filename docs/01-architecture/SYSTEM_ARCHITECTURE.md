@@ -7,8 +7,8 @@
 
 vRouter is a **hybrid userspace architecture**:
 
-- **Dataplane:** VPP (Vector Packet Processing) on DPDK. VPP's dataplane core is C; all custom packet-processing and BNG dataplane plugins are implemented in C/C++. VPP owns
-  the forwarding NICs. The kernel does not forward subscriber traffic.
+- **Dataplane:** VPP (Vector Packet Processing) on DPDK with standard PCIe Intel and NVIDIA/Mellanox Ethernet adapters. The supported port-rate envelope is 10/25/40/100/200/400GbE, subject to exact-SKU qualification and PMD support. Intel uses its applicable `ixgbe`/`i40e`/`ice` PMDs; NVIDIA/Mellanox uses `mlx5`. VPP's dataplane core is C; all custom packet-processing and BNG dataplane plugins are implemented in C/C++. VPP owns
+  the forwarding NICs. The kernel does not forward subscriber traffic. NIC driver binding is PMD-specific: Intel VFIO/UIO profiles and the NVIDIA/Mellanox mlx5 bifurcated kernel/RDMA model are not interchangeable.
 - **Control plane:** the entire vRouter control plane is implemented in Rust, as a set of Rust processes communicating through versioned gRPC/protobuf contracts
   over Unix domain sockets. The control plane owns all authoritative state.
 - **Dataplane Programming Interface (DPI):** a narrow, transactional interface from control-plane
