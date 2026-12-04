@@ -126,6 +126,12 @@ experimental override.
 
 ### 6.2 Required support-record fields
 
+Every qualified adapter/port combination records: vendor, exact product/SKU and PCI device ID,
+port count and supported link modes, PCIe generation/width negotiated at runtime, firmware/NVM/DDP
+version, kernel driver and version, DPDK PMD and version, VPP version, driver binding mode, NUMA node
+and PCIe root complex, RSS hash and queue limits, RX/TX queue counts, offloads, optics/DAC/AOC,
+SR-IOV mode if used, thermal/power state and benchmark evidence.
+
 ### 6.3 Vendor and DPDK references
 
 The family/rate envelope is based on vendor and upstream PMD capability documentation, not on a
@@ -138,12 +144,6 @@ vRouter benchmark or certification:
 
 These upstream/vendor references establish that a PMD or family is available; they do not replace
 vRouter's own exact-SKU, firmware, PCIe, NUMA and workload qualification.
-
-Every qualified adapter/port combination records: vendor, exact product/SKU and PCI device ID,
-port count and supported link modes, PCIe generation/width negotiated at runtime, firmware/NVM/DDP
-version, kernel driver and version, DPDK PMD and version, VPP version, driver binding mode, NUMA node
-and PCIe root complex, RSS hash and queue limits, RX/TX queue counts, offloads, optics/DAC/AOC,
-SR-IOV mode if used, thermal/power state and benchmark evidence.
 
 ## 7. PCIe and queue design
 
