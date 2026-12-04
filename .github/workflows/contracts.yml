@@ -67,7 +67,8 @@ jobs:
           assert matrix["qualification_policy"]["candidate_dataplane_attach_allowed"] is False
           devices = matrix["devices"]
           assert devices, "NIC candidate list must not be empty"
-          allowed_speeds = {1, 10, 25, 40, 50, 100, 200, 400}
+          allowed_speeds = {10, 25, 40, 50, 100, 200, 400}
+          allowed_lower_modes = {1}
           seen = set()
           for item in devices:
               sku = item["product_sku"]
@@ -77,6 +78,7 @@ jobs:
               assert item["qualification_status"] == "candidate"
               assert item["allow_dataplane_attach"] is False
               assert set(item["candidate_port_speeds_gbps"]) <= allowed_speeds
+              assert set(item.get("additional_lower_speed_modes_gbps", [])) <= allowed_lower_modes
               assert item["pci_identity"]["status"] == "capture_from_physical_adapter"
               assert item["source_refs"]
           print(f"Validated {len(devices)} candidate NIC SKUs; none is production-approved.")
