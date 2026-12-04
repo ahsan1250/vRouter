@@ -9,7 +9,7 @@ declare the architecture complete.
 
 ## 1. Purpose
 
-This is the single backlog for unresolved design inputs. It now tracks Q-01 through Q-39 across compliance,
+This is the single backlog for unresolved design inputs. It now tracks Q-01 through Q-40 across compliance,
 IPv6, performance, hardware, event pipeline, HA, operations, interoperability, subscriber policy, ASN
 classification and firewall scope. The previous review record is retained in Appendix A.
 
@@ -76,6 +76,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Q-28 | Breach notification and penalties | OWNER DECISION | POST-GA | Legal/Compliance | DEFERRED | New audit |
 | Q-29 | RADIUS IPv6 attributes and accounting | ENGINEERING DECISION | BLOCKING — G3 | Subscriber/AAA | PROPOSED | New audit |
 | Q-30 | DPDK/VPP/NIC firmware support and upgrade policy | ENGINEERING DECISION | BLOCKING — G0/G7 | Platform/Security | PROPOSED | New audit |
+| Q-40 | Named RADIUS group schema and VLAN steering | HYBRID DECISION | BLOCKING — G3 | Subscriber/AAA + Architecture + Product | PROPOSED | New design |
 
 ## 5. Detailed register
 
