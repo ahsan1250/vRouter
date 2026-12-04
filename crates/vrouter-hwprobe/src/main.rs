@@ -1,4 +1,5 @@
 mod discovery;
+mod matrix;
 mod snapshot;
 
 use anyhow::{bail, Context, Result};
@@ -24,6 +25,10 @@ struct Args {
     output: PathBuf,
     #[arg(long, default_value = "/etc/vrouter/hwcaps-v1.schema.json")]
     schema: PathBuf,
+    #[arg(long)]
+    matrix_envelope: Option<PathBuf>,
+    #[arg(long, default_value = "/etc/vrouter/trust")]
+    trusted_key_dir: PathBuf,
 }
 
 fn main() -> Result<()> {
@@ -41,8 +46,12 @@ fn run_host(args: Args) -> Result<()> {
         .context("parse hwcaps JSON Schema")?;
 
     let inventory = discovery::discover(&args.sysfs_root, &args.proc_root)?;
+    let matrix = match args.matrix_envelope.as_deref() {
+        Some(path) => matrix::verify_envelope(path, &args.trusted_key_dir)?,
+        None => matrix::MatrixMetadata::not_installed(),
+    };
     let generation = snapshot::next_generation(&args.output);
-    let value = snapshot::build_host_snapshot(inventory, generation);
+    let value = snapshot::build_host_snapshot(inventory, generation, matrix);
     snapshot::validate_snapshot(&schema, &value)?;
     snapshot::write_atomic(&args.output, &value)?;
     println!("{}", serde_json::to_string_pretty(&value)?);
