@@ -47,6 +47,7 @@ release documentation before promotion.
 | Exact adapter SKU | Port configuration / vendor speed statement | Target classes | PMD | PCIe / firmware notes | Current status |
 |---|---|---|---|---|---|
 | Intel Ethernet Converged Network Adapter X520-DA2 | Dual SFP+; 10GbE | 10G | `ixgbe` | Legacy generation; capture exact NVM and PCI IDs. Do not use as default new-build BOM without lifecycle review. | Candidate / legacy |
+| Intel Ethernet Network Adapter X710-DA2 | Dual SFP+; 10/1GbE | 10G | `i40e` | PCIe 3.0 x8; capture exact NVM and PCI IDs; qualify separately from XXV710/XL710 variants. | Candidate |
 | Intel Ethernet Network Adapter XXV710-DA2 | Dual SFP28; 25/10/1GbE | 10G, 25G | `i40e` | PCIe 3.0 x8; DPDK 26.11 i40e driver documentation lists XXV710 in the 700 Series controller family. | Candidate |
 | Intel Ethernet Converged Network Adapter XL710-QDA2 | Dual QSFP+; 40GbE | 40G | `i40e` | PCIe 3.0 x8; verify exact cable/transceiver and 40G mode. | Candidate |
 | Intel Ethernet Network Adapter E810-CQDA2 | Dual QSFP28; SKU-specific 100/50/25/10GbE modes | 10G, 25G, 100G (and 50G if separately qualified) | `ice` | Capture exact E810 NVM, kernel driver and DDP package. DPDK 26.11 ICE reference table lists E810 FW 5.10 and driver/DDP versions. | Candidate |
