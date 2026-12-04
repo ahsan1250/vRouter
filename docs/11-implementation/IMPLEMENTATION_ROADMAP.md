@@ -24,6 +24,10 @@ Total: ~74 weeks. P2/P3/P4/P5 overlap where dependencies allow; the table is the
 
 ## 2. P0 Foundations (6 weeks)
 
+**Current status (2026-12-04):** Owner-approved scoped G0 work has started on `g0/hwprobe-hwcap`.
+The initial Rust host discovery, schema validation, Ed25519 matrix-envelope verification and C DPDK/VPP
+plugin skeleton are in progress. This does not close the full G0 exit gate.
+
 Deliverables:
 
 - Cargo workspace, crate skeletons, VPP pinned build, CI pipeline.
