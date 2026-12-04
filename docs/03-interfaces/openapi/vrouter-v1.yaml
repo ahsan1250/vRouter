@@ -436,7 +436,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/RadiusGroupWrite"}
+            schema: {$ref: "#/components/schemas/RadiusGroupCreate"}
       responses:
         "201":
           description: Group created in candidate configuration
@@ -1388,9 +1388,9 @@ components:
         config_generation: {type: integer, format: int64, minimum: 0}
       additionalProperties: false
       description: One authentication endpoint and one accounting endpoint per named group. Secret material is never exposed; reference identifiers may be returned.
-    RadiusGroupWrite:
+    RadiusGroupCreate:
       type: object
-      required: [name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches]
+      required: [name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches, expected_generation]
       properties:
         name: {type: string, minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]*$"}
         authentication: {$ref: "#/components/schemas/RadiusServerEndpoint"}
@@ -1401,8 +1401,9 @@ components:
           type: array
           minItems: 1
           items: {$ref: "#/components/schemas/RadiusVlanMatch"}
+        expected_generation: {type: integer, format: int64, minimum: 0}
       additionalProperties: false
-      description: Secret values are not accepted; provide a secret_ref or tls_profile reference.
+      description: Create against the supplied current candidate configuration generation. Secret values are never accepted.
     RadiusGroupUpdate:
       type: object
       required: [name, authentication, accounting, authentication_settings, accounting_settings, vlan_matches, expected_generation]
