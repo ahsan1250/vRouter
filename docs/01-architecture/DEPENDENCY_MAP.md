@@ -123,3 +123,8 @@ durable log is substituted behind the same interface.
 - `PROCESS_ARCHITECTURE.md`
 - `../03-interfaces/SERVICE_CONTRACTS.md`
 - `../10-decisions/ADR-0004.md`, `ADR-0015.md`
+
+
+## RADIUS group dependency and selection
+
+`vrouter-subscriber` depends on the committed RADIUS group table. The table maps access attachment plus 802.1Q/QinQ VLAN tuple to one named group; each group owns auth and accounting endpoint IP/port settings. A missing or ambiguous match blocks new authentication. Existing sessions retain their selected group for accounting continuity. QoS/HQoS profile resolution is a separate dependency on the global Filter-Id registry, not on the RADIUS group.
