@@ -1,0 +1,209 @@
+schema: vrouter.nic-candidate-matrix/v1
+matrix_id: vrouter-nic-candidate-matrix
+version: 0.1.0-draft
+status: candidate_inventory_only
+product_release_tuple:
+  vpp: unselected
+  dpdk: unselected
+  note: DPDK 26.11 is a PMD documentation reference, not an approved vRouter dependency.
+qualification_policy:
+  supported_requires_all_nic_q_001_014: true
+  exact_pci_device_and_subsystem_ids_required: true
+  exact_firmware_driver_pmd_vpp_host_tuple_required: true
+  candidate_dataplane_attach_allowed: false
+  unknown_identity_default: unvalidated
+devices:
+  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Intel Ethernet Converged Network Adapter X520-DA2
+    product_sku: X520-DA2
+    port_count: 2
+    pmd: ixgbe
+    candidate_port_speeds_gbps: [10]
+    pcie:
+      generation: null
+      lanes: null
+    firmware:
+      nvm: capture_from_exact_card
+      ddp: not_applicable
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    lifecycle_note: Legacy candidate; lifecycle and security support review required before new deployments.
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://doc.dpdk.org/guides-26.11/nics/ixgbe.html
+
+  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Intel Ethernet Network Adapter X710-DA2
+    product_sku: X710-DA2
+    port_count: 2
+    pmd: i40e
+    candidate_port_speeds_gbps: [1, 10]
+    pcie:
+      generation: 3
+      lanes: 8
+    firmware:
+      nvm: capture_and_match_dpdk_release_table
+      ddp: optional_exact_profile
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://doc.dpdk.org/guides-26.11/nics/i40e.html
+      - https://cdrdv2-public.intel.com/252454/Intel%20Ethernet%20Network%20Adapters_PCIe_Product_Guide_029.pdf
+
+  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Intel Ethernet Network Adapter XXV710-DA2
+    product_sku: XXV710-DA2
+    port_count: 2
+    pmd: i40e
+    candidate_port_speeds_gbps: [1, 10, 25]
+    pcie:
+      generation: 3
+      lanes: 8
+    firmware:
+      nvm: capture_and_match_dpdk_release_table
+      ddp: optional_exact_profile
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://www.intel.com/content/www/us/en/products/sku/95260/intel-ethernet-network-adapter-xxv710da2/specifications.html
+      - https://doc.dpdk.org/guides-26.11/nics/i40e.html
+
+  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Intel Ethernet Converged Network Adapter XL710-QDA2
+    product_sku: XL710-QDA2
+    port_count: 2
+    pmd: i40e
+    candidate_port_speeds_gbps: [40]
+    pcie:
+      generation: 3
+      lanes: 8
+    firmware:
+      nvm: capture_and_match_dpdk_release_table
+      ddp: optional_exact_profile
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://doc.dpdk.org/guides-26.11/nics/i40e.html
+      - https://www.intel.com/content/www/us/en/support/products/83967/ethernet-products/700-series-network-adapters-up-to-25gbe/intel-ethernet-converged-network-adapter-xl710/intel-ethernet-converged-network-adapter-xl710-qda2.html
+
+  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Intel Ethernet Network Adapter E810-CQDA2
+    product_sku: E810-CQDA2
+    port_count: 2
+    pmd: ice
+    candidate_port_speeds_gbps: [10, 25, 50, 100]
+    pcie:
+      generation: 4
+      lanes: 16
+    firmware:
+      nvm: "5.10_reference_for_dpdk_26.11"
+      ddp: "default_1.3.59_or_comms_1.3.63_reference_for_dpdk_26.11"
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://doc.dpdk.org/guides-26.11/nics/ice.html
+      - https://www.intel.com/content/www/us/en/support/articles/000032153/ethernet-products.html
+
+  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Intel Ethernet Network Adapter E830-CQDA2
+    product_sku: E830-CQDA2
+    port_count: 2
+    pmd: ice
+    candidate_port_speeds_gbps: [10, 25, 50, 100, 200]
+    pcie:
+      generation_options: [4, 5]
+      lanes: null
+    firmware:
+      nvm: "2.20_reference_for_dpdk_26.11"
+      ddp: "default_1.3.59_or_comms_1.3.63_reference_for_dpdk_26.11"
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://www.intel.com/content/www/us/en/ark/products/series/241360/intel-ethernet-e830-network-adapters-up-to-200gbe.html
+      - https://doc.dpdk.org/guides-26.11/nics/ice.html
+
+  - vendor: NVIDIA
+    pci_vendor_id: "15b3"
+    product_name: NVIDIA ConnectX-8 C8180 SuperNIC
+    product_sku: 900-9X81E-00EX-ST0
+    port_count: 1
+    pmd: mlx5
+    candidate_port_speeds_gbps: [10, 25, 40, 100, 200, 400]
+    pcie:
+      generation: 6
+      lanes: 16
+      backward_compatible_generation: 5
+    firmware:
+      version: capture_from_exact_card
+      rdma_stack: capture_exact_rdma_core_or_mlnx_ofed
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    source_refs:
+      - https://networking-docs.nvidia.com/connectx8hw/specifications
+      - https://doc.dpdk.org/guides-26.11/nics/mlx5.html
+
+  - vendor: NVIDIA
+    pci_vendor_id: "15b3"
+    product_name: NVIDIA ConnectX-8 C8240 SuperNIC
+    product_sku: 900-9X81Q-00CN-ST0
+    port_count: 2
+    pmd: mlx5
+    candidate_port_speeds_gbps: [100, 200, 400]
+    pcie:
+      generation: 6
+      lanes: 16
+      backward_compatible_generation: 5
+    firmware:
+      version: capture_from_exact_card
+      rdma_stack: capture_exact_rdma_core_or_mlnx_ofed
+    pci_identity:
+      device_id: null
+      subsystem_vendor_id: null
+      subsystem_device_id: null
+      status: capture_from_physical_adapter
+    qualification_status: candidate
+    allow_dataplane_attach: false
+    per_port_mode_validation_required: true
+    source_refs:
+      - https://networking-docs.nvidia.com/connectx8hw/specifications
+      - https://doc.dpdk.org/guides-26.11/nics/mlx5.html
