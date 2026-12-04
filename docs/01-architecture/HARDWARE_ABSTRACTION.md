@@ -1,7 +1,7 @@
 # Hardware Abstraction
 
 > Document ID: VROUTER-AR-004 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Purpose
 
@@ -169,3 +169,28 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 - `../05-performance/MEMORY_BUDGET.md`
 - `../04-dataplane/NUMA_DESIGN.md`
 - `../10-decisions/ADR-0013.md`, `ADR-0020.md`
+
+
+## 11. Compact appliance profile: confirmed 2 x 14 physical cores
+
+The owner-confirmed compact profile has two CPU sockets with 14 physical cores per socket, 28
+physical cores total. This is a CPU-topology fact, not a complete platform BOM. Exact CPU SKU,
+stepping, microcode, frequency behavior, SMT policy, memory/DIMM population, BIOS NUMA/SNC mode,
+NIC model/port count, PCIe generation/width and NIC-to-socket locality remain unresolved.
+
+The hardware probe must report physical cores separately from logical CPUs and SMT siblings. It
+must not assume that Linux CPU IDs 0-13 belong to socket 0 and 14-27 to socket 1; discover topology
+through OS/sysfs and cross-check with firmware/CPUID. It must discover NUMA node IDs independently
+from socket IDs and map each NIC port/queue to its PCIe root and NUMA node.
+
+The existing JSON capability example in section 2 describes a separate reference-like machine and
+must not be reused as the compact appliance BOM. For the compact profile, the generated capability
+record must show sockets=2, physical_cores_per_socket=14, physical_cores=28, plus actual logical
+CPU count, NUMA node map, memory topology and NIC PCI locality. Support status remains unvalidated
+until the complete CPU + memory + NIC + firmware + kernel/driver/DPDK/VPP combination passes the
+support matrix and benchmark gates.
+
+The 2 housekeeping + 3 control/service + up to 23 dataplane allocation is only a candidate
+experiment. Final affinity must be calculated from actual NIC queue locality and memory bandwidth.
+Do not reserve a fixed number of dataplane workers before measuring per-socket RX/TX queues and
+remote-memory cost.
