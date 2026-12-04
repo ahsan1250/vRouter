@@ -181,7 +181,7 @@
         "support_status"
       ],
       "properties": {
-        "vendor": {"type": "string", "enum": ["Intel", "NVIDIA"]},
+        "vendor": {"type": "string", "minLength": 1},
         "model": {"type": "string", "minLength": 1},
         "marketing_name": {"type": "string"},
         "product_sku": {"type": "string"},
@@ -216,7 +216,7 @@
         "rdma_driver": {"type": "string"},
         "rdma_driver_version": {"type": "string"},
         "rdma_core_version": {"type": "string"},
-        "dpdk_pmd": {"type": "string", "enum": ["ixgbe", "i40e", "ice", "mlx5"]},
+        "dpdk_pmd": {"type": "string", "minLength": 1},
         "dpdk_version": {"type": "string"},
         "dpdk_commit": {"type": "string"},
         "vpp_version": {"type": "string"},
