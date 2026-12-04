@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package vrouter.v1;
+
+import "common.proto";
+
+option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
+
+// A named RADIUS group owns exactly one authentication endpoint, one
+// accounting endpoint and one or more access VLAN match definitions.
+// The Subscriber control-plane service owns this state.
+message RadiusServerEndpoint {
+  string address = 1; // IPv4 or IPv6 literal; DNS behavior is not specified in v1.
+  uint32 port = 2;
+  oneof security {
+    string secret_ref = 3;
+    string tls_profile = 4;
+  }
+}
+
+message RadiusAuthenticationSettings {
+  uint32 timeout_ms = 1;
+  uint32 retries = 2;
+}
+
+enum RadiusAccountingRetryPolicy {
+  RADIUS_ACCOUNTING_RETRY_POLICY_UNSPECIFIED = 0;
+  RADIUS_ACCOUNTING_RETRY_POLICY_BOUNDED_EXPONENTIAL = 1;
+}
+
+message RadiusAccountingSettings {
+  uint32 timeout_ms = 1;
+  RadiusAccountingRetryPolicy retry_policy = 2;
+}
+
+message VlanRange {
+  uint32 first = 1; // Inclusive, 1..4094.
+  uint32 last = 2;  // Inclusive, first <= last <= 4094.
+}
+
+message VlanSelector {
+  oneof selector {
+    uint32 vlan_id = 1;       // Exact VLAN ID, 1..4094.
+    VlanRange vlan_range = 2; // Inclusive range.
+    bool any = 3;             // Must be explicitly set to true; wildcard.
+  }
+}
+
+message Dot1qVlanMatch {
+  string access_attachment = 1;
+  oneof vlan_selector {
+    uint32 vlan_id = 2;
+    VlanRange vlan_range = 3;
+  }
+}
+
+message QinQVlanMatch {
+  string access_attachment = 1;
+  VlanSelector outer_s_vlan = 2;
+  VlanSelector inner_c_vlan = 3;
+}
+
+message RadiusVlanMatch {
+  oneof match {
+    Dot1qVlanMatch dot1q = 1;
+    QinQVlanMatch qinq = 2;
+  }
+}
+
+message RadiusGroup {
+  string id = 1;
+  string name = 2;
+  RadiusServerEndpoint authentication = 3;
+  RadiusServerEndpoint accounting = 4;
+  RadiusAuthenticationSettings authentication_settings = 5;
+  RadiusAccountingSettings accounting_settings = 6;
+  repeated RadiusVlanMatch vlan_matches = 7;
+  uint64 config_generation = 8;
+}
+
+message ListRadiusGroupsRequest {
+  Pagination page = 1;
+}
+
+message ListRadiusGroupsResponse {
+  repeated RadiusGroup items = 1;
+  PageInfo page = 2;
+}
+
+message GetRadiusGroupRequest {
+  string name = 1;
+}
+
+message CreateRadiusGroupRequest {
+  RadiusGroup group = 1;
+}
+
+message CreateRadiusGroupResponse {
+  RadiusGroup group = 1;
+  uint64 candidate_generation = 2;
+}
+
+message UpdateRadiusGroupRequest {
+  string name = 1;
+  RadiusGroup group = 2;
+  uint64 expected_generation = 3;
+}
+
+message UpdateRadiusGroupResponse {
+  RadiusGroup group = 1;
+  uint64 candidate_generation = 2;
+}
+
+message DeleteRadiusGroupRequest {
+  string name = 1;
+  uint64 expected_generation = 2;
+}
+
+message DeleteRadiusGroupResponse {
+  uint64 candidate_generation = 1;
+}
+
+enum RadiusEndpointKind {
+  RADIUS_ENDPOINT_KIND_UNSPECIFIED = 0;
+  RADIUS_ENDPOINT_KIND_AUTHENTICATION = 1;
+  RADIUS_ENDPOINT_KIND_ACCOUNTING = 2;
+}
+
+message TestRadiusGroupEndpointRequest {
+  string name = 1;
+  RadiusEndpointKind endpoint = 2;
+}
+
+message TestRadiusGroupEndpointResponse {
+  string group_name = 1;
+  RadiusEndpointKind endpoint = 2;
+  bool reachable = 3;
+  uint64 latency_ms = 4;
+  string result_code = 5;
+  string detail = 6;
+  google.protobuf.Timestamp tested_at = 7;
+}
+
+service RadiusGroupService {
+  rpc List(ListRadiusGroupsRequest) returns (ListRadiusGroupsResponse);
+  rpc Get(GetRadiusGroupRequest) returns (RadiusGroup);
+  rpc Create(CreateRadiusGroupRequest) returns (CreateRadiusGroupResponse);
+  rpc Update(UpdateRadiusGroupRequest) returns (UpdateRadiusGroupResponse);
+  rpc Delete(DeleteRadiusGroupRequest) returns (DeleteRadiusGroupResponse);
+  // Diagnostic reachability/exchange test only; it does not authenticate a subscriber.
+  rpc TestEndpoint(TestRadiusGroupEndpointRequest) returns (TestRadiusGroupEndpointResponse);
+}
