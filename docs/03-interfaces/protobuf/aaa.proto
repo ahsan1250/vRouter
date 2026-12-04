@@ -80,7 +80,7 @@ message RadiusGroupConfig {
 message RadiusGroup {
   string id = 1;
   RadiusGroupConfig config = 2;
-  uint64 config_generation = 3;
+  uint64 config_generation = 3; // Candidate configuration generation that produced this group version.
 }
 
 message ListRadiusGroupsRequest {
@@ -98,7 +98,7 @@ message GetRadiusGroupRequest {
 
 message CreateRadiusGroupRequest {
   RadiusGroupConfig group = 1;
-  uint64 expected_generation = 2;
+  uint64 expected_generation = 2; // Current candidate configuration generation.
 }
 
 message CreateRadiusGroupResponse {
@@ -109,7 +109,7 @@ message CreateRadiusGroupResponse {
 message UpdateRadiusGroupRequest {
   string name = 1;
   RadiusGroupConfig group = 2;
-  uint64 expected_generation = 3;
+  uint64 expected_generation = 3; // Current candidate configuration generation.
 }
 
 message UpdateRadiusGroupResponse {
@@ -118,7 +118,7 @@ message UpdateRadiusGroupResponse {
 }
 
 message DeleteRadiusGroupRequest {
-  string name = 1;
+  string name = 1; // Deletion is rejected while active sessions reference this group.
   uint64 expected_generation = 2;
 }
 
