@@ -103,5 +103,9 @@ Platform supplies the exact compact BOM for Q-31/Q-38; and Product confirms Q-17
 Legal-only Q-01/Q-04/Q-09/Q-25/Q-27 block compliance claims and release gates that depend on those
 obligations, but do not justify inventing legal values in engineering documents.
 
-No source code or implementation is authorized by this decision proposal. No performance result is
-claimed.
+**Scoped owner authorization recorded 2026-12-04:** the project owner approved G0 source implementation
+for the hardware discovery subsystem only (Rust vrouter-hwprobe and C DPDK/VPP hwcap integration),
+tracked in [draft PR #3](https://github.com/ahsan1250/vRouter/pull/3). This scoped approval does not
+close the overall G0 gate, approve unrelated product source subsystems, certify any NIC SKU, or waive
+Q-08 exact SKU/tuple qualification, Q-22/Q-31/Q-38 hardware BOM/topology decisions, Q-30 VPP/DPDK/
+firmware policy, or the other baselines listed above. No performance result is claimed.
