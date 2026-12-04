@@ -181,6 +181,8 @@ message Hardware {
   string support_matrix_version = 12;
   string support_matrix_sha256 = 13;
   repeated string support_reasons = 14;
+  string support_matrix_signature_key_id = 15;
+  bool support_matrix_signature_valid = 16;
 }
 
 message DataplaneStats {
