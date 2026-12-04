@@ -200,8 +200,8 @@ workflow may perform those actions after explicit operator approval and audit.
 | NUMA node unknown | Do not claim locality; apply row-specific deny/limit | `VR-HW-1203` |
 | Stale snapshot | Alarm and fail startup if age exceeds configured policy | `VR-HW-1109` |
 
-New error codes must be registered in `docs/03-interfaces/ERROR_CODE_REGISTRY.md` before
-implementation. The names above are proposed until registered.
+The hardware discovery error codes in this table are registered in
+`docs/03-interfaces/ERROR_CODE_REGISTRY.md`. Their runtime behavior remains unimplemented until G0.
 
 ## 9. Test plan
 
