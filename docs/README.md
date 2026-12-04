@@ -70,7 +70,7 @@ decisions, and implementation planning.
 - Prior audit snapshot only: OpenAPI 3.1 parsed with 44 paths, 46 unique operations, 29 schemas.
 - Prior audit snapshot only: 75 error codes registered and referenced.
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
-- Open questions now include Q-31..Q-38; Q-31 is partially resolved (2 x 14 physical cores), remaining platform details are open.
+- Open questions now include Q-01..Q-39; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed, and the remaining approvals/engineering evidence are tracked in the closure plan.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
