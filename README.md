@@ -134,6 +134,7 @@ Useful starting documents:
 - [Architecture decisions](docs/10-decisions/ADR_INDEX.md)
 - [Performance requirements](docs/05-performance/PERFORMANCE_REQUIREMENTS.md)
 - [Benchmark plan](docs/05-performance/BENCHMARK_PLAN.md)
+- [Decision closure plan](docs/12-validation/DECISION_CLOSURE_PLAN.md)
 - [Open questions and owner decisions](docs/12-validation/OPEN_QUESTIONS.md)
 - [Documentation validation status](docs/12-validation/DOCUMENTATION_VALIDATION.md)
 
