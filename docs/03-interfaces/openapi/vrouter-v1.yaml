@@ -92,7 +92,7 @@ paths:
           description: Hardware capability model
           content:
             application/json:
-              schema: {type: object, additionalProperties: true}
+              schema: {$ref: "#/components/schemas/HardwareCapabilities"}
         default: {$ref: "#/components/responses/Error"}
   /system/dataplane/stats:
     get:
@@ -1443,6 +1443,53 @@ components:
         generation: {type: integer, format: int64}
         config: {type: object, additionalProperties: true}
         diff: {type: string}
+    HardwareCapabilities:
+      type: object
+      properties:
+        platform: {type: string}
+        cpu: {type: object, additionalProperties: true}
+        memory: {type: object, additionalProperties: true}
+        nics:
+          type: array
+          items: {$ref: "#/components/schemas/NicCapability"}
+        support_status:
+          type: string
+          enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
+      additionalProperties: false
+    NicCapability:
+      type: object
+      required: [vendor, model, pci_bdf, port_count, supported_port_speeds_gbps, dpdk_pmd, binding_mode, support_status]
+      properties:
+        vendor: {type: string, enum: [Intel, NVIDIA]}
+        model: {type: string}
+        pci_bdf: {type: string}
+        pci_device_id: {type: string}
+        port_count: {type: integer, minimum: 1}
+        supported_port_speeds_gbps:
+          type: array
+          uniqueItems: true
+          items: {type: integer, enum: [10, 25, 40, 50, 100, 200, 400]}
+        negotiated_port_speeds_gbps:
+          type: array
+          items: {type: integer, enum: [1, 10, 25, 40, 50, 100, 200, 400]}
+        pcie_generation: {type: integer, minimum: 1}
+        pcie_lanes: {type: integer, minimum: 1}
+        numa_node: {type: integer, minimum: 0}
+        kernel_driver: {type: string}
+        driver_version: {type: string}
+        dpdk_pmd: {type: string, enum: [ixgbe, i40e, ice, mlx5]}
+        dpdk_version: {type: string}
+        vpp_version: {type: string}
+        binding_mode: {type: string, enum: [vfio-pci, uio, mlx5-bifurcated]}
+        firmware_version: {type: string}
+        rx_queues: {type: integer, minimum: 0}
+        tx_queues: {type: integer, minimum: 0}
+        offloads: {type: array, items: {type: string}}
+        support_status:
+          type: string
+          enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
+        qualification_record: {type: string}
+      additionalProperties: false
     ValidationResult:
       type: object
       properties:
