@@ -1627,7 +1627,15 @@ components:
         port_index: {type: integer, minimum: 0}
         linux_netdev: {type: string}
         vpp_interface: {type: string}
+        dev_port: {type: integer, minimum: 0}
+        phys_port_name: {type: string}
+        phys_switch_id: {type: string}
+        operstate: {type: string}
         link_up: {type: boolean}
+        link_state_known: {type: boolean}
+        current_speed_known: {type: boolean}
+        fec_known: {type: boolean}
+        queues_known: {type: boolean}
         current_speed_gbps: {type: integer, minimum: 0}
         supported_speeds_gbps:
           type: array
