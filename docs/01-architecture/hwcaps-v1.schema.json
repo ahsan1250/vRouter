@@ -25,7 +25,6 @@
     "memory": {"$ref": "#/$defs/MemoryTopology"},
     "storage": {"type": "array", "items": {"$ref": "#/$defs/StorageCapability"}},
     "hugepages": {"type": "object"},
-    "storage": {"type": "array", "items": {"type": "object"}},
     "nics": {"type": "array", "items": {"type": "string"}},
     "nic_capabilities": {
       "type": "array",
@@ -112,12 +111,7 @@
         "threads": {"type": "integer", "minimum": 0},
         "threads_per_core": {"type": "integer", "minimum": 0},
         "base_mhz": {"type": "integer", "minimum": 0},
-        "numa_nodes": {
-          "oneOf": [
-            {"type": "integer", "minimum": 0},
-            {"type": "array", "items": {"$ref": "#/$defs/NumaNodeCapability"}}
-          ]
-        },
+        "numa_nodes": {"type": "array", "items": {"$ref": "#/$defs/NumaNodeCapability"}},
         "cpu_flags": {"type": "array", "items": {"type": "string"}},
         "flags": {"type": "array", "items": {"type": "string"}}
       }
@@ -209,6 +203,8 @@
           "uniqueItems": true,
           "items": {"type": "integer", "enum": [1, 10, 25, 40, 50, 100, 200, 400]}
         },
+        "pcie_generation": {"type": "integer", "minimum": 1},
+        "pcie_lanes": {"type": "integer", "minimum": 1},
         "pcie_max_generation": {"type": "integer", "minimum": 1},
         "pcie_max_lanes": {"type": "integer", "minimum": 1},
         "pcie_negotiated_generation": {"type": "integer", "minimum": 1},
