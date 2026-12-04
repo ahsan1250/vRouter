@@ -63,19 +63,24 @@ hwcap_dpdk_snapshot(hwcap_port_t *ports, uint32_t capacity, uint32_t *count)
         if (rte_eth_dev_info_get(port_id, &info) != 0)
             continue;
 
-        (void)rte_eth_link_get_nowait(port_id, &link);
+        int link_rc = rte_eth_link_get_nowait(port_id, &link);
         out = &ports[used++];
         out->port_id = port_id;
         copy_text(out->device_name, sizeof(out->device_name),
                   info.device ? rte_dev_name(info.device) : "");
         copy_pci_bdf(out->pci_bdf, sizeof(out->pci_bdf), out->device_name);
+        out->pci_bdf_known = out->pci_bdf[0] != '\\0';
         copy_text(out->driver_name, sizeof(out->driver_name), info.driver_name);
         copy_text(out->dpdk_version, sizeof(out->dpdk_version), rte_version());
         out->max_rx_queues = info.max_rx_queues;
         out->max_tx_queues = info.max_tx_queues;
         out->speed_capa = info.speed_capa;
-        out->link_speed_mbps = link.link_speed;
-        out->link_up = link.link_status == RTE_ETH_LINK_UP;
+        out->link_state_known = link_rc == 0;
+        out->current_speed_known = link_rc == 0 && link.link_speed > 0;
+        out->link_speed_mbps = out->current_speed_known ? link.link_speed : 0;
+        out->link_up = link_rc == 0 && link.link_status == RTE_ETH_LINK_UP;
+        /* Current queue counts are VPP configuration facts, not ethdev maxima. */
+        out->queues_known = 0;
         out->rx_offload_capa = info.rx_offload_capa;
         out->tx_offload_capa = info.tx_offload_capa;
         out->rss_hash_types = info.flow_type_rss_offloads;
