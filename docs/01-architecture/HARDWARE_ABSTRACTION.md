@@ -20,7 +20,7 @@ Unsupported combinations fail closed with a clear error rather than degrading si
   "probe_version": "not-yet-implemented",
   "generated_at": "2026-12-04T00:00:00Z",
   "inventory_generation": 0,
-  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft", "sha256": "not-yet-published"},
+  "support_matrix": {"id": "vrouter-nic-matrix", "version": "0.1.0-draft"},
   "platform": {"vendor": "Dell", "model": "PowerEdge R640", "bios": "x.y.z"},
   "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "sockets": 2, "physical_cores": 56, "physical_cores_per_socket": 28, "threads": 56,
           "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
@@ -42,10 +42,10 @@ Unsupported combinations fail closed with a clear error rather than degrading si
             "pcie_max_generation": 4, "pcie_max_lanes": 16,
             "pcie_negotiated_generation": 4, "pcie_negotiated_lanes": 16,
             "ports": [
-              {"port_index": 0, "vpp_interface": "TenGigabitEthernet0/0/0", "link_up": false,
+              {"port_index": 0, "vpp_interface": "Ethernet0/0/0", "link_up": false,
                "current_speed_gbps": 0, "supported_speeds_gbps": [10, 25, 50, 100],
                "rx_queues": 0, "tx_queues": 0, "support_status": "unvalidated"},
-              {"port_index": 1, "vpp_interface": "TenGigabitEthernet0/0/1", "link_up": false,
+              {"port_index": 1, "vpp_interface": "Ethernet0/0/1", "link_up": false,
                "current_speed_gbps": 0, "supported_speeds_gbps": [10, 25, 50, 100],
                "rx_queues": 0, "tx_queues": 0, "support_status": "unvalidated"}]}],
   "storage": [{"device": "/dev/nvme0n1", "model": "Dell Express Flash", "size_gb": 1920}],
@@ -224,21 +224,16 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 
 ## 10. Hardware qualification tests
 
-- CPU topology and isolation verification.
-- Qualify Intel and NVIDIA/Mellanox adapter families independently; a pass on one vendor does not
-  qualify the other.
-- Verify each supported port-rate class (10/25/40/100/200/400GbE) using exact SKUs and optics;
-  unsupported link modes must be reported, never inferred from family branding.
-- Confirm PMD-specific binding (Intel VFIO/UIO profile versus NVIDIA/Mellanox mlx5 bifurcated
-  kernel/RDMA driver model), IOMMU requirements and safe restart/rebind behavior.
-- NUMA locality test: all worker buffers and queues on the local node.
-- Hugepage allocation and leak test over 72 hours.
-- NIC firmware/driver matrix test per model.
-- Offload correctness: checksum, TSO, VLAN, RSS distribution.
-- PCIe error injection (AER) and recovery.
-- Thermal/power soak at sustained 70% load.
+The complete adapter qualification suite is NIC-Q-001..014 in
+[NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md). It covers exact PCI/SKU identity, PCIe
+negotiation, link modes/media/FEC, driver/firmware/DDP, DPDK PMD, VPP integration, queues/RSS,
+offloads, functional forwarding, NUMA, failure recovery, 72-hour soak, performance and thermal/power.
 
-## 12. Compact appliance profile: confirmed 2 x 14 physical cores
+In addition, the platform acceptance suite verifies CPU/socket/core/SMT topology, CPU isolation,
+NUMA-local hugepages, memory population, IOMMU, PCIe AER recovery and 72-hour memory-leak behavior.
+Intel and NVIDIA/Mellanox are qualified independently; one vendor's pass never qualifies the other.
+
+## 11. Related documents
 
 - `../05-performance/CPU_BUDGET.md`
 - `../05-performance/MEMORY_BUDGET.md`
@@ -248,7 +243,7 @@ NIC PCIe requirement stated per row. Until the study is complete, no minimum is 
 - `HWPROBE_IMPLEMENTATION_SPEC.md`
 
 
-## 11. Compact appliance profile: confirmed 2 x 14 physical cores
+## 12. Compact appliance profile: confirmed 2 x 14 physical cores
 
 The owner-confirmed compact profile has two CPU sockets with 14 physical cores per socket, 28
 physical cores total. This is a CPU-topology fact, not a complete platform BOM. Exact CPU SKU,
@@ -272,12 +267,3 @@ experiment. Final affinity must be calculated from actual NIC queue locality and
 Do not reserve a fixed number of dataplane workers before measuring per-socket RX/TX queues and
 remote-memory cost.
 
-
-## 13. Related documents
-
-- `NIC_QUALIFICATION_MATRIX.md`
-- `HWPROBE_IMPLEMENTATION_SPEC.md`
-- `../05-performance/CPU_BUDGET.md`
-- `../05-performance/MEMORY_BUDGET.md`
-- `../04-dataplane/NUMA_DESIGN.md`
-- `../10-decisions/ADR-0013.md`, `ADR-0020.md`
