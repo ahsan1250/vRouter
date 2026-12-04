@@ -153,6 +153,7 @@ pub fn verify_envelope(envelope_path: &Path, trusted_key_dir: &Path) -> Result<M
         sha256: actual_digest,
         key_id: key_id.to_owned(),
         signature_valid: true,
+        payload: Some(payload_json),
     })
 }
 
@@ -385,6 +386,7 @@ mod tests {
             sha256: "a".repeat(64),
             key_id: "key".to_owned(),
             signature_valid: true,
+            payload: None,
         };
         check_and_persist_generation(&accepted, &state).unwrap();
 
