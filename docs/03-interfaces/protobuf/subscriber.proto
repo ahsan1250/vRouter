@@ -36,6 +36,11 @@ message Session {
   uint64 output_octets = 16;
   string interface = 17;
   string client_mac = 18;
+  // RADIUS group selected from trusted access attachment and VLAN metadata.
+  // These fields pin the AAA group/config generation for session accounting.
+  string radius_group_name = 19;
+  string radius_group_id = 20;
+  uint64 radius_group_generation = 21;
 }
 
 message SessionSummary {
