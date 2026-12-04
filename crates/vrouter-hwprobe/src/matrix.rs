@@ -17,6 +17,7 @@ pub struct MatrixMetadata {
     pub sha256: String,
     pub key_id: String,
     pub signature_valid: bool,
+    pub payload: Option<Value>,
 }
 
 impl MatrixMetadata {
@@ -28,6 +29,7 @@ impl MatrixMetadata {
             sha256: "0".repeat(64),
             key_id: "not-installed".to_owned(),
             signature_valid: false,
+            payload: None,
         }
     }
 
@@ -300,6 +302,7 @@ mod tests {
             sha256: "5".repeat(64),
             key_id: "key".to_owned(),
             signature_valid: true,
+            payload: None,
         };
         let new = MatrixMetadata {
             id: "matrix".to_owned(),
@@ -308,6 +311,7 @@ mod tests {
             sha256: "6".repeat(64),
             key_id: "key".to_owned(),
             signature_valid: true,
+            payload: None,
         };
         let state_a = state.clone();
         let old_thread = std::thread::spawn(move || check_and_persist_generation(&old, &state_a));
