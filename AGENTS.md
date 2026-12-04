@@ -9,19 +9,22 @@ G0.
 ## Current status
 
 - Branch `main`, single initial commit, shallow clone.
-- `docs/` contains the reviewed design baseline (100+ Markdown files, 13 protobuf files, 1 OpenAPI file).
+- `docs/` contains the reviewed design baseline (100+ Markdown files, 14 protobuf files, 1 OpenAPI file), including exact NIC candidate matrix and Rust hwprobe implementation specification.
 - No source code, build system, or tests exist.
 - `docs/12-validation/` records validation results, the decision register, and technical recommendations.
 - Open questions Q-01..Q-18 were reviewed on 2026-12-03 (7 Keep, 9 Revise, 2 Change); a full audit
   expanded the register to Q-01..Q-30. No default is approved. See
   `docs/12-validation/OPEN_QUESTIONS.md` and `docs/12-validation/TECHNICAL_RECOMMENDATIONS.md`.
+- Q-08 vendor/speed envelope is owner-confirmed; exact Intel/NVIDIA SKU rows are candidate only in `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
+- `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md` defines Rust host/runtime discovery and the read-only C VPP `vrouter-hwcap` plugin. OpenAPI/protobuf include per-port capability and support-matrix provenance fields.
+- Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility and the candidate YAML manifest. Passing run 47245509573 validated the per-port schema before the latest 1GbE compatibility refinement; latest run must be checked before marking the final revision passed.
 - G0 is blocked until the blocking questions and owner approvals in `OPEN_QUESTIONS.md` are closed.
 
 ## Layout
 
 ```text
 docs/00-overview/        vision, scope, requirements, glossary
-docs/01-architecture/    system and cross-cutting architecture
+docs/01-architecture/    system and cross-cutting architecture, exact NIC qualification, hwprobe
 docs/02-subsystems/      18 feature designs
 docs/03-interfaces/      API/CLI/event contracts + openapi/ + protobuf/
 docs/04-dataplane/       packet path, memory, queues, NUMA, lookup, FIB
@@ -91,5 +94,6 @@ python3 -c "import yaml;d=yaml.safe_load(open('docs/03-interfaces/openapi/vroute
 ## Next work
 
 1. Obtain owner approvals for the blocking questions in `docs/12-validation/OPEN_QUESTIONS.md`.
-2. Do not start G0 until Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 and the owner decisions are approved.
-3. Keep documentation and contracts in the same PR as any later code changes.
+2. Do not start G0 source implementation until Q-05, Q-08 exact SKU/tuple qualification, Q-10, Q-14, Q-22, Q-23, Q-24 and the owner decisions are approved.
+3. Qualify exact candidate NIC SKUs physically; capture PCI device/subsystem IDs, firmware/NVM/DDP, kernel/RDMA driver, DPDK PMD, VPP tuple, PCIe/NUMA, optics, queues and NIC-Q-001..014 evidence. Do not promote candidates by family name.
+4. Keep documentation and contracts in the same PR as any later code changes.
