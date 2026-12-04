@@ -114,18 +114,8 @@
 - `openapi/vrouter-v1.yaml`, `protobuf/`
 
 
-## RADIUS group management API (proposed)
+## RADIUS group contract
 
-| Operation | Method/path | Purpose |
-|---|---|---|
-| `api.aaa.radiusGroups.list` | GET `/aaa/radius-groups` | List named groups and health summary |
-| `api.aaa.radiusGroups.get` | GET `/aaa/radius-groups/{name}` | Read endpoint and VLAN-match configuration (secrets redacted) |
-| `api.aaa.radiusGroups.create` | POST `/aaa/radius-groups` | Create group with auth/acct endpoints and VLAN matches |
-| `api.aaa.radiusGroups.update` | PUT `/aaa/radius-groups/{name}` | Update group; validate match conflicts |
-| `api.aaa.radiusGroups.delete` | DELETE `/aaa/radius-groups/{name}` | Delete only when no active references or with explicit safe handling |
-| `api.aaa.radiusGroups.test` | POST `/aaa/radius-groups/{name}/test` | Test auth or accounting endpoint |
-
-The six operations above are now represented in the OpenAPI 3.1 contract and the
-`protobuf/aaa.proto` gRPC contract. They are design contracts only; they do not imply a running
-service. The canonical data model and validation semantics remain in
-`../02-subsystems/RADIUS_GROUP_STEERING.md`.
+The six `api.aaa.radiusGroups.*` operations are registered in the master API registry above.
+Their normative schemas are in `openapi/vrouter-v1.yaml` and `protobuf/aaa.proto`; the canonical
+steering and validation behavior is in `../02-subsystems/RADIUS_GROUP_STEERING.md`.
