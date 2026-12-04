@@ -6,6 +6,8 @@ modules:
 lint:
   use:
     - MINIMAL
+  except:
+    - PACKAGE_DIRECTORY_MATCH
 
 breaking:
   use:
