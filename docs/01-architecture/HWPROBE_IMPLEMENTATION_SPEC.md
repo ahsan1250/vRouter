@@ -262,3 +262,17 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 - [Protobuf system contract](../03-interfaces/protobuf/system.proto)
 - [Acceptance Gates](../11-implementation/ACCEPTANCE_GATES.md)
 - [Open Questions](../12-validation/OPEN_QUESTIONS.md)
+
+
+## 10. Runtime implementation slice (2026-12-04)
+
+The runtime path now has an explicit Rust-owned reconciliation layer:
+
+- `vpp_api.rs` supervises the release-generated VAPI bridge, enforces a bounded request timeout, captures stdout/stderr without shell execution, and validates the runtime inventory envelope.
+- `vpp-plugin/client/vrouter-vpp-api-bridge.c` is a narrow transport adapter built against the pinned VPP VAPI client library and the generated `hwcap.api.vapi.h`. It performs only the VPP binary API dump and emits structured JSON. It does not make support decisions.
+- `hwcap.api` defines the standard VPP dump/detail service relation. The reply includes the VPP build version and kernel release; details include PCI BDF, PMD, DPDK version, link, queue maxima and offload/RSS capability masks.
+- `reconcile.rs` joins host and VPP runtime records by exact PCI BDF, rejects duplicate identities, requires an explicit non-empty forwarding BDF allow-list, and compares PCI identity, SKU, firmware, kernel/driver, PMD, DPDK, VPP, release tuple and PCIe minimums against the verified signed matrix.
+- Empty/unidentified/duplicate BDFs, absent runtime data, signature failure, tuple mismatch, or unenforced matrix restrictions deny forwarding. No family-level or partial tuple fallback exists.
+- Host preflight and final runtime snapshots are separate files: `/run/vrouter/hwcaps-host.json` and `/run/vrouter/hwcaps.json`. The final snapshot is schema-validated and atomically published before the process exits non-zero on denied admission.
+
+The VAPI bridge is deliberately a C transport shim because FD.io's VAPI client is a C library with generated C bindings. Rust remains the control-plane owner for process lifecycle, timeouts, snapshot validation, exact tuple reconciliation and admission. The shim is never in the packet path. Its VPP SDK compilation and runtime integration remain CI/hardware qualification gates until the pinned build completes and a real VPP instance is tested.
