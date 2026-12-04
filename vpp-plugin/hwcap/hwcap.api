@@ -1,0 +1,43 @@
+option version = "1.0.0";
+
+define hwcap_dump {
+  u32 client_index;
+  u32 context;
+};
+
+define hwcap_details {
+  u32 context;
+  u32 port_id;
+  string pci_bdf[32];
+  string device_name[64];
+  string driver_name[32];
+  string dpdk_pmd[16];
+  string dpdk_version[32];
+  bool pci_bdf_known;
+  bool link_state_known;
+  bool current_speed_known;
+  bool queues_known;
+  u32 rx_queues;
+  u32 tx_queues;
+  u32 max_rx_queues;
+  u32 max_tx_queues;
+  u32 speed_capa;
+  u32 link_speed_mbps;
+  bool link_up;
+  u64 rx_offload_capa;
+  u64 tx_offload_capa;
+  u64 rss_hash_types;
+};
+
+define hwcap_dump_reply {
+  u32 context;
+  i32 retval;
+  u32 port_count;
+  string vpp_version[64];
+  string kernel_release[128];
+};
+
+service {
+  rpc hwcap_dump returns hwcap_dump_reply
+    stream hwcap_details;
+};

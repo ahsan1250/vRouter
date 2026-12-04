@@ -2,7 +2,7 @@
 
 > Version: 0.2.1-draft | Status: Design baseline for review; OpenAPI, protobuf compilation, Buf lint and compatibility CI passed | Updated: 2026-12-04
 
-This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
+This is the design and implementation baseline for a carrier-grade software-defined vRouter / vBNG / BRAS. Scoped G0 hardware discovery source is now in progress on branch `g0/hwprobe-hwcap`.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
 decisions, and implementation planning.
 
@@ -16,7 +16,7 @@ decisions, and implementation planning.
 
 ## What this is not
 
-- Not source code, not a build, not a tested product.
+- Not a complete vRouter source implementation or installable product. The initial hardware discovery slice exists on `g0/hwprobe-hwcap`; it does not imply product-wide build or runtime acceptance.
 - Not a performance claim: all targets are unverified until benchmarked.
 - Not a compliance claim: PTA retention and access rules require legal approval.
 - Not multi-node HA: v1 is single-node by ADR-0021.
@@ -40,7 +40,7 @@ decisions, and implementation planning.
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation | 10 |
+| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation, signed support matrix, VPP/DPDK release baseline, ethtool/devlink netlink discovery | 14 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, RADIUS group steering, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 23 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
@@ -70,13 +70,13 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 ## Validation
 
 - Prior audit snapshot only: 0 broken relative links, 0 duplicate document IDs; post-expansion validation is pending.
-- Contract CI run 47243792336 compiled all 14 protobuf files. The hardware inventory contract has since received additive protobuf fields; a fresh CI run is required for the updated 14-file set.
-- Contract CI run 47243792336 validated the previous OpenAPI revision. The NIC per-port schema has since been expanded; a fresh CI run is required for the updated schema.
+- Contract CI run 47326006647 passed OpenAPI validation, all 14 protobuf files, Buf lint/breaking checks and oasdiff compatibility after the typed NIC confidence and support-matrix generation fields were added.
+- Hardware probe CI run [47327051862](https://github.com/ahsan1250/vRouter/actions/runs/47327051862) passed Rust unit/schema tests, actual CI-runner host discovery, rustfmt, Clippy and DPDK collector compilation. The source slice is in draft [PR #3](https://github.com/ahsan1250/vRouter/pull/3). The VPP SDK plugin build and hardware-in-the-loop qualification remain pending.
 - Prior audit snapshot only: 75 error codes registered and referenced.
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
 
-See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
+The initial G0 source slice contains a Rust host inventory CLI, schema validation, Ed25519 support-matrix envelope verification and a C DPDK ethdev collector with VPP binary API plugin skeleton. Q-30 now pins the engineering build baseline to FD.io VPP 26.10 with its bundled DPDK 26.07.0 and rdma-core 64.0; see [VPP/DPDK Release Baseline](01-architecture/VPP_DPDK_RELEASE_BASELINE.md) and [machine-readable pin](01-architecture/vpp-dpdk-baseline.yaml). See [Rust hwprobe build and usage](../crates/vrouter-hwprobe/README.md) and [VPP hwcap plugin boundary](../vpp-plugin/hwcap/README.md). Runtime VPP API client, exact tuple promotion, anti-rollback, systemd admission, hardware-in-the-loop qualification and full G0 acceptance remain open. See [HWPROBE Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md), [Signed Support-Matrix Envelope](01-architecture/SUPPORT_MATRIX_ENVELOPE.md) and [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
 ## Decision closure
 
@@ -94,7 +94,7 @@ New documents: [Language Allocation](01-architecture/LANGUAGE_ALLOCATION.md), [E
 [RADIUS Filter-Id Policy Model](02-subsystems/RADIUS_FILTER_ID_POLICY_MODEL.md),
 [ASN-Based Traffic Classification](02-subsystems/ASN_BASED_TRAFFIC_CLASSIFICATION.md),
 [Stateful Firewall Architecture](02-subsystems/STATEFUL_FIREWALL_ARCHITECTURE.md), and
-[policy precedence](02-subsystems/POLICY_PRECEDENCE.md), and [proposed ADR-0024](10-decisions/ADR-0024.md).
+[policy precedence](02-subsystems/POLICY_PRECEDENCE.md), and [proposed ADR-0024](10-decisions/ADR-0024.md), [Signed NIC Support-Matrix Envelope](01-architecture/SUPPORT_MATRIX_ENVELOPE.md).
 
 The compact appliance study now covers 28 physical cores (2 sockets x 14 cores), 100K sessions, 40G ingress + 40G egress,
 <=10% sustained CPU and <=25% peak CPU objectives. These remain unverified feasibility targets;
@@ -141,3 +141,32 @@ NUMA locality, queues, optics and offloads require a passing qualification recor
 ### Exact NIC qualification and hardware discovery (2026-12-04)
 
 Added [NIC Qualification Matrix](01-architecture/NIC_QUALIFICATION_MATRIX.md) and its [machine-readable candidate inventory](01-architecture/nic-candidate-matrix.yaml) with exact Intel and NVIDIA candidate SKUs and mandatory NIC-Q-001..014 evidence, plus [Hardware Probe Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md) for the Rust `vrouter-hwprobe`, read-only C VPP plugin and versioned snapshot lifecycle. The canonical [hwcaps JSON Schema](01-architecture/hwcaps-v1.schema.json) and a [synthetic fail-closed fixture](01-architecture/hwcaps-v1.example.json) define the runtime snapshot shape. OpenAPI and protobuf now include typed CPU/NUMA/memory and per-port observations and qualification provenance. All adapter rows remain candidate until physical qualification passes; source implementation remains G0-gated.
+
+
+### VPP / DPDK release baseline (2026-12-04)
+
+Q-30 is resolved for engineering reproducibility: VPP 26.10 is pinned to an exact source commit
+and uses its own DPDK 26.07.0 build input. DPDK must not be overridden independently.
+This does not certify any NIC or complete the VPP plugin SDK/runtime integration. Physical
+qualification and full G0 acceptance remain pending.
+
+
+### Runtime hardware admission implementation
+
+The hardware probe now includes Rust VPP API supervision and fail-closed
+host/runtime reconciliation. The VPP binary API uses a generated VAPI C
+transport shim built from the pinned VPP SDK; Rust owns all validation and
+admission policy. Runtime admission requires an explicit configured BDF
+allow-list and a verified signed matrix exact-tuple match. The SDK/client
+build and live VPP integration remain qualification gates; no physical NIC
+support is claimed by this source implementation.
+
+
+### Read-only ethtool and devlink discovery (2026-12-05)
+
+Added [NIC Netlink Discovery](01-architecture/NIC_NETLINK_DISCOVERY.md) as the engineering
+contract for firmware/NVM version provenance, link-mode and FEC discovery, channels/rings,
+transceiver metadata, devlink version groups, exact BDF/physical-port joins, bounded netlink
+failure handling and read-only operation. The dependency pin remains gated on the workspace
+Rust 1.82 MSRV, Apache-2.0 compatibility, safe-Rust lint and fixture/CI validation. This document
+does not claim that ethtool/devlink collection is implemented or that any NIC is qualified.

@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/vrouter-hwprobe"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.82"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = "warn"

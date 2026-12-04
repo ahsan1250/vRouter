@@ -1,0 +1,6 @@
+# One exact PCI BDF per forwarding NIC.
+# This file is the operator-approved forwarding allow-list.
+# Do not add management-only NICs unless they are intended to forward traffic.
+# Example only; replace with BDFs discovered on the actual appliance.
+# 0000:3b:00.0
+# 0000:3b:00.1

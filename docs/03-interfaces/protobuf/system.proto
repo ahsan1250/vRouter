@@ -114,6 +114,10 @@ message NicPortCapability {
   bool current_speed_known = 23;
   bool fec_known = 24;
   bool queues_known = 25;
+  uint32 dev_port = 26;
+  string phys_port_name = 27;
+  string phys_switch_id = 28;
+  string operstate = 29;
 }
 
 message NicCapability {
@@ -170,6 +174,7 @@ message NicCapability {
   repeated string observation_sources = 51;
   bool numa_node_known = 52;
   bool pcie_link_known = 53;
+  bool pci_identity_known = 54;
 }
 
 message PlatformIdentity {
@@ -261,6 +266,7 @@ message Hardware {
   repeated StorageCapability storage = 20;
   repeated string discovery_errors = 21;
   repeated string observation_sources = 22;
+  uint64 support_matrix_generation = 23;
 }
 
 message DataplaneStats {

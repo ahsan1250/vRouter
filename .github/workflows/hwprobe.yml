@@ -1,0 +1,142 @@
+name: Hardware probe build and tests
+
+on:
+  push:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/vrouter-hwprobe/**"
+      - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
+      - "docs/01-architecture/VPP_DPDK_RELEASE_BASELINE.md"
+      - "docs/01-architecture/NIC_NETLINK_DISCOVERY.md"
+      - "docs/01-architecture/vpp-dpdk-baseline.yaml"
+      - "scripts/ci/**"
+      - "docs/12-validation/DOCUMENTATION_VALIDATION.md"
+      - "docs/12-validation/DECISION_CLOSURE_PLAN.md"
+      - "docs/README.md"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "docs/01-architecture/support-matrix-v1.schema.json"
+      - "vpp-plugin/**"
+      - ".github/workflows/hwprobe.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/vrouter-hwprobe/**"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "docs/01-architecture/support-matrix-v1.schema.json"
+      - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
+      - "docs/01-architecture/VPP_DPDK_RELEASE_BASELINE.md"
+      - "docs/01-architecture/NIC_NETLINK_DISCOVERY.md"
+      - "docs/01-architecture/vpp-dpdk-baseline.yaml"
+      - "scripts/ci/**"
+      - "docs/12-validation/DOCUMENTATION_VALIDATION.md"
+      - "docs/12-validation/DECISION_CLOSURE_PLAN.md"
+      - "docs/README.md"
+      - "vpp-plugin/**"
+      - ".github/workflows/hwprobe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hwprobe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust hwprobe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GIT_CONFIG_GLOBAL: /home/runner/.gitconfig
+    steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Apply Rust formatting before build
+        run: cargo fmt --all
+      - name: Verify committed Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Unit and schema tests
+        run: cargo test --locked --workspace --all-targets
+      - name: Run read-only host discovery on CI runner
+        run: |
+          cargo run --locked -p vrouter-hwprobe -- --phase host \
+            --schema docs/01-architecture/hwcaps-v1.schema.json \
+            --output "$RUNNER_TEMP/hwcaps-host.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          snapshot = json.loads(Path(__import__("os").environ["RUNNER_TEMP"], "hwcaps-host.json").read_text())
+          assert snapshot["support_status"] == "unvalidated"
+          assert all(nic["support_status"] == "unvalidated" for nic in snapshot["nic_capabilities"])
+          print(f"Host discovery produced {len(snapshot['nic_capabilities'])} fail-closed PCI NIC records.")
+          PY
+
+      - name: Upload rustfmt sources and generated Cargo lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: hwprobe-rustfmt-and-lock
+          path: |
+            Cargo.lock
+            crates/vrouter-hwprobe/src/
+          if-no-files-found: error
+
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Commit rustfmt output and Cargo lockfile
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock crates/vrouter-hwprobe/src
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(hwprobe): format sources and lock dependencies"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+
+  dpdk-collector:
+    name: DPDK collector compile
+    runs-on: ubuntu-latest
+    env:
+      GIT_CONFIG_GLOBAL: /home/runner/.gitconfig
+    steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+      - name: Install DPDK development headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libdpdk-dev pkg-config
+      - name: Compile read-only ethdev collector
+        run: |
+          cc -std=gnu11 -Wall -Wextra -Werror -Wno-deprecated-declarations \
+            -I vpp-plugin/hwcap $(pkg-config --cflags libdpdk) \
+            -fsyntax-only vpp-plugin/hwcap/hwcap_dpdk.c
+
+  pinned-vpp-plugin:
+    name: Build hwcap plugin against pinned VPP 26.10 / DPDK 26.07
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+      - name: Build pinned VPP SDK and out-of-tree plugin
+        run: bash scripts/ci/build-pinned-vpp-plugin.sh
+      - name: Upload compiled plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: vrouter-hwcap-vpp-26.10-dpdk-26.07
+          path: |
+            ${{ runner.temp }}/vpp-*/build-root/**/hwcap_plugin.so
+            ${{ runner.temp }}/vpp-*/build-root/bin/vrouter-vpp-api-bridge
+          if-no-files-found: error

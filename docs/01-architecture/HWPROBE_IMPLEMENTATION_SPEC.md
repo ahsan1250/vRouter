@@ -1,6 +1,6 @@
 # Hardware Probe Implementation Specification
 
-> Document ID: VROUTER-AR-010 | Version: 0.1.0-draft | Status: Code-ready design; G0 source gate remains closed
+> Document ID: VROUTER-AR-010 | Version: 0.1.0-draft | Status: Implementation in progress; scoped G0 approved
 > Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Purpose
@@ -10,9 +10,7 @@ memory, PCIe, NIC, driver, firmware and runtime dataplane capabilities. The prob
 versioned, auditable hardware snapshot. It must distinguish facts observed on the running machine
 from capabilities advertised by the manufacturer and combinations qualified by vRouter.
 
-This is a design and interface specification. The repository currently has no source workspace,
-build system or executable tests. Source implementation remains gated by G0 as stated in
-`AGENTS.md` and `ACCEPTANCE_GATES.md`.
+This specification is the implementation contract. Scoped G0 was approved by the project owner on 2026-12-04 for this subsystem. Initial Rust host discovery and the C DPDK/VPP plugin skeleton are being implemented on branch `g0/hwprobe-hwcap`. Overall G0 acceptance remains open.
 
 ## 2. Ownership and process boundary
 
@@ -137,7 +135,7 @@ specific PCI ID to supported.
 
 ## 5. Support decision algorithm
 
-The production support matrix is a separately signed release artifact. Its signing public key is pinned in the trusted system image; the verifier rejects unknown key IDs, invalid signatures, rollback to a revoked matrix version and digest mismatch. The repository candidate YAML is not trusted for attach decisions. The matrix match key is exact and versioned:
+The production support matrix is a separately signed release artifact. Its signing public key is pinned in the trusted system image; the verifier rejects unknown key IDs, invalid signatures, rollback to a revoked matrix version and digest mismatch. The repository candidate YAML is not trusted for attach decisions. Signed payload structure is defined by [support-matrix-v1.schema.json](support-matrix-v1.schema.json), and the Ed25519 envelope by [SUPPORT_MATRIX_ENVELOPE.md](SUPPORT_MATRIX_ENVELOPE.md). The matrix match key is exact and versioned:
 
 `vendor_id + device_id + subsystem_vendor_id + subsystem_device_id + SKU + firmware/NVM +
 kernel/RDMA driver + PMD/DPDK + VPP + host/PCIe constraints + port mode`.
@@ -241,12 +239,12 @@ The hardware discovery error codes in this table are registered in
 Run the complete [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md) tests NIC-Q-001..014.
 Store raw logs, machine-readable results, environment manifest and SHA-256 hashes for each run.
 
-## 10. Implementation sequence after G0
+## 10. Implementation sequence
 
-1. Create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
+1. [In progress] Create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
 2. Implement PCI/sysfs and rtnetlink discovery; no shell parsing.
 3. Implement ethtool/devlink netlink collectors with explicit field provenance.
-4. Define and implement versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
+4. [Skeleton created] Define and implement versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
 5. Add signed support-matrix loader, exact-match engine and deterministic status calculation.
 6. Add atomic JSON snapshot, Rust service API, REST/gRPC/CLI integration.
 7. Add VM fixtures and hardware-in-the-loop CI stages.
@@ -256,6 +254,7 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 
 - [Hardware Abstraction](HARDWARE_ABSTRACTION.md)
 - [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md)
+- [Signed Support-Matrix Envelope](SUPPORT_MATRIX_ENVELOPE.md)
 - [Machine-readable candidate inventory](nic-candidate-matrix.yaml)
 - [Runtime snapshot JSON Schema](hwcaps-v1.schema.json)
 - [Synthetic schema fixture](hwcaps-v1.example.json)
@@ -263,3 +262,17 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 - [Protobuf system contract](../03-interfaces/protobuf/system.proto)
 - [Acceptance Gates](../11-implementation/ACCEPTANCE_GATES.md)
 - [Open Questions](../12-validation/OPEN_QUESTIONS.md)
+
+
+## 10. Runtime implementation slice (2026-12-04)
+
+The runtime path now has an explicit Rust-owned reconciliation layer:
+
+- `vpp_api.rs` supervises the release-generated VAPI bridge, enforces a bounded request timeout, captures stdout/stderr without shell execution, and validates the runtime inventory envelope.
+- `vpp-plugin/client/vrouter-vpp-api-bridge.c` is a narrow transport adapter built against the pinned VPP VAPI client library and the generated `hwcap.api.vapi.h`. It performs only the VPP binary API dump and emits structured JSON. It does not make support decisions.
+- `hwcap.api` defines the standard VPP dump/detail service relation. The reply includes the VPP build version and kernel release; details include PCI BDF, PMD, DPDK version, link, queue maxima and offload/RSS capability masks.
+- `reconcile.rs` joins host and VPP runtime records by exact PCI BDF, rejects duplicate identities, requires an explicit non-empty forwarding BDF allow-list, and compares PCI identity, SKU, firmware, kernel/driver, PMD, DPDK, VPP, release tuple and PCIe minimums against the verified signed matrix.
+- Empty/unidentified/duplicate BDFs, absent runtime data, signature failure, tuple mismatch, or unenforced matrix restrictions deny forwarding. No family-level or partial tuple fallback exists.
+- Host preflight and final runtime snapshots are separate files: `/run/vrouter/hwcaps-host.json` and `/run/vrouter/hwcaps.json`. The final snapshot is schema-validated and atomically published before the process exits non-zero on denied admission.
+
+The VAPI bridge is deliberately a C transport shim because FD.io's VAPI client is a C library with generated C bindings. Rust remains the control-plane owner for process lifecycle, timeouts, snapshot validation, exact tuple reconciliation and admission. The shim is never in the packet path. Its VPP SDK compilation and runtime integration remain CI/hardware qualification gates until the pinned build completes and a real VPP instance is tested.

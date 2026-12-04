@@ -1469,6 +1469,7 @@ components:
           properties:
             id: {type: string}
             version: {type: string}
+            generation: {type: integer, format: int64, minimum: 0}
             sha256: {type: string, pattern: "^[a-fA-F0-9]{64}$"}
             signature_key_id: {type: string}
             signature_valid: {type: boolean}
@@ -1479,6 +1480,9 @@ components:
           type: array
           items: {type: string}
         discovery_errors:
+          type: array
+          items: {type: string}
+        observation_sources:
           type: array
           items: {type: string}
     PlatformIdentity:
@@ -1564,6 +1568,9 @@ components:
         pci_subsystem_device_id: {type: string, pattern: "^[0-9a-fA-F]{4}$"}
         function_type: {type: string, enum: [physical_function, virtual_function, subfunction, representor, unknown]}
         parent_pci_bdf: {type: string}
+        pci_identity_known: {type: boolean}
+        numa_node_known: {type: boolean}
+        pcie_link_known: {type: boolean}
         port_count: {type: integer, minimum: 1}
         supported_port_speeds_gbps:
           type: array
@@ -1626,7 +1633,15 @@ components:
         port_index: {type: integer, minimum: 0}
         linux_netdev: {type: string}
         vpp_interface: {type: string}
+        dev_port: {type: integer, minimum: 0}
+        phys_port_name: {type: string}
+        phys_switch_id: {type: string}
+        operstate: {type: string}
         link_up: {type: boolean}
+        link_state_known: {type: boolean}
+        current_speed_known: {type: boolean}
+        fec_known: {type: boolean}
+        queues_known: {type: boolean}
         current_speed_gbps: {type: integer, minimum: 0}
         supported_speeds_gbps:
           type: array

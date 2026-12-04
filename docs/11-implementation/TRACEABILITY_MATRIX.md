@@ -17,7 +17,7 @@ implementable; a test without a requirement is either a regression test or scope
 | FR-005 | 01/PROCESS, 04/MEMORY | DPI | TS-005 F-09 | Recovery log |
 | FR-006 | 04/PIPELINE | Telemetry | TS-003 S-01 | Counter dump |
 | FR-007 | 02/PPPOE, 02/IPOE | REST | TS-003 S-16 | Soak report | 
-| FR-008 | 01/HARDWARE_ABSTRACTION, NIC_QUALIFICATION_MATRIX, HWPROBE_IMPLEMENTATION_SPEC, 05/BENCHMARK | OpenAPI HardwareCapabilities/NicCapability/NicPortCapability/CpuTopology/MemoryTopology; gRPC SystemService.GetHardware; hwcaps-v1.schema.json | NIC-Q-001..014; hwprobe unit/integration suite | Exact PCI/SKU/software/host tuple evidence + approved qualification record |
+| FR-008 | 01/HARDWARE_ABSTRACTION, NIC_QUALIFICATION_MATRIX, HWPROBE_IMPLEMENTATION_SPEC, SUPPORT_MATRIX_ENVELOPE, 05/BENCHMARK | OpenAPI HardwareCapabilities/NicCapability/NicPortCapability/CpuTopology/MemoryTopology; gRPC SystemService.GetHardware; hwcaps-v1.schema.json; vrouter-hwprobe Rust crate; vrouter-hwcap C/VPP plugin | NIC-Q-001..014; hwprobe unit/integration suite | Exact PCI/SKU/software/host tuple evidence + approved qualification record |
 | FR-101 | 02/ROUTING | Routing API | TS-003 S-06 | Route dump |
 | FR-102 | 02/BGP | Routing API | TS-002, S-06 | Peer/prefix dump |
 | FR-103 | 02/OSPF | Routing API | TS-002, S-06 | LSDB dump |
