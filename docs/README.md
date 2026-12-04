@@ -41,7 +41,7 @@ decisions, and implementation planning.
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
 | [01 Architecture](01-architecture/) | System, control plane, dataplane, HAL, process, dependencies, data flow | 7 |
-| [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, proposed stateful firewall | 21 |
+| [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 22 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
 | [05 Performance](05-performance/) | Requirements, CPU, memory, benchmarks, scaling, extreme CPU optimization | 6 |
@@ -93,7 +93,7 @@ New documents: [Extreme CPU Optimization](05-performance/EXTREME_CPU_OPTIMIZATIO
 [RADIUS Filter-Id Policy Model](02-subsystems/RADIUS_FILTER_ID_POLICY_MODEL.md),
 [ASN-Based Traffic Classification](02-subsystems/ASN_BASED_TRAFFIC_CLASSIFICATION.md),
 [Stateful Firewall Architecture](02-subsystems/STATEFUL_FIREWALL_ARCHITECTURE.md), and
-[proposed ADR-0024](10-decisions/ADR-0024.md).
+[policy precedence](02-subsystems/POLICY_PRECEDENCE.md), and [proposed ADR-0024](10-decisions/ADR-0024.md).
 
 The compact appliance study now covers 28 physical cores (2 sockets x 14 cores), 100K sessions, 40G ingress + 40G egress,
 <=10% sustained CPU and <=25% peak CPU objectives. These remain unverified feasibility targets;
