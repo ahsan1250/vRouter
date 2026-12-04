@@ -7,6 +7,9 @@ on:
       - "Cargo.lock"
       - "crates/vrouter-hwprobe/**"
       - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
+      - "docs/01-architecture/VPP_DPDK_RELEASE_BASELINE.md"
+      - "docs/01-architecture/vpp-dpdk-baseline.yaml"
+      - "scripts/ci/**"
       - "docs/12-validation/DOCUMENTATION_VALIDATION.md"
       - "docs/12-validation/DECISION_CLOSURE_PLAN.md"
       - "docs/README.md"
@@ -22,6 +25,9 @@ on:
       - "docs/01-architecture/hwcaps-v1.schema.json"
       - "docs/01-architecture/support-matrix-v1.schema.json"
       - "docs/01-architecture/SUPPORT_MATRIX_ENVELOPE.md"
+      - "docs/01-architecture/VPP_DPDK_RELEASE_BASELINE.md"
+      - "docs/01-architecture/vpp-dpdk-baseline.yaml"
+      - "scripts/ci/**"
       - "docs/12-validation/DOCUMENTATION_VALIDATION.md"
       - "docs/12-validation/DECISION_CLOSURE_PLAN.md"
       - "docs/README.md"
@@ -113,3 +119,18 @@ jobs:
           cc -std=gnu11 -Wall -Wextra -Werror -Wno-deprecated-declarations \
             -I vpp-plugin/hwcap $(pkg-config --cflags libdpdk) \
             -fsyntax-only vpp-plugin/hwcap/hwcap_dpdk.c
+
+  pinned-vpp-plugin:
+    name: Build hwcap plugin against pinned VPP 26.10 / DPDK 26.07
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pinned VPP SDK and out-of-tree plugin
+        run: bash scripts/ci/build-pinned-vpp-plugin.sh
+      - name: Upload compiled plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: vrouter-hwcap-vpp-26.10-dpdk-26.07
+          path: /tmp/vpp-*/build-root/**/hwcap_plugin.so
+          if-no-files-found: error
