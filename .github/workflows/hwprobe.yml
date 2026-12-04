@@ -50,7 +50,11 @@ jobs:
   dpdk-collector:
     name: DPDK collector compile
     runs-on: ubuntu-latest
+    env:
+      GIT_CONFIG_GLOBAL: /home/runner/.gitconfig
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - name: Install DPDK development headers
         run: |
