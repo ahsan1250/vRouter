@@ -50,6 +50,7 @@ flowchart TB
     POL[vrouter-policy: NAT, CGNAT, QoS, ACL]
     TEL[vrouter-telemetry: counters, alarms, SNMP, health]
     LOG[vrouter-log: compliance and event pipeline]
+    HWPROBE[vrouter-hwprobe: host inventory, signed matrix, hwcaps]
   end
 
   subgraph DPI["Dataplane Programming Interface"]
@@ -58,6 +59,7 @@ flowchart TB
 
   subgraph DP["Dataplane - VPP / DPDK"]
     VPP[VPP graph + BNG plugins]
+    HWCAP[vrouter-hwcap: read-only DPDK ethdev query API]
     NIC[NIC ports, queues, RSS]
   end
 
@@ -85,6 +87,8 @@ flowchart TB
   SUB --> AGENT
   POL --> AGENT
   TEL --> AGENT
+  HWPROBE -->|VPP binary API; inventory only| HWCAP
+  HWCAP --> VPP
   AGENT --> VPP
   VPP --> NIC
   SUB --> PG
@@ -107,16 +111,24 @@ flowchart TB
 | `vrouter-log` | Rust | unprivileged | Compliance/session/NAT logging, export, integrity | Durable log buffer |
 | `vrouter-api` | Rust | unprivileged | REST/gRPC/WebSocket, authentication, RBAC, rate limits | No business state |
 | `vrouter-cli` | Rust | unprivileged | Local/remote CLI client | None |
+| `vrouter-hwprobe` | Rust | least privilege; read-only sysfs/netlink + VPP API socket | Host/PCI/NUMA inventory, exact signed matrix matching, per-port snapshot and readiness decision | Hardware inventory snapshot |
 
 `vrouter-dp` is the only process with access to forwarding NICs and hugepage memory. All other
 processes use Unix domain sockets and TCP loopback only.
 
 ## 5. Boot and initialization sequence
 
+Hardware admission is a two-stage gate. The host-only preflight runs before VPP can claim NICs;
+runtime DPDK capabilities are then read from the VPP-owned plugin. Forwarding stays disabled until
+the final exact-SKU support decision succeeds.
+
 ```mermaid
 sequenceDiagram
   participant S as systemd
-  participant DP as vrouter-dp
+  participant HP as vrouter-hwprobe
+  participant L as Linux sysfs/netlink
+  participant DP as vrouter-dp / VPP
+  participant HC as vrouter-hwcap
   participant DB as PostgreSQL
   participant CFG as vrouter-config
   participant RT as vrouter-routing
@@ -124,8 +136,18 @@ sequenceDiagram
   participant POL as vrouter-policy
   participant TEL as vrouter-telemetry
   participant API as vrouter-api
-  S->>DP: start (hugepages, VPP, plugins)
-  DP-->>S: ready, ports bound, stats segment up
+  S->>HP: host-preflight (read-only)
+  HP->>L: PCI IDs, PCIe, driver, CPU/NUMA, memory
+  HP->>HP: verify signed support matrix and exact host tuple
+  HP-->>S: preflight allow-list or fail closed
+  S->>DP: start VPP only with preflight-approved devices
+  DP->>HC: start read-only DPDK capability plugin
+  HP->>HC: query device-info/link/queues/RSS/offloads
+  HC-->>HP: per-port DPDK runtime inventory
+  HP->>HP: exact matrix + runtime validation; atomic hwcaps snapshot
+  HP-->>DP: qualified device/port admission result
+  DP->>DP: enable forwarding ports only after admission
+  DP-->>S: dataplane ready
   S->>DB: start and migrate schema
   S->>CFG: start
   CFG->>DB: load startup config and commit journal
@@ -142,16 +164,23 @@ sequenceDiagram
   S->>TEL: start
   S->>API: start
   TEL->>DP: attach stats reader
-  API-->>S: ready after health gate
+  API-->>S: ready after hardware and service health gates
 ```
 
 Boot invariants:
 
-1. No control-plane service starts programming VPP before `vrouter-dp` reports all required ports.
-2. Configuration is loaded and schema-validated before managers reconcile.
-3. The API reports `ready` only when all critical services pass their health checks and reconciliation
-   generation equals the running configuration generation.
-4. Time to first packet target is 120 s (NFR-218), measured from systemd start to dataplane ready.
+1. Host-only hardware preflight and support-matrix signature verification complete before VPP is
+   allowed to claim any forwarding NIC.
+2. Candidate, unvalidated or unsupported NICs are not passed to the production dataplane. A lab
+   qualification workflow is separate and explicitly authorized.
+3. VPP starts with forwarding admission held; the read-only `vrouter-hwcap` plugin reports DPDK
+   runtime capabilities, and Rust `vrouter-hwprobe` joins them by exact PCI BDF/physical port.
+4. Only `supported` devices, or `supported_with_limits` devices operating within every enforced
+   limit, may be enabled for forwarding.
+5. Configuration managers do not program VPP until the hardware snapshot and dataplane readiness
+   generation are valid.
+6. The API reports ready only when hardware admission, critical services and config reconciliation
+   all pass. Time-to-first-packet remains NFR-218 and must include the hardware gates.
 
 ## 6. Configuration lifecycle
 
