@@ -37,6 +37,11 @@ LOC values are rough planning estimates, not commitments. Owners are roles, not 
 The plugin must not perform filesystem, support-matrix or policy work. Rust remains the only owner of
 inventory normalization, qualification status, snapshot publication and startup enforcement.
 
+**G0 implementation status (2026-12-04):** `crates/vrouter-hwprobe` now contains the initial Rust
+host inventory CLI/library, and `vpp-plugin/hwcap` contains the read-only DPDK ethdev collector plus
+VPP binary API plugin skeleton. Work is on `g0/hwprobe-hwcap`; runtime VPP integration, signed matrix
+verification, exact-match promotion, physical NIC testing and complete G0 acceptance are pending.
+
 ## 2. Dataplane plugins (C)
 
 | Module | Responsibility | Est. LOC | Owner |
