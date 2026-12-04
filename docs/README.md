@@ -51,7 +51,7 @@ decisions, and implementation planning.
 | [09 Testing](09-testing/) | Unit, integration, system, performance, failure | 5 |
 | [10 Decisions](10-decisions/) | 24 ADR files (ADR-0024 proposed) + index | 25 |
 | [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates | 6 |
-| [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations | 4 |
+| [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations, decision closure plan | 5 |
 
 ## Design invariants
 
@@ -74,12 +74,9 @@ decisions, and implementation planning.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
-## Next step
+## Decision closure
 
-Resolve the blocking questions in [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) and obtain owner
-approvals. For the compact 2 x 14 appliance profile, also resolve Q-31 through Q-39 (Q-31 core topology is partially resolved) and the owner
-decisions in section 6 of that document are recorded. Review POLICY_PRECEDENCE.md before approving cross-domain QoS/security behavior. The technical analysis is in
-[TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md).
+Start with [DECISION_CLOSURE_PLAN.md](12-validation/DECISION_CLOSURE_PLAN.md) for the proposed v1 engineering defaults and question-by-question disposition. Then review [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) for decisions that still require Platform, Product, Legal/Compliance, SRE or Architecture owner input. The detailed technical rationale is in [TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md).
 
 ## License
 
