@@ -18,7 +18,7 @@ Unsupported combinations fail closed with a clear error rather than degrading si
 {
   "schema_version": "1.0",
   "platform": {"vendor": "Dell", "model": "PowerEdge R640", "bios": "x.y.z"},
-  "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "sockets": 2, "physical_cores": 48, "threads": 96,
+  "cpu": {"arch": "x86_64", "model": "Xeon Platinum 8280", "sockets": 2, "physical_cores": 56, "physical_cores_per_socket": 28, "threads": 56,
           "numa_nodes": 2, "base_mhz": 2700, "flags": ["avx2", "avx512f"]},
   "memory": {"total_gb": 128, "channels_per_socket": 4, "dimm_population": "8 x 16 GB", "ecc": true},
   "hugepages": {"size_1g": 8, "size_2m": 0},
