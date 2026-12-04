@@ -177,7 +177,8 @@
     "version": "0.0.0-fixture",
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
     "signature_key_id": "fixture-not-signed",
-    "signature_valid": false
+    "signature_valid": false,
+    "generation": 0
   },
   "support_status": "unvalidated",
   "support_reasons": [
