@@ -5,7 +5,7 @@
 
 ## 1. Selection
 
-The dataplane is **VPP on DPDK with BNG-specific plugins**, not a from-scratch DPDK application.
+The dataplane is **VPP on DPDK with BNG-specific plugins implemented in C/C++**, not a from-scratch DPDK application. VPP core and its native graph/plugin interfaces are C; custom dataplane code may be C or C++ under the ABI and performance constraints below.
 VPP provides mature graph scheduling, DPDK integration, IPv4/IPv6 FIB, ACL, NAT44 endpoint-dependent,
 deterministic NAT, IPFIX export, and a stable binary API. The product adds only the stages VPP does not
 provide at carrier scale: PPPoE/IPoE subscriber classification, subscriber session binding, PBA,
@@ -59,10 +59,18 @@ flowchart LR
 | `bng-output` | Egress rewrite, encapsulation, final counters | `bng-output` | Dataplane |
 | `bng-counters` | Per-stage, per-subscriber, per-policy counters | inline | Dataplane |
 
-Plugins are written in C against the VPP plugin ABI pinned per release. They do not call Rust code.
+All custom dataplane plugins are written in C/C++ against the VPP plugin ABI pinned per release. C is the default for direct VPP integration; C++ is allowed for isolated modules where justified, with explicit ABI-safe C boundaries and no exceptions/RTTI crossing the VPP C ABI. Plugins do not call Rust code and must not embed a Rust runtime. They exchange data with the control plane only through the VPP binary API and the stats segment.
 They exchange data with the control plane only through the VPP binary API and the stats segment.
 
-## 3. Worker and queue model
+## 3. C/C++ implementation constraints
+
+- Packet parsing, classification, session lookup, FIB interaction, NAT/CGNAT, ACL, QoS/HQoS, policing, shaping, encapsulation and packet rewrite execute in C/C++ dataplane code (including VPP-native nodes).
+- No Rust function, FFI callback into the control plane, database client, RADIUS client or management API is called from the packet fast path.
+- C++ modules must expose a stable C-compatible plugin boundary; exceptions, STL ownership and C++ object lifetimes must not cross that boundary.
+- C/C++ dataplane code follows the same no-allocation/no-blocking, per-worker ownership, NUMA-locality and bounded-queue rules as the VPP graph.
+- The control plane remains Rust and programs dataplane objects through dp-agent and the VPP binary API.
+
+## 4. Worker and queue model
 
 - One VPP worker per physical dataplane core. SMT is disabled for workers.
 - Each worker owns a set of RX queues and the corresponding TX queues.
@@ -89,7 +97,7 @@ flowchart TB
   end
 ```
 
-## 4. Packet ownership and buffer lifecycle
+## 5. Packet ownership and buffer lifecycle
 
 | Stage | Buffer owner | Mutation allowed | Next owner |
 |---|---|---|---|
@@ -107,7 +115,7 @@ Rules:
 - Cloning is limited to multicast/replication cases and counted.
 - Buffer leaks are detected by mempool in-use counters and a periodic audit.
 
-## 5. Pipeline stages and failure policy
+## 6. Pipeline stages and failure policy
 
 | # | Stage | Input | Output | Failure policy | Counters |
 |---|---|---|---|---|---|
@@ -131,7 +139,7 @@ Rules:
 
 Detailed input/output structures and per-stage contracts are in `../04-dataplane/PACKET_PIPELINE.md`.
 
-## 6. Slow path and exception handling
+## 7. Slow path and exception handling
 
 The fast path punts to the control plane only for:
 
@@ -146,7 +154,7 @@ The fast path punts to the control plane only for:
 Punt uses a dedicated, bounded queue with rate limiting. Punt queue exhaustion increments a counter and
 drops; it never blocks a worker.
 
-## 7. Dataplane programming interface
+## 8. Dataplane programming interface
 
 All control-plane changes reach VPP through `dp-agent`:
 
@@ -175,7 +183,7 @@ Properties:
 - **Reconcilable:** `dp-agent` can dump VPP state and diff it against the control plane.
 - **Isolated:** no manager has a VPP socket; only `dp-agent` does.
 
-## 8. Performance controls
+## 9. Performance controls
 
 | Control | Implementation |
 |---|---|
@@ -188,7 +196,7 @@ Properties:
 | Offloads | RSS, checksum, TSO/GSO, VLAN strip/insert where semantics permit |
 | Poll mode | No interrupts on dataplane cores; MSI-X only for link/error events |
 
-## 9. Dataplane failure behavior
+## 10. Dataplane failure behavior
 
 | Failure | Detection | Action | Subscriber impact |
 |---|---|---|---|
@@ -199,8 +207,9 @@ Properties:
 | Plugin assertion | VPP process exit | systemd restarts `vrouter-dp`, full reconciliation | Outage until ready |
 | VPP API disconnect | `dp-agent` heartbeat | Reconnect, full resync | None if dataplane continues |
 
-## 10. Related documents
+## 11. Related documents
 
+- `LANGUAGE_ALLOCATION.md`
 - `../04-dataplane/PACKET_PIPELINE.md`
 - `../04-dataplane/RX_TX_ARCHITECTURE.md`
 - `../04-dataplane/QUEUE_DESIGN.md`
