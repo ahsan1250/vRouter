@@ -33,7 +33,8 @@
     "support_matrix": {"$ref": "#/$defs/SupportMatrix"},
     "support_status": {"$ref": "#/$defs/SupportStatus"},
     "support_reasons": {"type": "array", "items": {"type": "string"}},
-    "discovery_errors": {"type": "array", "items": {"type": "string"}}
+    "discovery_errors": {"type": "array", "items": {"type": "string"}},
+    "observation_sources": {"type": "array", "items": {"type": "string"}}
   },
   "allOf": [
     {
@@ -193,6 +194,9 @@
         "pci_subsystem_device_id": {"type": "string", "pattern": "^[0-9a-fA-F]{4}$"},
         "function_type": {"type": "string", "enum": ["physical_function", "virtual_function", "subfunction", "representor", "unknown"]},
         "parent_pci_bdf": {"type": "string"},
+        "pci_identity_known": {"type": "boolean"},
+        "numa_node_known": {"type": "boolean"},
+        "pcie_link_known": {"type": "boolean"},
         "port_count": {"type": "integer", "minimum": 1},
         "supported_port_speeds_gbps": {
           "type": "array",
