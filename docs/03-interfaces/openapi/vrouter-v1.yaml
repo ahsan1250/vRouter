@@ -1469,6 +1469,7 @@ components:
           properties:
             id: {type: string}
             version: {type: string}
+            generation: {type: integer, format: int64, minimum: 0}
             sha256: {type: string, pattern: "^[a-fA-F0-9]{64}$"}
             signature_key_id: {type: string}
             signature_valid: {type: boolean}
