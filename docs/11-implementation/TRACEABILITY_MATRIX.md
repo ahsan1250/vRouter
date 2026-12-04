@@ -144,3 +144,17 @@ approves scope and the product requirements catalog is updated.
 These supplemental rows do not alter the canonical 78 FR/NFR count until product approval and
 formal requirement registration. The 2 x 14 physical-core topology is owner-confirmed; throughput,
 CPU and memory performance remain unverified.
+
+
+## RADIUS group steering traceability (proposed)
+
+| Requirement | Design reference | Implementation owner | Validation evidence | Status |
+|---|---|---|---|---|
+| FR-213 | `02-subsystems/RADIUS_GROUP_STEERING.md` sections 1-2 | Rust `vrouter-subscriber` | Multiple named groups with distinct auth/acct endpoints | Draft |
+| FR-214 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 3.1 | Rust Group Resolver | 802.1Q VLAN and attachment matching tests | Draft |
+| FR-215 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 3.2 | Rust Group Resolver | QinQ outer/inner tag matrix | Draft |
+| FR-216 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 3.3 | Config validator | Overlap, ambiguity and no-match negative tests | Draft |
+| FR-217 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 4-5 | Subscriber session manager | Accounting remains pinned to original group after config change | Draft |
+| FR-218 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 6 | Global QoS/HQoS registry | Same Filter-Id resolves identically across groups | Draft |
+
+These supplemental rows are proposed and do not yet represent implementation or test completion.
