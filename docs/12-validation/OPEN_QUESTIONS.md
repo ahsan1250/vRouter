@@ -694,3 +694,18 @@ unapproved and stateful firewall remains excluded.
 | Recommended decision | Review POLICY_PRECEDENCE.md, approve or revise its safety invariants and classification order, then align product requirements, API/protobuf contracts and test cases. |
 | If unresolved | Different subsystems may resolve conflicting policies differently, causing inconsistent QoS or unintended security outcomes. |
 | References | ../02-subsystems/POLICY_PRECEDENCE.md; ../02-subsystems/QOS.md; ../02-subsystems/ACL_SECURITY.md; ../02-subsystems/ASN_BASED_TRAFFIC_CLASSIFICATION.md |
+
+
+### Q-40 — Named RADIUS group schema and VLAN steering
+
+| Field | Entry |
+|---|---|
+| Decision class | HYBRID DECISION |
+| Gate status | BLOCKING — G3 |
+| Owner | Subscriber/AAA + Architecture + Product |
+| Status | PROPOSED — documented baseline; owner approval and contract validation pending |
+| Question | Approve named RADIUS groups where each group directly owns authentication IP/port, accounting IP/port, security references and one or more 802.1Q/QinQ VLAN match definitions? |
+| Recommended decision | Adopt `RADIUS_GROUP_STEERING.md` as the canonical model. Match by access attachment plus VLAN tag stack; pin selected group to the subscriber session; keep QoS/HQoS profiles global. No implicit default group; ambiguous mappings fail commit and no-match fails authentication. |
+| Open details | Confirm whether v1 requires one auth and one accounting endpoint per group or multiple ordered endpoints; approve CLI/API schema and CoA authorization mapping. |
+| Dependencies | Q-18 RADIUS interoperability; Q-29 IPv6 RADIUS; global Filter-Id policy model; subscriber session state |
+| References | `../02-subsystems/RADIUS_GROUP_STEERING.md`; `../02-subsystems/RADIUS.md`; `../01-architecture/DATA_FLOW.md` |
