@@ -133,7 +133,14 @@ Every error has an HTTP status, a gRPC status, a retryable flag, and a user-faci
 | VR-HW-1102 | Insufficient hugepages | 500 | RESOURCE_EXHAUSTED | No |
 | VR-HW-1103 | Unsupported NIC | 500 | FAILED_PRECONDITION | No |
 | VR-HW-1104 | IOMMU not enabled | 500 | FAILED_PRECONDITION | No |
+| VR-HW-1105 | Hardware inventory incomplete or unreadable | 503 | FAILED_PRECONDITION | Yes |
+| VR-HW-1106 | Hardware support matrix signature or digest invalid | 500 | FAILED_PRECONDITION | No |
+| VR-HW-1107 | PCI and DPDK device identity mapping is ambiguous | 500 | FAILED_PRECONDITION | No |
+| VR-HW-1108 | Required DPDK/VPP runtime capability data unavailable | 503 | UNAVAILABLE | Yes |
+| VR-HW-1109 | Hardware capability snapshot is stale | 503 | FAILED_PRECONDITION | Yes |
 | VR-HW-1201 | Cross-NUMA port placement | 200 | OK | N/A (warning) |
+| VR-HW-1202 | PCIe link negotiated below qualified minimum | 200 | OK | N/A (warning or row-specific refusal) |
+| VR-HW-1203 | NIC NUMA locality is unknown | 200 | OK | N/A (warning or row-specific refusal) |
 | VR-LOG-1201 | Log pipeline loss | 200 | OK | N/A (counter) |
 | VR-LOG-1202 | Audit chain verification failed | 500 | INTERNAL | No |
 | VR-DP-1301 | Stale dataplane generation | 409 | ABORTED | Yes |
