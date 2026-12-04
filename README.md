@@ -1,49 +1,156 @@
 # vRouter
 
-Carrier-grade software-defined vRouter / vBNG / BRAS.
+**Carrier-grade software-defined vRouter / vBNG / BRAS for ISP and carrier networks.**
 
-This repository currently contains the **design and interface baseline**, not an implementation.
-The documentation set covers architecture, dataplane, routing, subscriber management, NAT/CGNAT,
-QoS/HQoS, security, compliance, management, testing, and delivery planning.
+vRouter is a documentation-first product design for a Linux-based x86-64 appliance that brings
+routing, broadband subscriber termination, CGNAT, per-subscriber QoS and network operations into
+one integrated platform.
 
-## Status
+> **Project status: architecture and interface design only.**
+> This repository does not currently contain a runnable vRouter implementation, source-code build,
+> installable image or executable test suite. Product capabilities and performance figures below
+> describe the intended design, not a released or benchmark-proven product.
 
-| Item | State |
+## Project at a glance
+
+| Item | Current project position |
 |---|---|
-| Architecture and subsystem design | Baseline present; not approved (30 open questions) |
-| Interface contracts (OpenAPI + protobuf) | Present; compile/parse clean |
-| ADRs | 23 accepted (some revised) |
-| Implementation | Not started; G0 blocked by open decisions |
-| Performance claims | Unverified targets; benchmark model under audit |
-| Regulatory compliance | Not claimed; legal inputs open |
+| Product | Integrated software-defined vRouter + vBNG/BRAS |
+| Deployment direction | Single-node Linux userspace appliance on x86-64 |
+| Dataplane design | VPP + DPDK, extended with purpose-built BNG plugins in C |
+| Control plane design | Rust services with explicit state ownership |
+| Management design | NX-OS-inspired CLI, REST/OpenAPI, gRPC, SNMP and streaming telemetry |
+| Configuration model | Candidate configuration, validation, transactional commit, rollback and reconciliation |
+| Current repository contents | Product/design documentation, API contracts, protobuf definitions, ADRs, validation and implementation planning |
+| Implementation status | Not started; G0 remains blocked by open decisions and owner approvals |
 
-## Start here
+## What vRouter is designed to provide
 
-- [Documentation index](docs/README.md)
+### Routing and forwarding
+
+- IPv4 and IPv6 dual-stack forwarding.
+- Static and connected routes; BGP, OSPFv2/v3 and IS-IS.
+- VRF, ECMP, route policy, redistribution and BFD.
+- VLAN, QinQ, LACP and high-speed Ethernet interfaces.
+- A VPP/DPDK packet-processing architecture with explicit worker, queue and NUMA ownership.
+
+### Broadband subscriber services
+
+- PPPoE termination and PPP session lifecycle.
+- IPoE subscriber access using DHCPv4, DHCPv6 and Prefix Delegation.
+- RADIUS authentication, authorization and accounting.
+- RADIUS CoA and Disconnect handling.
+- IPv4/IPv6 address pools, subscriber state and session recovery.
+
+### NAT and traffic policy
+
+- NAT44/NAPT, CGNAT, Port Block Allocation (PBA) and deterministic NAT (DET44).
+- Subscriber-aware QoS with upload policing and download shaping/HQoS.
+- RADIUS Filter-Id-based policy profile selection.
+- BGP-derived origin-AS classification as a policy input.
+- v1 stateless ACLs and control-plane protection.
+
+### Operations and observability
+
+- Hierarchical, NX-OS-inspired command-line interface.
+- REST APIs described with OpenAPI and internal gRPC/protobuf contracts.
+- SNMP and streaming telemetry.
+- Central configuration generations, audit events, counters, alarms and operational state.
+- Documented failure handling, reconciliation, upgrade and rollback design.
+
+## Architecture direction
+
+The intended product uses a hybrid userspace architecture:
+
+| Layer | Design |
+|---|---|
+| Host platform | Standard Linux on x86-64; no custom OS or kernel fork |
+| Dataplane | VPP over DPDK, with C-based BNG extensions |
+| Control plane | Rust services for configuration, routing, subscribers, policy, telemetry and logging |
+| Dataplane programming | A narrow agent/API boundary that stages, applies and reconciles dataplane state |
+| Management | CLI, web/API services, gRPC, SNMP and telemetry |
+| Persistence and analytics | PostgreSQL, ClickHouse, VictoriaMetrics and a broker abstraction, subject to deployment sizing and final decisions |
+
+The dataplane is intended to remain independent of synchronous database, RADIUS, logging and
+management operations. Subscriber, NAT, QoS and forwarding state ownership, bounded queues,
+NUMA-local memory and recovery behavior are treated as architectural requirements.
+
+## Hardware and performance targets
+
+The current compact-appliance study uses an owner-confirmed CPU topology of **2 sockets × 14
+physical cores = 28 physical cores total**. This confirms the core topology only; the exact CPU SKU,
+memory population, SMT/BIOS configuration, NIC models, PCIe layout and NIC-to-NUMA mapping remain
+open platform inputs.
+
+The compact-profile target under study is:
+
+- 100,000 concurrent subscriber sessions.
+- 40 Gbps ingress plus 40 Gbps egress (80 Gbps aggregate).
+- Requested CPU objectives of no more than 10% sustained and 25% peak.
+
+These are **aspirational feasibility targets**, not achieved or accepted benchmark results. The
+documentation also retains a separate 100G ingress + 100G egress reference profile. The two profiles
+must not be conflated; each requires its own hardware definition, traffic model and reproducible
+benchmark evidence. No throughput, packet-rate or session-capacity claim is made by this repository.
+
+## Explicit v1 boundaries
+
+- **Single-node v1:** multi-node HA and state synchronization are deferred (ADR-0021).
+- **Stateless security:** v1 scope is ACL and control-plane protection, not a stateful firewall or
+  IPS/IDS (ADR-0023). A stateful-firewall proposal exists but is not approved (ADR-0024).
+- **Native dual-stack:** IPv6 is a core capability; the transition subset is defined separately
+  (ADR-0022).
+- **No MPLS/EVPN/SRv6/GTP in v1.**
+- **No custom operating system or kernel fork.**
+- **No PTA/regulatory compliance claim:** retention, lawful access and related obligations require
+  authoritative legal decisions and validation.
+
+## Repository guide
+
+Start with the [documentation index](docs/README.md) for the full document map and role-based
+reading paths.
+
+| Path | Contents |
+|---|---|
+| [docs/00-overview](docs/00-overview/) | Product vision, scope, requirements and glossary |
+| [docs/01-architecture](docs/01-architecture/) | System, control-plane, dataplane and hardware architecture |
+| [docs/02-subsystems](docs/02-subsystems/) | Routing, subscribers, RADIUS, NAT, QoS, ACL and policy designs |
+| [docs/03-interfaces](docs/03-interfaces/) | API, CLI, event, OpenAPI and protobuf contracts |
+| [docs/04-dataplane](docs/04-dataplane/) | Packet pipeline, memory, queues, NUMA, session lookup and FIB |
+| [docs/05-performance](docs/05-performance/) | Performance requirements, CPU/memory budgets and benchmark plan |
+| [docs/06-security](docs/06-security/) | Threat model, trust boundaries and security architecture |
+| [docs/07-compliance](docs/07-compliance/) | CGNAT logging, audit and retention requirements |
+| [docs/08-management](docs/08-management/) | CLI, web GUI, SNMP and telemetry |
+| [docs/09-testing](docs/09-testing/) | Unit, integration, system, performance and failure-test strategies |
+| [docs/10-decisions](docs/10-decisions/) | Architecture Decision Records |
+| [docs/11-implementation](docs/11-implementation/) | Implementation blueprint, module breakdown, roadmap and gates |
+| [docs/12-validation](docs/12-validation/) | Validation status, completeness, open questions and recommendations |
+
+Useful starting documents:
+
 - [Product vision](docs/00-overview/PRODUCT_VISION.md)
+- [System scope](docs/00-overview/SYSTEM_SCOPE.md)
 - [System architecture](docs/01-architecture/SYSTEM_ARCHITECTURE.md)
-- [API catalog](docs/03-interfaces/API_CATALOG.md)
-- [ADR index](docs/10-decisions/ADR_INDEX.md)
-- [Implementation roadmap](docs/11-implementation/IMPLEMENTATION_ROADMAP.md)
-- [Open questions](docs/12-validation/OPEN_QUESTIONS.md)
-- [Technical recommendations](docs/12-validation/TECHNICAL_RECOMMENDATIONS.md)
+- [Architecture decisions](docs/10-decisions/ADR_INDEX.md)
+- [Performance requirements](docs/05-performance/PERFORMANCE_REQUIREMENTS.md)
+- [Benchmark plan](docs/05-performance/BENCHMARK_PLAN.md)
+- [Open questions and owner decisions](docs/12-validation/OPEN_QUESTIONS.md)
+- [Documentation validation status](docs/12-validation/DOCUMENTATION_VALIDATION.md)
 
-## Scope boundaries
+## Current development gate
 
-- v1 is single-node; multi-node HA is deferred (ADR-0021).
-- v1 provides stateless ACLs, not a stateful firewall (ADR-0023).
-- Native dual-stack IPv6 is core; the transition subset is limited to 464XLAT, NAT64, and DNS64 (ADR-0022).
-- No MPLS, EVPN, SRv6, or GTP in v1.
-- No PTA compliance claim until retention and access rules are legally approved.
+The project is still in the design and decision-closure stage. G0 implementation work must not begin
+until the blocking architecture, platform, performance, compliance and product decisions have been
+reviewed and approved by their owners.
 
-## Repository layout
+The open-question register is the source of truth for unresolved decisions. Recommendations and
+proposed ADRs are not approvals. In particular, the compact 2 × 14 CPU topology is confirmed, while
+the exact platform BOM, performance feasibility and cross-domain policy precedence still require
+validation or owner decisions.
 
-```text
-docs/     design documentation, contracts, ADRs, validation
-```
-
-Source code, build files, and tests will be added at milestone G0 of the implementation roadmap.
+No source code, installable image or benchmark result should be inferred from the presence of design
+documents or interface contracts.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+This project is licensed under the [Apache License 2.0](LICENSE).
