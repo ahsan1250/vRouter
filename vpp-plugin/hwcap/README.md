@@ -29,7 +29,7 @@ suffixes and other device names are preserved separately and are not guessed.
 ## Current boundary
 
 - DPDK collector: read-only ethdev enumeration in `hwcap_dpdk.c`.
-- VPP API: `hwcap_dump`, repeated `hwcap_details`, terminal `hwcap_dump_done`.
+- VPP API: `hwcap_dump`, repeated `hwcap_details`, terminal `hwcap_dump_reply`.
 - Rust performs host/runtime BDF join, normalization, support-matrix verification
   and qualification.
 - This plugin does not claim that any NIC is qualified.
