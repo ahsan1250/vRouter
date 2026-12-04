@@ -158,10 +158,11 @@
     "SupportMatrix": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "sha256", "signature_key_id", "signature_valid"],
+      "required": ["id", "version", "generation", "sha256", "signature_key_id", "signature_valid"],
       "properties": {
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 0},
         "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
         "signature_key_id": {"type": "string", "minLength": 1},
         "signature_valid": {"type": "boolean"}
