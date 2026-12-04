@@ -580,10 +580,10 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0/G7 |
 | Owner | Platform/Security |
-| Status | PROPOSED — matrix not published |
+| Status | PROPOSED — exact-SKU candidate matrix published; validated tuple and patch policy remain open |
 | Prior review | New audit |
 | Question | Which DPDK, VPP, kernel driver, and NIC firmware combinations are validated, and what is the upgrade/patch policy? |
-| Technical finding | `HARDWARE_ABSTRACTION.md` section 6 requires firmware/driver/DPDK validation but leaves versions `TBD`. `SECURITY_ARCHITECTURE.md` section 9 requires SBOM/CVE monitoring. `PERFORMANCE_REQUIREMENTS.md` names VPP 24.10 and DPDK 24.11 but no NIC firmware/driver matrix. |
+| Technical finding | `NIC_QUALIFICATION_MATRIX.md` now lists exact candidate SKUs and uses DPDK 26.11 PMD documentation as a current reference. No VPP/DPDK product pair is pinned; no exact adapter/host/firmware/driver/optics tuple has passed vRouter hardware tests. `SECURITY_ARCHITECTURE.md` section 9 requires SBOM/CVE monitoring. |
 | Recommended decision | Use the exact-SKU matrix and hwprobe tuple model. DPDK 26.11 PMD documentation is a current candidate reference, not an approved product pin. Select a VPP/DPDK compatible release pair; record kernel/RDMA driver, firmware/NVM/DDP, PMD and VPP version for every supported row. Define patch/upgrade cadence and rollback tests. Reject unsupported combinations. |
 | Reasoning and trade-offs | Firmware/driver drift can break offloads or cause instability. A pinned matrix is safer but needs maintenance. |
 | Dependencies | Q-08 (NIC), Q-22 (BOM) |
