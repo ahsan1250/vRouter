@@ -40,7 +40,7 @@ decisions, and implementation planning.
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, control plane, dataplane, HAL, process, dependencies, data flow | 7 |
+| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow | 8 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 22 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
@@ -52,6 +52,10 @@ decisions, and implementation planning.
 | [10 Decisions](10-decisions/) | 24 ADR files (ADR-0024 proposed) + index | 25 |
 | [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates | 6 |
 | [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations, decision closure plan | 5 |
+
+## Language allocation
+
+The language boundary is explicit: the complete vRouter control plane is Rust; the VPP/DPDK packet dataplane and custom dataplane plugins are C/C++. See [Language Allocation](01-architecture/LANGUAGE_ALLOCATION.md).
 
 ## Design invariants
 
@@ -86,7 +90,7 @@ Apache-2.0. See [LICENSE](../LICENSE).
 
 ## 2026-12-04 architecture expansion (draft)
 
-New documents: [Extreme CPU Optimization](05-performance/EXTREME_CPU_OPTIMIZATION.md),
+New documents: [Language Allocation](01-architecture/LANGUAGE_ALLOCATION.md), [Extreme CPU Optimization](05-performance/EXTREME_CPU_OPTIMIZATION.md),
 [RADIUS Filter-Id Policy Model](02-subsystems/RADIUS_FILTER_ID_POLICY_MODEL.md),
 [ASN-Based Traffic Classification](02-subsystems/ASN_BASED_TRAFFIC_CLASSIFICATION.md),
 [Stateful Firewall Architecture](02-subsystems/STATEFUL_FIREWALL_ARCHITECTURE.md), and
