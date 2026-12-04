@@ -44,22 +44,35 @@ matrix and must not be inferred from the total capacity.
 
 ## 3. Discovery sequence
 
+The discovery process is split into a pre-VPP Linux inventory and a post-start VPP/DPDK runtime
+inventory. The Rust probe must not independently initialize DPDK against a NIC already owned by VPP.
+
 ```mermaid
 sequenceDiagram
-  participant B as boot
-  participant H as vrouter-hwprobe
-  participant M as support matrix
-  participant D as vrouter-dp
-  B->>H: run early (before VPP)
-  H->>H: read DMI, cpuid, sysfs, lspci, ethtool
-  H->>M: match platform + NIC + firmware
-  M-->>H: supported / supported-with-limits / unvalidated / unsupported
-  H-->>B: write /run/vrouter/hwcaps.json
-  B->>D: start with hwcaps
-  D->>D: validate hugepages, IOMMU, driver binding, queue count
-  D-->>B: ready or fail with VR-HW-xxxx
+  participant B as Boot
+  participant H as Rust vrouter-hwprobe
+  participant L as Linux sysfs/netlink
+  participant V as VPP vrouter-hwcap C plugin
+  participant M as Signed support matrix
+  participant D as Rust control plane
+  B->>H: Start read-only host inventory
+  H->>L: PCI, CPU, NUMA, driver, firmware and netdev facts
+  H->>M: Exact PCI/SKU/software tuple match
+  B->>V: Start VPP and DPDK
+  H->>V: Versioned VPP binary API capability request
+  V->>V: Read DPDK ethdev info/link/queue/offload capabilities
+  V-->>H: Per-device and per-port runtime facts
+  H->>H: Join by PCI BDF and physical port identity
+  H->>M: Re-evaluate exact support tuple
+  H->>H: Atomic hwcaps snapshot
+  H-->>D: Supported / limited / candidate / unvalidated / unsupported
+  D->>D: Enforce attach policy before enabling interfaces
 ```
 
+Linux discovery uses structured sysfs, rtnetlink, ethtool generic netlink, devlink and CPUID sources.
+Do not parse human-readable `lspci` or `ethtool` output as the production source of truth.
+DPDK-owned device capabilities are queried inside VPP through the read-only `vrouter-hwcap` plugin.
+See [HWPROBE Implementation Specification](HWPROBE_IMPLEMENTATION_SPEC.md).
 ## 4. CPU and NUMA allocation
 
 | Class | Allocation | Notes |
