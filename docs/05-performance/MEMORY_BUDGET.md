@@ -1,7 +1,7 @@
 # Memory Budget
 
 > Document ID: VROUTER-PF-003 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Budget at 100K sessions, 2M IPv4 routes, 1M IPv6 routes, 4M NAT sessions
 
@@ -81,7 +81,7 @@ Packet buffers for queueing are part of the VPP hugepage budget, not this table.
 
 | Item | Size |
 |---|---:|
-| Packet buffers (36 workers x 18,432 x 2 KB) | ~1.36 GB |
+| Packet buffers (worker_count x per_worker_descriptors x buffer_size; 36-worker reference example only) | ~1.36 GB |
 | FIB tables | ~2 GB |
 | Session tables (per-worker working sets) | ~0.5 GB |
 | NAT tables | ~1 GB |
@@ -152,3 +152,29 @@ designed mode. Actual retention is a legal input (A-04); this table is capacity 
 - `../04-dataplane/MEMORY_OWNERSHIP.md`
 - `../07-compliance/RETENTION_POLICY.md`
 - `../10-decisions/ADR-0012.md`, `ADR-0015.md`
+
+
+## 11. Compact 28-core memory reconciliation
+
+The compact CPU profile is 2 sockets x 14 physical cores. Its exact RAM capacity has **not** been
+confirmed by the CPU-topology clarification; do not assume 64 GB merely because NFR-212 has an
+existing 64 GB runtime ceiling. That figure is a design budget, not an approved physical DIMM BOM.
+
+The 36-worker packet-buffer calculation in section 6 belongs only to the older 56-core reference
+profile and must not be applied to the compact appliance. For the compact profile, derive buffer
+reservation from measured worker count, RX/TX descriptor depth, burst allowance, NUMA-local pool
+count, buffer size and jumbo/scatter-gather mode. Use no more than available local hugepages and keep
+separate per-NUMA-node accounting. Candidate 23 dataplane workers is an upper-bound experiment.
+
+The current 77 GB appliance estimate (45 GB vRouter runtime + PostgreSQL, ClickHouse, broker and
+VictoriaMetrics) cannot fit inside a 64 GB all-in-one appliance. Treat it as a split-deployment
+planning model: vRouter forwarding/control runtime on the appliance; persistence, analytics, broker
+and long-retention telemetry on external hosts unless a separately sized all-in-one BOM is approved.
+Do not add external database memory to the 64 GB vRouter runtime ceiling, and do not claim the
+77 GB stack fits in 64 GB.
+
+Before accepting a 28-core/64-GB combination, produce separate peak budgets for (1) vRouter runtime
+including hugepages, OS, page cache, control-plane services and safety reserve and (2) external data
+services including PostgreSQL, ClickHouse, broker and VictoriaMetrics. Include startup/recovery
+peaks, route/FIB update transients, 100K session churn, 4M NAT entries, logging bursts, allocator
+fragmentation and per-NUMA-node headroom. Verify with RSS, cgroup and hugepage measurements.
