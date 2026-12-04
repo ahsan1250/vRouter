@@ -1,7 +1,7 @@
 # Performance Requirements
 
 > Document ID: VROUTER-PF-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Status of every number
 
@@ -216,3 +216,23 @@ At 40G each direction, minimum 64-byte frames plus 20 bytes preamble/SFD and IFG
 119.05 Mpps combined. At illustrative 2.7 GHz, 10% CPU across 28 cores gives about 63.5 aggregate
 cycles per packet pass. This is a feasibility warning, not a guarantee. See
 `EXTREME_CPU_OPTIMIZATION.md`; packet-size-specific results are mandatory.
+
+
+## 11. Compact appliance hardware profile (owner clarification)
+
+The compact profile is **28 physical cores total: 2 CPU sockets x 14 physical cores per socket**.
+This is distinct from the 56-core R640 reference platform in section 2. Exact CPU model/SKU,
+memory population, SMT setting, NIC model, PCIe slot/root-complex and port-to-NUMA mapping remain
+unconfirmed and must be captured in each benchmark record. Do not treat the reference Xeon Platinum
+8280 configuration as the compact CPU SKU.
+
+Compact-profile target: 100,000 concurrent PPPoE/IPoE sessions with 40 Gbps ingress plus 40 Gbps
+egress (80 Gbps aggregate). Requested CPU objectives are <=10% sustained (2.8 physical
+core-equivalents across all 28 cores) and <=25% peak (7.0 core-equivalents). These are aspirational
+owner targets and feasibility gates, not measured acceptance results. Report total CPU, per-socket
+CPU, per-physical-core CPU, per-worker CPU and effective frequency.
+
+Do not merge this profile with NFR-201's separate 200 Gbps reference target. The compact profile is
+40G + 40G; the reference profile is 100G + 100G aggregate IMIX. Each requires its own benchmark ID,
+BOM, frame accounting and acceptance record. Minimum-frame 64-byte tests remain an explicit
+feasibility gate; no line-rate claim follows from an IMIX result.
