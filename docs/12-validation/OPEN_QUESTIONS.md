@@ -5,7 +5,7 @@
 
 **Recommendations in this document are not approvals.** A question moves to `APPROVED` only when
 its named owner records an explicit approval. Approved decisions are marked individually; Q-40's
-project-owner approval is recorded below. This register does not declare the architecture complete.
+project-owner approval and Q-08 vendor/speed envelope confirmation are recorded below. This register does not declare the architecture complete.
 
 ## 1. Purpose
 
@@ -210,11 +210,11 @@ exactly one **decision class** and exactly one **gate status**.
 | Prior review | Revise (2026-12-03) |
 | Question | Which exact Intel and NVIDIA/Mellanox adapter SKUs, firmware, drivers, DPDK PMDs, PCIe configurations, RSS/queue limits and offloads are qualified? |
 | Confirmed baseline | Standard PCIe Ethernet adapters from Intel and NVIDIA/Mellanox using upstream DPDK PMDs. Port-rate classes in scope: 10G, 25G, 40G, 100G, 200G and 400G. Intel candidate PMDs: `ixgbe`, `i40e`, `ice`; NVIDIA/Mellanox candidate PMD: `mlx5`. |
-| Recommended decision | Keep exact adapter/SKU/firmware/driver/PMD/VPP/PCIe/NUMA combinations unvalidated until qualification. 400G is a NVIDIA/Mellanox candidate class; Intel E830 is a 200G candidate family. No family-wide certification or throughput guarantee is implied. |
+| Recommended decision | Use `NIC_QUALIFICATION_MATRIX.md` as the candidate SKU inventory: Intel X520-DA2, XXV710-DA2, XL710-QDA2, E810-CQDA2, E830-CQDA2; NVIDIA ConnectX-8 C8180 (900-9X81E-00EX-ST0) and C8240 (900-9X81Q-00CN-ST0). All remain candidate/unvalidated. Require NIC-Q-001..014 and exact PCI IDs/software/host tuple before promotion. No family-wide certification or throughput guarantee. |
 | Reasoning and trade-offs | The owner has selected the vendor and speed-class envelope, but NIC model variants, PCIe topology and firmware combinations remain materially different. |
 | Dependencies | Q-14 (sizing), Q-22 (reference BOM), Q-30 (firmware/upgrade policy), Q-38 (compact NIC topology) |
 | If unresolved | The platform cannot publish a qualified model list or claim line-rate performance for any untested SKU. |
-| References | `../01-architecture/HARDWARE_ABSTRACTION.md` sections 6-10; `../05-performance/BENCHMARK_PLAN.md`; `../10-decisions/ADR-0020.md` |
+| References | `../01-architecture/HARDWARE_ABSTRACTION.md`; `../01-architecture/NIC_QUALIFICATION_MATRIX.md`; `../01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md`; `../05-performance/BENCHMARK_PLAN.md`; `../10-decisions/ADR-0020.md` |
 
 ### Q-09 — SNMP enterprise number
 
@@ -584,11 +584,11 @@ exactly one **decision class** and exactly one **gate status**.
 | Prior review | New audit |
 | Question | Which DPDK, VPP, kernel driver, and NIC firmware combinations are validated, and what is the upgrade/patch policy? |
 | Technical finding | `HARDWARE_ABSTRACTION.md` section 6 requires firmware/driver/DPDK validation but leaves versions `TBD`. `SECURITY_ARCHITECTURE.md` section 9 requires SBOM/CVE monitoring. `PERFORMANCE_REQUIREMENTS.md` names VPP 24.10 and DPDK 24.11 but no NIC firmware/driver matrix. |
-| Recommended decision | Publish a validated matrix per NIC and platform. Record firmware, kernel driver, DPDK PMD, VPP version, and test evidence. Define a patch/upgrade cadence and rollback test. Reject unsupported combinations. |
+| Recommended decision | Use the exact-SKU matrix and hwprobe tuple model. DPDK 26.11 PMD documentation is a current candidate reference, not an approved product pin. Select a VPP/DPDK compatible release pair; record kernel/RDMA driver, firmware/NVM/DDP, PMD and VPP version for every supported row. Define patch/upgrade cadence and rollback tests. Reject unsupported combinations. |
 | Reasoning and trade-offs | Firmware/driver drift can break offloads or cause instability. A pinned matrix is safer but needs maintenance. |
 | Dependencies | Q-08 (NIC), Q-22 (BOM) |
 | If unresolved | Instability, CVE exposure, unsupported deployments. |
-| References | `../01-architecture/HARDWARE_ABSTRACTION.md` sections 6 and 10; `../06-security/SECURITY_ARCHITECTURE.md` section 9; `../05-performance/PERFORMANCE_REQUIREMENTS.md` section 2; `TECHNICAL_RECOMMENDATIONS.md` section 4 |
+| References | `../01-architecture/HARDWARE_ABSTRACTION.md`; `../01-architecture/NIC_QUALIFICATION_MATRIX.md`; `../01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md`; `../06-security/SECURITY_ARCHITECTURE.md` section 9; `../05-performance/PERFORMANCE_REQUIREMENTS.md` section 2; `TECHNICAL_RECOMMENDATIONS.md` section 4 |
 
 ## 6. Owner approval queue
 
