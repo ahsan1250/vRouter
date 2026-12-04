@@ -11,6 +11,7 @@ define hwcap_details {
   string pci_bdf[32];
   string device_name[64];
   string driver_name[32];
+  string dpdk_pmd[16];
   string dpdk_version[32];
   bool pci_bdf_known;
   bool link_state_known;
