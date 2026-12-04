@@ -19,7 +19,7 @@
 | `ConfigService` | `config.proto` | GetCandidate, ApplyCandidate, Validate, Commit, Rollback, GetRunning, GetStartup, Watch |
 | `InterfaceService` | `interface.proto` | List, Get, GetCounters, Watch |
 | `RoutingService` | `routing.proto` | GetIpv4Routes, GetIpv6Routes, GetBgpPeers, ResetBgpPeer, GetOspfNeighbors, GetIsisNeighbors, ListVrfs, Watch |
-| `SubscriberService` | `subscriber.proto` | List, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |
+| `SubscriberService` | `subscriber.proto` | List, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |\n| `RadiusGroupService` | `aaa.proto` | List, Get, Create, Update, Delete, TestEndpoint |
 | `NatService` | `nat.proto` | ListTranslations, GetCgnatBindings, GetCgnatStats, ListStatic, CreateStatic, GetPbaBlocks, GetDet44Bindings |
 | `QosService` | `qos.proto` | ListPolicies, GetInterfaceStats, GetHierarchyStats |
 | `AclService` | `acl.proto` | ListPolicies, GetStats |
@@ -140,7 +140,7 @@ message Session {
 
 | File | Contents |
 |---|---|
-| `common.proto` | IDs, timestamps, error, pagination, enums |
+| `common.proto` | IDs, timestamps, error, pagination, enums |\n| `aaa.proto` | RadiusGroupService, named groups, auth/accounting endpoints, 802.1Q/QinQ VLAN matches, endpoint test |
 | `config.proto` | ConfigService, candidate, commit, validation |
 | `subscriber.proto` | SubscriberService, session, PPPoE/IPoE, pools |
 | `routing.proto` | RoutingService, routes, BGP/OSPF/IS-IS/BFD, VRF |
@@ -155,3 +155,17 @@ message Session {
 
 - `API_CATALOG.md`, `INTERNAL_APIS.md`, `ERROR_CODE_REGISTRY.md`
 - `protobuf/`
+
+
+## 10. Named RADIUS group contract
+
+`RadiusGroupService` is hosted by the Rust `vrouter-subscriber` service and defined in
+`protobuf/aaa.proto`. A group contains one authentication endpoint, one accounting endpoint,
+independent security references and transaction settings, plus one or more attachment-scoped VLAN
+matches. The `RadiusVlanMatch` oneof distinguishes 802.1Q from QinQ; QinQ selectors support exact,
+range and explicitly configured wildcard values.
+
+The Subscriber session contract carries the selected `radius_group_name`, `radius_group_id` and
+`radius_group_generation`. The selected group and accounting endpoint are pinned for the lifetime
+of that session. Group selection and validation remain Rust control-plane operations; no RADIUS
+or group lookup is performed in the C/C++ packet dataplane.
