@@ -14,8 +14,10 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | Protobuf/OpenAPI compile and lint | `buf`, `spectral` output |
 | Contract tests pass | CI report |
 | Image boots to login | Boot log |
-| hwprobe reports CPU/NUMA/NIC | `hwcaps` dump |
-| NIC validation matrix started for exact E810/ConnectX variants | Matrix with PCIe/firmware/driver/DPDK fields |
+| Rust hwprobe reports CPU/socket/core/SMT/NUMA and exact PCI/NIC/port inventory | Versioned `hwcaps` dump with source provenance |
+| VPP `vrouter-hwcap` plugin reports DPDK-owned NIC runtime capabilities | VPP binary API response matched to sysfs by exact BDF/port |
+| NIC validation matrix started for exact X520/XXV710/XL710/E810/E830 and ConnectX-8 SKUs | NIC-Q-001..014 evidence records with PCI IDs, PCIe, firmware/driver/DPDK/VPP, optics, queues, offloads and NUMA fields |
+| Candidate/unvalidated/unsupported NICs fail closed | Startup/preflight negative-test logs |
 | Minimum sizing study plan approved | Study plan with variables and owners |
 | Broker decision record: broker vs native pipeline vs direct durable logging | Decision record |
 | Blocking open questions approved: Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 | Signed decision register |
