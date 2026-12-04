@@ -1,7 +1,7 @@
 # Benchmark Plan
 
 > Document ID: VROUTER-PF-004 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Purpose
 
@@ -166,3 +166,25 @@ combined. At illustrative 2.7 GHz, 10% of 28 cores permits ~63.5 cycles per pack
 minimum-frame full-feature testing as a mandatory feasibility gate. Inject worker stalls, control-plane
 crashes, CoA storms, route churn, RADIUS delays, queue saturation, log outage, memory pressure and
 NIC flaps; require zero deadlocks, permanent stalls or unbounded queues.
+
+
+## 12. Confirmed compact CPU topology and benchmark record requirements
+
+The compact appliance CPU topology is confirmed as **2 sockets x 14 physical cores = 28 physical
+cores total**. This does not confirm the CPU SKU or platform BOM. For every compact-profile run,
+capture exact CPU model/stepping/microcode; physical-core and SMT sibling map; socket/NUMA map;
+BIOS NUMA/SNC mode, SMT state, Turbo/frequency policy, power limits and thermal state; memory DIMM
+population/channels/speed per socket; each NIC PCI BDF, PCIe generation/width, firmware/driver/PMD,
+root complex and NUMA node; and per-socket worker/IRQ/RCU allocation and RSS queue map.
+
+Use compact-profile run identifiers separate from reference B-01..B-25, for example C28-01 onward.
+The compact load is 40G ingress + 40G egress and 100K sessions; do not reuse the reference 100G +
+100G pass criterion. Every result states 40G per direction, 80G aggregate, packet size, wire-overhead
+convention and PPS per direction/combined.
+
+The <=10% sustained and <=25% peak objectives are separate outcomes. A run fails the CPU objective
+if total CPU passes but one worker/socket is saturated, queue drops rise, or forwarding loses packets.
+Report 2.8 and 7.0 core-equivalents as aggregate budgets. A 64-byte full-feature result is a required
+feasibility gate, not an assumed target. Include feature-isolation runs and the fully combined
+PPPoE/IPoE + NAT/CGNAT + UP policing + DOWN HQoS + ACL + ASN classification + logging/telemetry
+workload. Stateful firewall is included only if ADR-0024 is approved before the test.
