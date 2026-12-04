@@ -1,0 +1,102 @@
+{
+  "schema_version": "vrouter.hwcaps/v1",
+  "probe_version": "fixture-only-not-a-build",
+  "generated_at": "2026-12-04T00:00:00Z",
+  "inventory_generation": 1,
+  "platform": {
+    "vendor": "example-only",
+    "model": "not-a-real-host"
+  },
+  "cpu": {
+    "arch": "x86_64",
+    "sockets": 2,
+    "physical_cores": 28,
+    "physical_cores_per_socket": 14
+  },
+  "memory": {
+    "total_bytes": 137438953472
+  },
+  "hugepages": {
+    "size_1g": 0,
+    "size_2m": 0
+  },
+  "nics": [
+    "Example NIC; legacy display field only"
+  ],
+  "nic_capabilities": [
+    {
+      "vendor": "Intel",
+      "model": "Fixture only; not a discovered adapter",
+      "marketing_name": "Synthetic hardware fixture",
+      "product_sku": "FIXTURE-NOT-A-SKU",
+      "pci_bdf": "0000:3b:00.0",
+      "pci_vendor_id": "8086",
+      "pci_device_id": "0000",
+      "pci_subsystem_vendor_id": "0000",
+      "pci_subsystem_device_id": "0000",
+      "function_type": "unknown",
+      "port_count": 1,
+      "supported_port_speeds_gbps": [
+        10,
+        25,
+        100
+      ],
+      "negotiated_port_speeds_gbps": [],
+      "pcie_max_generation": 4,
+      "pcie_max_lanes": 16,
+      "numa_node": 0,
+      "dpdk_pmd": "ice",
+      "dpdk_version": "not-built",
+      "vpp_version": "not-built",
+      "binding_mode": "unknown",
+      "rx_queues": 0,
+      "tx_queues": 0,
+      "max_rx_queues": 0,
+      "max_tx_queues": 0,
+      "ports": [
+        {
+          "port_index": 0,
+          "link_up": false,
+          "current_speed_gbps": 0,
+          "supported_speeds_gbps": [
+            10,
+            25,
+            100
+          ],
+          "rx_queues": 0,
+          "tx_queues": 0,
+          "max_rx_queues": 0,
+          "max_tx_queues": 0,
+          "support_status": "unvalidated",
+          "support_reasons": [
+            "Synthetic schema fixture; no physical NIC is represented"
+          ]
+        }
+      ],
+      "support_status": "unvalidated",
+      "support_reasons": [
+        "Synthetic schema fixture; not a qualification record"
+      ],
+      "support_matrix_id": "fixture-only",
+      "support_matrix_version": "0.0.0-fixture",
+      "support_matrix_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "qualification_record": "none",
+      "observed_at": "2026-12-04T00:00:00Z",
+      "observation_sources": [
+        "fixture"
+      ]
+    }
+  ],
+  "support_matrix": {
+    "id": "fixture-only",
+    "version": "0.0.0-fixture",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "signature_key_id": "fixture-not-signed",
+    "signature_valid": false
+  },
+  "support_status": "unvalidated",
+  "support_reasons": [
+    "Synthetic example only; never use as a production inventory"
+  ],
+  "discovery_errors": []
+}
