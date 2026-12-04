@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <rte_dev.h>
 #include <rte_ethdev.h>
 #include <rte_version.h>
 
@@ -66,8 +65,10 @@ hwcap_dpdk_snapshot(hwcap_port_t *ports, uint32_t capacity, uint32_t *count)
         int link_rc = rte_eth_link_get_nowait(port_id, &link);
         out = &ports[used++];
         out->port_id = port_id;
-        copy_text(out->device_name, sizeof(out->device_name),
-                  info.device ? rte_dev_name(info.device) : "");
+        char device_name[64] = {0};
+        if (rte_eth_dev_get_name_by_port(port_id, device_name) != 0)
+            device_name[0] = 0;
+        copy_text(out->device_name, sizeof(out->device_name), device_name);
         copy_pci_bdf(out->pci_bdf, sizeof(out->pci_bdf), out->device_name);
         out->pci_bdf_known = out->pci_bdf[0] != '\0';
         copy_text(out->driver_name, sizeof(out->driver_name), info.driver_name);
