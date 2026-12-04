@@ -1,7 +1,7 @@
 # RADIUS Subsystem
 
 > Document ID: VROUTER-SS-AAA-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Scope
 
@@ -174,4 +174,4 @@ The initial model requires one unambiguous authoritative Filter-Id per session. 
 duplicate or conflicting values follow explicit authentication policy; never silently assign unlimited
 service. Resolve names to immutable handles at session activation. CoA stages both directions and
 swaps one generation atomically; on failure retain old policy and NAK. See
-`RADIUS_FILTER_ID_POLICY_MODEL.md`.
+`RADIUS_FILTER_ID_POLICY_MODEL.md` and `POLICY_PRECEDENCE.md`.
