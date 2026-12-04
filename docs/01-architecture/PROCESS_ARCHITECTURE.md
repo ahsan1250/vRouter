@@ -7,7 +7,9 @@
 
 | Unit | Binary | User/group | Capabilities | Restart policy | Watchdog |
 |---|---|---|---|---|---|
-| `vrouter-dp.service` | `vpp` + plugins | `root` | `CAP_NET_ADMIN`, `CAP_SYS_NICE`, `CAP_IPC_LOCK`, `CAP_SYS_RESOURCE` | on-failure, 3 in 60 s | 5 s hardware watchdog |
+| `vrouter-hwprobe-preflight.service` | `vrouter-hwprobe --phase host` | `vrouter` | none; read-only sysfs/netlink | oneshot; fail closed | N/A |
+| `vrouter-dp.service` | `vpp` + `vrouter-hwcap` plugin | `root` | `CAP_NET_ADMIN`, `CAP_SYS_NICE`, `CAP_IPC_LOCK`, `CAP_SYS_RESOURCE` | on-failure, 3 in 60 s | 5 s hardware watchdog |
+| `vrouter-hwprobe.service` | `vrouter-hwprobe --phase runtime` | `vrouter` | none; VPP API socket read-only | on-failure, 5 in 60 s | 30 s |
 | `vrouter-config.service` | `vrouter-config` | `vrouter` | none | on-failure, 5 in 60 s | 30 s |
 | `vrouter-routing.service` | `vrouter-routing` | `vrouter` | none | on-failure, 5 in 60 s | 30 s |
 | `vrouter-subscriber.service` | `vrouter-subscriber` | `vrouter` | none | on-failure, 5 in 60 s | 30 s |
@@ -31,7 +33,8 @@ syscalls DPDK/VPP require (mmap, ioctl on VFIO, epoll, futex, socket for the API
 | `/var/lib/vrouter/` | vrouter:vrouter | 0750 | Checkpoints, spool, state |
 | `/var/log/vrouter/` | vrouter:vrouter | 0750 | Local logs and audit export |
 | `/run/vrouter/` | vrouter:vrouter | 0750 | Unix domain sockets and runtime files |
-| `/run/vrouter/hwcaps.json` | vrouter:vrouter | 0640 | Hardware capability model |
+| `/run/vrouter/hwcaps-host.json` | vrouter:vrouter | 0640 | Host-only preflight snapshot; never sufficient alone for dataplane readiness |
+| `/run/vrouter/hwcaps.json` | vrouter:vrouter | 0640 | Final host + VPP/DPDK hardware capability and qualification snapshot |
 | `/run/vpp/api.sock` | root:vrouter | 0660 | VPP binary API |
 | `/run/vpp/stats.sock` | root:vrouter | 0660 | VPP stats segment |
 | `/dev/hugepages/` | root:root | 0755 | 1 GB hugepage mount |
@@ -43,7 +46,11 @@ credential check (SO_PEERCRED) and, where configured, mTLS.
 
 ```mermaid
 flowchart TD
-  DP[vrouter-dp] -->|ready| CFG[vrouter-config]
+  HP0[vrouter-hwprobe host preflight] -->|approved BDF allow-list| DP[vrouter-dp / VPP]
+  DP --> HCAP[vrouter-hwcap read-only plugin]
+  HCAP --> HP1[vrouter-hwprobe runtime phase]
+  HP1 -->|qualified device admission| DP
+  DP -->|hardware-ready| CFG[vrouter-config]
   DB[(PostgreSQL)] --> CFG
   CFG --> RT[vrouter-routing]
   CFG --> SUB[vrouter-subscriber]
@@ -67,10 +74,12 @@ flowchart TD
   TEL --> VM[(VictoriaMetrics)]
 ```
 
-Startup order is enforced by systemd `After=`/`Requires=` and by application-level readiness checks.
-A manager may start before `vrouter-dp` is ready, but it must not program the dataplane until the DPI
-reports ready.
+`vrouter-hwprobe` runs two modes from one Rust binary: host preflight before VPP and runtime
+reconciliation after the read-only `vrouter-hwcap` plugin is available. VPP may expose its management
+API while forwarding admission is held; only the final qualification decision enables production
+ports. The probe never owns a NIC or changes its binding, firmware, link or queue configuration.
 
+Startup order is enforced by systemd `After=`/`Requires=` and application readiness checks.
 ## 4. Upgrade and rollback
 
 - The appliance uses an A/B image layout: `/opt/vrouter/current` and `/opt/vrouter/previous`.
