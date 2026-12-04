@@ -249,10 +249,11 @@ Implemented in the initial source slice:
 - C DPDK ethdev collector and VPP binary API plugin skeleton. The DPDK collector is compile-checked
   against the runner's DPDK development headers; the VPP glue is not yet built against a pinned VPP SDK.
 
-GitHub Actions run [47326607977](https://github.com/ahsan1250/vRouter/actions/runs/47326607977)
-passed the Rust unit/schema tests, real CI-runner sysfs discovery smoke test, Clippy and DPDK collector
-C syntax compile. The run also generated and committed `Cargo.lock` and rustfmt output to the G0
-branch. This is source-slice validation, not physical NIC qualification or full G0 acceptance.
+GitHub Actions run [47327051862](https://github.com/ahsan1250/vRouter/actions/runs/47327051862)
+passed the Rust unit/schema tests, real CI-runner sysfs discovery smoke test, rustfmt check, Clippy
+and DPDK collector C syntax compile. Cargo.lock is committed to the G0 branch. The implementation is
+under draft review in [PR #3](https://github.com/ahsan1250/vRouter/pull/3). This is source-slice
+validation, not physical NIC qualification or full G0 acceptance.
 
 **Remaining engineering gates:** VPP/DPDK release pinning and Q-30 decision, runtime VPP binary API
 client/reconciliation, ethtool/devlink generic-netlink fields, exact device/firmware/driver/PMD/VPP
