@@ -12,6 +12,7 @@ const PAYLOAD_SCHEMA: &str = "vrouter.nic-support-matrix/v1";
 pub struct MatrixMetadata {
     pub id: String,
     pub version: String,
+    pub generation: u64,
     pub sha256: String,
     pub key_id: String,
     pub signature_valid: bool,
@@ -22,6 +23,7 @@ impl MatrixMetadata {
         Self {
             id: "not-installed".to_owned(),
             version: "0.0.0".to_owned(),
+            generation: 0,
             sha256: "0".repeat(64),
             key_id: "not-installed".to_owned(),
             signature_valid: false,
@@ -32,6 +34,7 @@ impl MatrixMetadata {
         json!({
             "id": self.id,
             "version": self.version,
+            "generation": self.generation,
             "sha256": self.sha256,
             "signature_key_id": self.key_id,
             "signature_valid": self.signature_valid
@@ -84,12 +87,23 @@ pub fn verify_envelope(envelope_path: &Path, trusted_key_dir: &Path) -> Result<M
     if payload_schema != PAYLOAD_SCHEMA {
         bail!("unsupported signed support-matrix payload schema: {payload_schema}");
     }
+    let payload_schema_json: Value = serde_json::from_str(include_str!("../../../docs/01-architecture/support-matrix-v1.schema.json"))
+        .context("parse embedded support-matrix JSON Schema")?;
+    let validator = jsonschema::validator_for(&payload_schema_json).context("compile support-matrix JSON Schema")?;
+    let payload_errors: Vec<String> = validator.iter_errors(&payload_json)
+        .map(|e| format!("{}: {}", e.instance_path, e)).collect();
+    if !payload_errors.is_empty() {
+        bail!("signed support-matrix payload failed schema validation: {}", payload_errors.join("; "));
+    }
     let id = required_string(&payload_json, "matrix_id")?.to_owned();
     let version = required_string(&payload_json, "version")?.to_owned();
+    let generation = payload_json.get("generation").and_then(Value::as_u64)
+        .context("support-matrix generation must be a positive integer")?;
 
     Ok(MatrixMetadata {
         id,
         version,
+        generation,
         sha256: actual_digest,
         key_id: key_id.to_owned(),
         signature_valid: true,
@@ -129,7 +143,7 @@ mod tests {
         let key_id = "test-key-01";
         fs::write(key_dir.join(format!("{key_id}.pub")), hex(&signing_key.verifying_key().to_bytes())).unwrap();
 
-        let payload = br#"{"schema_version":"vrouter.nic-support-matrix/v1","matrix_id":"lab-matrix","version":"1"}"#;
+        let payload = br#"{"schema_version":"vrouter.nic-support-matrix/v1","matrix_id":"lab-matrix","version":"1","generation":1,"release_tuple":{"kernel":"6.1","dpdk":"24.11","vpp":"24.10"},"devices":[]}"#;
         let digest = format!("{:x}", Sha256::digest(payload));
         let payload_b64 = STANDARD.encode(payload);
         let signed = format!("{ENVELOPE_SCHEMA}\n{key_id}\n{digest}\n{payload_b64}");
