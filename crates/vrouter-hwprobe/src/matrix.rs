@@ -95,6 +95,20 @@ pub fn verify_envelope(envelope_path: &Path, trusted_key_dir: &Path) -> Result<M
     if !payload_errors.is_empty() {
         bail!("signed support-matrix payload failed schema validation: {}", payload_errors.join("; "));
     }
+    let devices = payload_json.get("devices").and_then(Value::as_array)
+        .context("signed support matrix devices must be an array")?;
+    let mut exact_ids = std::collections::BTreeSet::new();
+    for device in devices {
+        let identity = [
+            required_string(device, "vendor_id")?,
+            required_string(device, "device_id")?,
+            required_string(device, "subsystem_vendor_id")?,
+            required_string(device, "subsystem_device_id")?,
+        ].join(":").to_ascii_lowercase();
+        if !exact_ids.insert(identity.clone()) {
+            bail!("duplicate exact PCI identity in signed support matrix: {identity}");
+        }
+    }
     let id = required_string(&payload_json, "matrix_id")?.to_owned();
     let version = required_string(&payload_json, "version")?.to_owned();
     let generation = payload_json.get("generation").and_then(Value::as_u64)
@@ -201,6 +215,30 @@ mod tests {
         assert_eq!(metadata.id, "lab-matrix");
         assert_eq!(metadata.version, "1");
         assert!(metadata.signature_valid);
+    }
+
+    #[test]
+    fn rejects_duplicate_exact_pci_identities_in_signed_payload() {
+        let dir = tempdir().unwrap();
+        let key_dir = dir.path().join("keys");
+        fs::create_dir_all(&key_dir).unwrap();
+        let signing_key = SigningKey::from_bytes(&[3u8; 32]);
+        let key_id = "duplicate-test";
+        fs::write(key_dir.join(format!("{key_id}.pub")), hex(&signing_key.verifying_key().to_bytes())).unwrap();
+        let device = r#"{"vendor_id":"8086","device_id":"1234","subsystem_vendor_id":"8086","subsystem_device_id":"0001","product_sku":"SKU","firmware_version":"1","kernel_driver":"ice","driver_version":"1","dpdk_pmd":"ice","dpdk_version":"24.11","vpp_version":"24.10","support_status":"unsupported","evidence_refs":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}"#;
+        let payload = format!(r#"{{"schema_version":"vrouter.nic-support-matrix/v1","matrix_id":"lab","version":"1","generation":1,"release_tuple":{{"kernel":"6.1","dpdk":"24.11","vpp":"24.10"}},"devices":[{device},{device}]}}"#);
+        let payload_b64 = STANDARD.encode(payload.as_bytes());
+        let digest = format!("{:x}", Sha256::digest(payload.as_bytes()));
+        let signed = format!("{ENVELOPE_SCHEMA}\n{key_id}\n{digest}\n{payload_b64}");
+        let signature = signing_key.sign(signed.as_bytes());
+        let envelope = json!({
+            "schema_version": ENVELOPE_SCHEMA, "key_id": key_id,
+            "payload_sha256": digest, "payload_base64": payload_b64,
+            "signature_base64": STANDARD.encode(signature.to_bytes())
+        });
+        let path = dir.path().join("duplicate-envelope.json");
+        fs::write(&path, serde_json::to_vec(&envelope).unwrap()).unwrap();
+        assert!(verify_envelope(&path, &key_dir).is_err());
     }
 
     #[test]
