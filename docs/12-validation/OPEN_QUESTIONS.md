@@ -53,7 +53,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Q-05 | Multi-node HA requirement and v1 posture | HYBRID DECISION | BLOCKING — G0 (state model); POST-GA (HA feature) | Product/Architecture | RESOLVED BY ADR-0021 — single-node v1 | Revise |
 | Q-06 | 200 Gbps measurement basis | ENGINEERING DECISION | BLOCKING — G1 | Performance/QA | PROPOSED | Revise |
 | Q-07 | 64-byte per-port vs aggregate target | ENGINEERING DECISION | BLOCKING — G1 | Performance/QA | PROPOSED | Revise |
-| Q-08 | Supported NIC list, firmware and DPDK | ENGINEERING DECISION | BLOCKING — G0 | Platform | PROPOSED | Revise |
+| Q-08 | Supported NIC list, firmware and DPDK | ENGINEERING DECISION | BLOCKING — G0 | Platform | VENDOR/SPEED ENVELOPE CONFIRMED; SKU QUALIFICATION OPEN | Revise |
 | Q-09 | SNMP enterprise number | OWNER DECISION | BLOCKING — G6 | Platform | OPEN | Change |
 | Q-10 | Durable log buffer technology | ENGINEERING DECISION | BLOCKING — G0 | Architecture | PROPOSED | Revise |
 | Q-11 | IPv6 scope: native core vs transition | HYBRID DECISION | BLOCKING — G3 | Product/IPv6 | RESOLVED BY ADR-0022 — native dual-stack core | Change |
@@ -206,15 +206,15 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0 |
 | Owner | Platform |
-| Status | PROPOSED — candidate list only; no supported NIC yet |
+| Status | VENDOR/SPEED ENVELOPE CONFIRMED BY PROJECT OWNER; exact SKU qualification remains OPEN |
 | Prior review | Revise (2026-12-03) |
-| Question | Which exact Intel E810 and NVIDIA ConnectX-6 variants, firmware, drivers, DPDK PMDs, PCIe configurations, RSS/queue limits, and offloads are supported? |
-| Technical finding | `HARDWARE_ABSTRACTION.md` section 6 lists E810, ConnectX-5/6, X710 and Broadcom as candidates with `TBD` firmware and a validation requirement. DPDK 24.11 documents `ice` and `mlx5` support for E810 and ConnectX-6 families. Dell's telecom compatibility matrix lists E810 and ConnectX-6 Dx with validated firmware for R640-family deployments, but not with VPP/DPDK. No vRouter validation record exists. |
-| Recommended decision | Validate exact SKUs, PCIe link speed/width, firmware, kernel driver, DPDK PMD/version, VPP version, RSS queues, queue limits, and offload set. Publish a support matrix only after the qualification test passes. Keep unknown NICs unsupported unless explicitly allowed with an audit record. |
-| Reasoning and trade-offs | A broad candidate list creates support and performance risk. A narrow validated list is safer but may limit deployment options. Firmware/driver drift can change behavior. |
-| Dependencies | Q-14 (sizing), Q-22 (R640 BOM), Q-30 (firmware/upgrade policy) |
-| If unresolved | Unsupported hardware may be deployed; performance and stability vary; support burden rises. |
-| References | `../01-architecture/HARDWARE_ABSTRACTION.md` sections 6, 7 and 10; `../10-decisions/ADR-0020.md`; `TECHNICAL_RECOMMENDATIONS.md` section 4 |
+| Question | Which exact Intel and NVIDIA/Mellanox adapter SKUs, firmware, drivers, DPDK PMDs, PCIe configurations, RSS/queue limits and offloads are qualified? |
+| Confirmed baseline | Standard PCIe Ethernet adapters from Intel and NVIDIA/Mellanox using upstream DPDK PMDs. Port-rate classes in scope: 10G, 25G, 40G, 100G, 200G and 400G. Intel candidate PMDs: `ixgbe`, `i40e`, `ice`; NVIDIA/Mellanox candidate PMD: `mlx5`. |
+| Recommended decision | Keep exact adapter/SKU/firmware/driver/PMD/VPP/PCIe/NUMA combinations unvalidated until qualification. 400G is a NVIDIA/Mellanox candidate class; Intel E830 is a 200G candidate family. No family-wide certification or throughput guarantee is implied. |
+| Reasoning and trade-offs | The owner has selected the vendor and speed-class envelope, but NIC model variants, PCIe topology and firmware combinations remain materially different. |
+| Dependencies | Q-14 (sizing), Q-22 (reference BOM), Q-30 (firmware/upgrade policy), Q-38 (compact NIC topology) |
+| If unresolved | The platform cannot publish a qualified model list or claim line-rate performance for any untested SKU. |
+| References | `../01-architecture/HARDWARE_ABSTRACTION.md` sections 6-10; `../05-performance/BENCHMARK_PLAN.md`; `../10-decisions/ADR-0020.md` |
 
 ### Q-09 — SNMP enterprise number
 
@@ -704,9 +704,9 @@ unapproved and stateful firewall remains excluded.
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G3 |
 | Owner | Subscriber/AAA + Architecture + Product |
-| Status | PROPOSED — documented baseline; owner approval and contract validation pending |
+| Status | APPROVED BY PROJECT OWNER — v1 model and machine-readable contract baseline accepted on 2026-12-04; implementation remains gated by formal contract validation |
 | Question | Approve named RADIUS groups where each group directly owns authentication IP/port, accounting IP/port, security references and one or more 802.1Q/QinQ VLAN match definitions? |
 | Recommended decision | Adopt `RADIUS_GROUP_STEERING.md` as the canonical model. Match by access attachment plus VLAN tag stack; pin selected group to the subscriber session; keep QoS/HQoS profiles global. No implicit default group; ambiguous mappings fail commit and no-match fails authentication. |
-| Open details | The machine-readable baseline now models one auth and one accounting endpoint per group; multiple ordered endpoints are excluded from this initial contract. Owner approval remains pending for the full group model, final CLI/API semantics and CoA source-authorization mapping. |
+| Open details | Closed for v1 design: exactly one auth and one accounting endpoint per group; IPv4/IPv6 literal addresses only; multiple ordered endpoints and DNS names excluded; attachment-scoped 802.1Q/QinQ selectors; no implicit default; ambiguous mappings reject commit; no-match fails authentication; session group pinned; global Filter-ID namespace; CoA/Disconnect UDP/3799 accepted only from the pinned group's auth endpoint IP using its auth security reference. Formal schema validation is tracked separately. |
 | Dependencies | Q-18 RADIUS interoperability; Q-29 IPv6 RADIUS; global Filter-Id policy model; subscriber session state |
 | References | `../02-subsystems/RADIUS_GROUP_STEERING.md`; `../02-subsystems/RADIUS.md`; `../01-architecture/DATA_FLOW.md` |
