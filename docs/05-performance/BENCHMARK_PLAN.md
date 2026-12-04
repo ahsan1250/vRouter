@@ -145,3 +145,24 @@ notes: ...
 - `PERFORMANCE_REQUIREMENTS.md`, `CPU_BUDGET.md`, `MEMORY_BUDGET.md`, `SCALABILITY_MODEL.md`
 - `../09-testing/PERFORMANCE_TEST_STRATEGY.md`
 - `../09-testing/FAILURE_TEST_STRATEGY.md`
+
+---
+
+## 11. Compact 28-core / 40G-in + 40G-out benchmark suite
+
+Add independent tests for 100K sessions at 40G ingress + 40G egress using 64, 128, 256, 512, 1024,
+1500-byte frames and fixed IMIX. Repeat with PPPoE/IPoE, IPv4/IPv6, NAT44, CGNAT/PBA, UP ingress
+policing, DOWN egress HQoS, stateless ACL, stateful firewall only after ADR approval, ASN classification,
+logging and telemetry. Test each feature separately and the full combined profile.
+
+Record throughput per direction and aggregate, PPS, loss, latency/jitter, total/per-core/per-worker
+CPU, cycles/instructions per packet, cache misses, memory bandwidth, queue depth/drops, context
+switches, allocations, NUMA remote accesses, frequency and thermal throttling. Three runs and raw
+generator/DUT counters are required. 10% sustained and 25% peak CPU are separate verdicts; passing
+throughput does not imply passing CPU.
+
+At 40G each way, 64-byte frames plus 20 bytes preamble/SFD and IFG are approximately 119.05 Mpps
+combined. At illustrative 2.7 GHz, 10% of 28 cores permits ~63.5 cycles per packet pass. Treat
+minimum-frame full-feature testing as a mandatory feasibility gate. Inject worker stalls, control-plane
+crashes, CoA storms, route churn, RADIUS delays, queue saturation, log outage, memory pressure and
+NIC flaps; require zero deadlocks, permanent stalls or unbounded queues.
