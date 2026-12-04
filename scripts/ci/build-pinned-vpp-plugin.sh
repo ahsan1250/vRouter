@@ -10,7 +10,7 @@ if [[ -e "${VPP_SRC}" ]]; then
   rm -rf "${VPP_SRC}"
 fi
 
-git clone --filter=blob:none --no-checkout "${VPP_REPO}" "${VPP_SRC}"
+git -c init.defaultObjectFormat=sha1 clone --filter=blob:none --no-checkout "${VPP_REPO}" "${VPP_SRC}"
 git -C "${VPP_SRC}" checkout --detach "${VPP_COMMIT}"
 test "$(git -C "${VPP_SRC}" rev-parse HEAD)" = "${VPP_COMMIT}"
 
