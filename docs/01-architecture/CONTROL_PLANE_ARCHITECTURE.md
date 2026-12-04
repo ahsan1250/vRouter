@@ -161,3 +161,10 @@ Every service exposes:
 - `../03-interfaces/EVENT_CATALOG.md`
 - `../02-subsystems/ROUTING.md`, `../02-subsystems/PPPOE.md`, `../02-subsystems/NAT44.md`
 - `../10-decisions/ADR-0002.md`, `ADR-0004.md`, `ADR-0007.md`
+
+
+## RADIUS group resolver
+
+`vrouter-subscriber` owns the Rust RADIUS Group Resolver and the versioned group configuration. It evaluates the trusted access attachment and parsed 802.1Q/QinQ tag stack, validates that exactly one named group matches, then dispatches authentication to that group's auth IP/port. The session stores the selected group/config generation; all accounting events use the pinned group's accounting IP/port. Group configuration changes affect new sessions unless an explicit, audited session migration is designed later.
+
+Each named group directly contains endpoint configuration and VLAN matches; there is no extra domain-to-server-group indirection in the initial model. QoS/HQoS remains a global shared registry keyed by Filter-Id.
