@@ -1,0 +1,117 @@
+# RADIUS Group Steering
+
+> Document ID: VROUTER-SS-AAA-002 | Version: 0.1.0-draft | Status: Proposed architecture baseline
+> Last updated: 2026-12-04
+
+## 1. Purpose and terminology
+
+vRouter supports multiple independent named RADIUS groups so subscribers arriving on different access VLANs can be authenticated and accounted against the correct AAA endpoints.
+
+The operator creates objects named `group1`, `group2`, etc. **The group itself is the complete steering object.** It contains its Authentication server IP/port, Accounting server IP/port, security references, transaction parameters, and one or more VLAN match definitions. There is no separate RADIUS domain object and no required indirection through separate auth/account server-group objects in this initial model.
+
+A RADIUS group is not a tenant, VRF, username realm, routing domain, subscriber profile or QoS namespace.
+
+## 2. Group data model
+
+| Attribute | Required | Description |
+|---|---|---|
+| `name` | Yes | Unique operator-defined name such as `group1` |
+| `authentication.address` | Yes | Auth server IPv4/IPv6 address or hostname |
+| `authentication.port` | Yes | Auth destination port; default 1812/UDP |
+| `authentication.secret_ref` or `tls_profile` | Yes | Secure reference for endpoint authentication |
+| `accounting.address` | Yes | Accounting server IPv4/IPv6 address or hostname |
+| `accounting.port` | Yes | Accounting destination port; default 1813/UDP |
+| `accounting.secret_ref` or `tls_profile` | Yes | Secure reference for accounting endpoint |
+| `vlan_matches[]` | Yes, one or more | Access attachment and VLAN tag selector(s) |
+| `authentication.timeout/retries` | Yes, defaults allowed | Bounded auth transaction behavior |
+| `accounting.timeout/retry_policy` | Yes, defaults allowed | Accounting retry and spool behavior |
+
+Authentication and accounting endpoints are independently configured. They can be different IPs, ports, hosts and security profiles. A group may initially have one auth endpoint and one accounting endpoint. Multi-server redundancy within a group is not implied by this baseline and requires a separately specified extension.
+
+## 3. VLAN match definitions
+
+Every VLAN match is scoped to an access interface or logical attachment to avoid collisions where different POPs reuse VLAN IDs.
+
+### 3.1 802.1Q single-tag match
+
+Match key: `(access_attachment, vlan_id)`.
+
+Example: interface `TenGigabitEthernet0/1`, VLANs `100-110` -> `group1`.
+
+### 3.2 QinQ double-tag match
+
+Match key: `(access_attachment, outer_s_vlan, inner_c_vlan)`.
+
+Example: interface `TenGigabitEthernet0/2`, outer S-VLAN `200`, inner C-VLANs `10-30` -> `group1`.
+
+Outer-only or inner-only wildcard matching is permitted only if explicitly configured and validated. Exact tuple matches outrank explicit wildcard matches. Equal-specificity overlaps that could resolve to different groups are invalid.
+
+### 3.3 Validation rules
+
+- VLAN IDs must be valid for the configured tag protocol and tag depth.
+- The attachment/interface is part of every match key; identical VLAN IDs on different attachments may map to different groups.
+- A given ingress tag stack must resolve to at most one group.
+- Overlapping ranges, wildcard collisions and ambiguous single-tag/QinQ matches are rejected during candidate configuration validation/commit.
+- Untagged access requires an explicit untagged selector if the product supports it; there is no implicit default group.
+- A missing match returns a typed `NO_RADIUS_GROUP_MATCH` failure; no silent global/default RADIUS endpoint is used.
+- The resolver consumes trusted ingress metadata. User-supplied RADIUS attributes cannot choose or override the group.
+
+## 4. Session admission and request routing
+
+1. PPPoE or IPoE access processing identifies the logical attachment and received VLAN stack.
+2. The Rust Subscriber Manager invokes the RADIUS Group Resolver.
+3. Exactly one group is selected. No match or ambiguity blocks new authentication and emits an operational event.
+4. Access-Request and Access-Challenge exchanges use the selected group's authentication address/port.
+5. Access-Reject is authoritative; it does not cause an attempt against another group.
+6. On Access-Accept, the session stores the group name/ID, configuration generation, auth endpoint identity and accounting endpoint identity.
+7. Accounting Start, Interim and Stop use the accounting endpoint pinned to that session. A later VLAN/group config change affects new sessions only; it does not silently move existing sessions.
+
+## 5. Accounting durability and CoA
+
+Accounting is asynchronous and must never block forwarding. When the endpoint is unavailable, events are persisted in the mandatory local WAL/spool and retried with bounded backoff. Event identity and Acct-Session-Id remain stable across retries. Delivery is at-least-once; duplicate behavior is explicit and tested.
+
+CoA/Disconnect source clients must be authenticated and authorized. Incoming requests are correlated to the target session; the session's pinned group remains the source of truth for outbound accounting and audit. A CoA from an untrusted endpoint or one not authorized for that group is rejected.
+
+## 6. Global QoS/HQoS integration
+
+All RADIUS groups share one global Filter-Id namespace and global QoS/HQoS profile registry. A Filter-Id has one canonical meaning independent of which group authenticated the subscriber. UP and DOWN policy objects are resolved by the global registry. Group-specific redefinition of a Filter-Id is prohibited. Optional per-group allow-lists may restrict which global profiles a group is permitted to return, but cannot alter profile semantics.
+
+## 7. Example configuration
+
+```text
+aaa radius group group1
+  authentication-server 10.10.10.10 port 1812
+  authentication-secret SECRET-REF-AUTH-1
+  accounting-server 10.10.10.11 port 1813
+  accounting-secret SECRET-REF-ACCT-1
+  vlan 100-110 interface TenGigabitEthernet0/1
+  qinq outer-vlan 200 inner-vlan 10-30 interface TenGigabitEthernet0/2
+!
+aaa radius group group2
+  authentication-server 10.20.20.10 port 1812
+  accounting-server 10.20.20.11 port 1813
+  vlan 300-399 interface TenGigabitEthernet0/3
+!
+show aaa radius groups
+show aaa radius group group1
+```
+
+The CLI is illustrative and not frozen. Secrets must be stored through secure references and never displayed.
+
+## 8. Control-plane and dataplane boundary
+
+The entire resolver, config validation, RADIUS transaction engine, session pinning, accounting spool and CoA authorization are Rust control-plane responsibilities. The C/C++ VPP/DPDK dataplane only receives the resolved subscriber/session policy handles. No RADIUS network I/O, group lookup, string matching, SQL access or config traversal occurs per packet.
+
+## 9. Required operational telemetry
+
+Per group and per endpoint: auth attempts, accepts, rejects, challenges, timeouts, retries, RTT, accounting queue depth, WAL/spool bytes, oldest pending record age, delivery failures, CoA/Disconnect counts, and group-match/no-match/ambiguity counters. Secrets are never included in logs, metrics labels or CLI output.
+
+## 10. Open implementation details
+
+- Final CLI grammar and error-code assignments.
+- OpenAPI and protobuf message definitions for group CRUD, VLAN match types and endpoint test operations.
+- Whether a later release needs multiple auth/accounting endpoints and ordered failover within a single group.
+- Whether endpoint DNS names are permitted in addition to literal IP addresses and how resolution/TTL is handled.
+- Exact CoA source authorization model per group.
+
+These details must be closed before implementation; this document does not authorize source-code work.
