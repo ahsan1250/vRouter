@@ -138,3 +138,8 @@ another service's state only through its API, never through its database or memo
 
 - `API_CATALOG.md`, `INTERNAL_APIS.md`, `EVENT_CATALOG.md`
 - `../01-architecture/CONTROL_PLANE_ARCHITECTURE.md`
+
+
+## RADIUS group configuration ownership
+
+`vrouter-subscriber` owns named RADIUS groups. Each group contains an auth endpoint (IP/port), an accounting endpoint (IP/port), security references, transaction settings and one or more access VLAN match entries. Match keys include access interface/attachment and either one 802.1Q VLAN or QinQ outer/inner VLAN tags. Group resolution is performed before Access-Request; selected group identity is persisted in session state and used for all accounting events. QoS/HQoS profile resolution remains global and independent.
