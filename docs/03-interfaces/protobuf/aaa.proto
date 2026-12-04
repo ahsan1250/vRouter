@@ -3,6 +3,7 @@ syntax = "proto3";
 package vrouter.v1;
 
 import "common.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
 
