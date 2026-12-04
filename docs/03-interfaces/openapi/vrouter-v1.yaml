@@ -1358,6 +1358,10 @@ components:
             any: {const: true}
           additionalProperties: false
     RadiusVlanMatch:
+      description: |
+        Match key is access_attachment plus the received VLAN tag stack. A tag stack must resolve
+        to at most one group across the complete candidate configuration. Ambiguous overlaps are
+        rejected at validation/commit; there is no implicit default group.
       oneOf:
         - {$ref: "#/components/schemas/Dot1qVlanMatch"}
         - {$ref: "#/components/schemas/QinQVlanMatch"}
@@ -1379,6 +1383,7 @@ components:
         vlan_matches:
           type: array
           minItems: 1
+          description: One or more attachment-scoped 802.1Q or QinQ selectors.
           items: {$ref: "#/components/schemas/RadiusVlanMatch"}
         config_generation: {type: integer, format: int64, minimum: 0}
       additionalProperties: false
@@ -1413,7 +1418,7 @@ components:
           items: {$ref: "#/components/schemas/RadiusVlanMatch"}
         expected_generation: {type: integer, format: int64, minimum: 0}
       additionalProperties: false
-      description: Full replacement of the named group at the supplied expected configuration generation.
+      description: Full replacement; body name must equal the path name and expected_generation must match the current candidate generation.
     RadiusGroupTestRequest:
       type: object
       required: [endpoint]
