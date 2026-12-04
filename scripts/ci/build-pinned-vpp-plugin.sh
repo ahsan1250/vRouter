@@ -31,3 +31,30 @@ make build-release VPP_PLUGINS=hwcap V=1
 plugin="$(find build-root -type f -name 'hwcap_plugin.so' -print -quit)"
 test -n "${plugin}"
 printf 'Pinned VPP plugin build succeeded: %s\n' "${plugin}"
+
+# Generate the version-matched VAPI C binding and build the narrow transport bridge.
+# Rust owns lifecycle, policy, validation and reconciliation; this C executable only
+# performs the VPP binary API request using the pinned VPP VAPI client library.
+readonly GEN_DIR="${VPP_SRC}/build-root/vrouter-vapi-generated"
+mkdir -p "${GEN_DIR}"
+api_json="$(find "${VPP_SRC}/build-root" -type f -name 'hwcap.api.json' -print -quit)"
+test -n "${api_json}"
+python3 "${VPP_SRC}/src/vpp-api/vapi/vapi_c_gen.py" --prefix "${GEN_DIR}" "${api_json}"
+
+vapi_lib="$(find "${VPP_SRC}/build-root" -type f -name 'libvppapiclient.so' -print -quit)"
+test -n "${vapi_lib}"
+vapi_lib_dir="$(dirname "${vapi_lib}")"
+install -d "${VPP_SRC}/build-root/bin"
+cc -std=gnu11 -O2 -Wall -Wextra -Werror \
+  -I"${VPP_SRC}/src" \
+  -I"${VPP_SRC}/src/vpp-api" \
+  -I"${VPP_SRC}/src/vpp-api/vapi" \
+  -I"${VPP_SRC}/src/vppinfra" \
+  -I"${VPP_SRC}/build-root/install-vpp-native/vpp/include" \
+  -I"${GEN_DIR}" \
+  "${ROOT}/vpp-plugin/client/vrouter-vpp-api-bridge.c" \
+  -L"${vapi_lib_dir}" -Wl,-rpath,"${vapi_lib_dir}" -lvppapiclient \
+  -o "${VPP_SRC}/build-root/bin/vrouter-vpp-api-bridge"
+
+test -x "${VPP_SRC}/build-root/bin/vrouter-vpp-api-bridge"
+printf 'Pinned VPP VAPI client bridge compiled: %s\n' "${VPP_SRC}/build-root/bin/vrouter-vpp-api-bridge"
