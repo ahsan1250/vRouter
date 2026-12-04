@@ -82,6 +82,16 @@
 | api.diagnostics.traceroute | POST /diagnostics/traceroute | System | operator | Yes | 10/min |
 | api.diagnostics.packetTrace | POST /diagnostics/packet-trace | System | admin | Yes | 2/min |
 
+### Hardware capability response
+
+`GET /system/hardware` returns the versioned `vrouter.hwcaps/v1` snapshot. It includes the
+support-matrix identity/digest, discovery timestamp and generation, adapter PCI identity, exact SKU
+when known, PCIe maximum and negotiated link, driver/firmware/DPDK/VPP tuple, and per-port
+link/queue/RSS/offload observations. Advertised, observed and qualified capabilities remain distinct.
+The Rust hardware service is the single authority for support status; REST and gRPC must not
+recalculate it independently. The snapshot is read-only. Administrative rescan is a CLI/control
+operation with audit and rate limiting, not an unauthenticated REST write.
+
 ## 3. Internal API registry
 
 | API ID | RPC | Producer | Consumer | Auth |
