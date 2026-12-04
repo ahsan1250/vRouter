@@ -1,7 +1,7 @@
 # Architecture Decision Record Index
 
 > Document ID: VROUTER-ADR-000 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 3 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 | ADR | Title | Status | Date | Key decision |
 |---|---|---|---|---|
@@ -63,4 +63,4 @@
 |---|---|---|
 | [ADR-0024](ADR-0024.md) | Stateful Carrier-Grade Firewall Scope | Proposed; not approved |
 
-ADR-0024 does not supersede accepted ADR-0023 until explicitly approved.
+ADR-0024 does not supersede accepted ADR-0023 until explicitly approved. The owner-confirmed 2 x 14 CPU topology is a hardware input, not an ADR decision and does not alter any accepted architecture decision.
