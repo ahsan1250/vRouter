@@ -1,7 +1,7 @@
 # gRPC Specification
 
-> Document ID: VROUTER-IF-007 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 2 | Last updated: 2026-12-03
+> Document ID: VROUTER-IF-007 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Transport and conventions
 
@@ -19,7 +19,7 @@
 | `ConfigService` | `config.proto` | GetCandidate, ApplyCandidate, Validate, Commit, Rollback, GetRunning, GetStartup, Watch |
 | `InterfaceService` | `interface.proto` | List, Get, GetCounters, Watch |
 | `RoutingService` | `routing.proto` | GetIpv4Routes, GetIpv6Routes, GetBgpPeers, ResetBgpPeer, GetOspfNeighbors, GetIsisNeighbors, ListVrfs, Watch |
-| `SubscriberService` | `subscriber.proto` | List, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |
+| `SubscriberService` | `subscriber.proto` | List, ListSessions, Get, Disconnect, GetSummary, GetPppoeStats, GetIpoeStats, ListPools, Watch |
 | `RadiusGroupService` | `aaa.proto` | List, Get, Create, Update, Delete, TestEndpoint |
 | `NatService` | `nat.proto` | ListTranslations, GetCgnatBindings, GetCgnatStats, ListStatic, CreateStatic, GetPbaBlocks, GetDet44Bindings |
 | `QosService` | `qos.proto` | ListPolicies, GetInterfaceStats, GetHierarchyStats |

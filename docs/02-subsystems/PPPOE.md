@@ -1,7 +1,7 @@
 # PPPoE Subsystem
 
-> Document ID: VROUTER-SS-SUB-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Document ID: VROUTER-SS-SUB-001 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 1 | Last updated: 2026-12-05
 
 ## 1. Scope
 
@@ -189,7 +189,7 @@ Order:
 
 | Interface | Type | Notes |
 |---|---|---|
-| `SubscriberService.GetSessions` | gRPC | Filter by interface, username, state |
+| `SubscriberService.ListSessions` | gRPC | Filter by type, interface, VLAN/QinQ, RADIUS group, username, IP, MAC, state |
 | `SubscriberService.DisconnectSession` | gRPC | Admin or CoA initiated |
 | `SubscriberService.WatchSessions` | gRPC stream | Lifecycle events |
 | `DataplaneService.InstallSession` | gRPC | DPI |

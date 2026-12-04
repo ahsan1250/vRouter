@@ -1,7 +1,7 @@
 # CLI Architecture
 
-> Document ID: VROUTER-MG-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Document ID: VROUTER-MG-001 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 1 | Last updated: 2026-12-05
 
 ## 1. Goals
 
@@ -106,7 +106,7 @@ error code.
 | `show ipv6 route` | `api.routing.getIpv6Routes` | Routing |
 | `show bgp summary` | `api.routing.getBgpPeers` | Routing |
 | `show subscriber summary` | `api.subscriber.getSummary` | Subscriber |
-| `show subscriber session` | `api.subscriber.listSessions` | Subscriber |
+| `show subscriber session` | `api.subscriber.listSessions` (`GET /subscribers/sessions`) | Subscriber |
 | `show pppoe statistics` | `api.subscriber.getPppoeStats` | Subscriber |
 | `show ipoe statistics` | `api.subscriber.getIpoeStats` | Subscriber |
 | `show nat translations` | `api.nat.listTranslations` | NAT |

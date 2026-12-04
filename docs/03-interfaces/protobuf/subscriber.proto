@@ -41,6 +41,13 @@ message Session {
   string radius_group_name = 19;
   string radius_group_id = 20;
   uint64 radius_group_generation = 21;
+  // Access VLAN metadata observed at session admission. vlan is the 802.1Q
+  // tag for single-tagged access; the qinq fields are set for QinQ access.
+  uint32 vlan = 22;
+  uint32 qinq_outer_vlan = 23;
+  uint32 qinq_inner_vlan = 24;
+  // Seconds since the session became active.
+  uint64 uptime_seconds = 25;
 }
 
 message SessionSummary {
@@ -60,6 +67,30 @@ message ListSessionsRequest {
 }
 
 message ListSessionsResponse {
+  repeated Session items = 1;
+  PageInfo page = 2;
+  SessionSummary summary = 3;
+}
+
+// ListSessionRecordsRequest backs api.subscriber.listSessions
+// (GET /subscribers/sessions). It is a richer filter than List; the
+// ListSessions* messages above remain bound to SubscriberService.List.
+message ListSessionRecordsRequest {
+  string access_type = 1;   // "pppoe" | "ipoe"; empty means any
+  string interface = 2;
+  uint32 vlan = 3;          // 802.1Q VLAN
+  uint32 qinq_outer_vlan = 4;
+  uint32 qinq_inner_vlan = 5;
+  string radius_group = 6;  // pinned RADIUS group name
+  string state = 7;
+  string username = 8;
+  string ip = 9;            // IPv4 or IPv6 address
+  string client_mac = 10;
+  bool dual_stack = 11;     // true: only dual-stack sessions
+  Pagination page = 12;
+}
+
+message ListSessionRecordsResponse {
   repeated Session items = 1;
   PageInfo page = 2;
   SessionSummary summary = 3;
@@ -131,6 +162,7 @@ message SessionEvent {
 
 service SubscriberService {
   rpc List(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc ListSessions(ListSessionRecordsRequest) returns (ListSessionRecordsResponse);
   rpc Get(GetSessionRequest) returns (Session);
   rpc Disconnect(DisconnectRequest) returns (DisconnectResponse);
   rpc GetSummary(GetSummaryRequest) returns (SessionSummary);
