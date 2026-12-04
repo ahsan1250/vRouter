@@ -86,8 +86,8 @@
 
 `GET /system/hardware` returns the versioned `vrouter.hwcaps/v1` snapshot. It includes the
 support-matrix identity/digest, discovery timestamp and generation, adapter PCI identity, exact SKU
-when known, PCIe maximum and negotiated link, driver/firmware/DPDK/VPP tuple, and per-port
-link/queue/RSS/offload observations. Advertised, observed and qualified capabilities remain distinct.
+when known, PCIe maximum and negotiated link, driver/firmware/DPDK/VPP tuple, typed platform/CPU/socket/NUMA/memory/storage topology and per-port
+link/queue/RSS/FEC/offload observations. Advertised, observed and qualified capabilities remain distinct.
 The Rust hardware service is the single authority for support status; REST and gRPC must not
 recalculate it independently. The snapshot is read-only. Administrative rescan is a CLI/control
 operation with audit and rate limiting, not an unauthenticated REST write.
