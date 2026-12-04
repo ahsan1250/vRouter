@@ -4,6 +4,7 @@
 #include <vnet/vnet.h>
 #include <vnet/plugin/plugin.h>
 
+#include <errno.h>
 #include <string.h>
 
 #include "hwcap_dpdk.h"
@@ -53,6 +54,12 @@ vl_api_hwcap_dump_t_handler(vl_api_hwcap_dump_t *mp)
         clib_memcpy(reply->device_name, ports[i].device_name, sizeof(reply->device_name));
         clib_memcpy(reply->driver_name, ports[i].driver_name, sizeof(reply->driver_name));
         clib_memcpy(reply->dpdk_version, ports[i].dpdk_version, sizeof(reply->dpdk_version));
+        reply->pci_bdf_known = ports[i].pci_bdf_known;
+        reply->link_state_known = ports[i].link_state_known;
+        reply->current_speed_known = ports[i].current_speed_known;
+        reply->queues_known = ports[i].queues_known;
+        reply->rx_queues = htonl(ports[i].rx_queues);
+        reply->tx_queues = htonl(ports[i].tx_queues);
         reply->max_rx_queues = htonl(ports[i].max_rx_queues);
         reply->max_tx_queues = htonl(ports[i].max_tx_queues);
         reply->speed_capa = htonl(ports[i].speed_capa);
