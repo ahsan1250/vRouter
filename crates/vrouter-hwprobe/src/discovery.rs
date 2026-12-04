@@ -29,96 +29,6 @@ fn parse_u64(path: &Path) -> Option<u64> {
     read_trim(path)?.parse().ok()
 }
 
-#[derive(Debug, Clone)]
-struct EthtoolDriverInfo {
-    driver: String,
-    version: String,
-    firmware_version: String,
-    bus_info: String,
-}
-
-#[repr(C)]
-struct IfreqEthtool {
-    name: [std::os::raw::c_char; 16],
-    data: *mut std::ffi::c_void,
-}
-
-#[repr(C)]
-struct EthtoolDrvinfo {
-    cmd: u32,
-    driver: [std::os::raw::c_char; 32],
-    version: [std::os::raw::c_char; 32],
-    fw_version: [std::os::raw::c_char; 32],
-    bus_info: [std::os::raw::c_char; 32],
-    erom_version: [std::os::raw::c_char; 32],
-    reserved2: [u8; 12],
-    n_priv_flags: u32,
-    n_stats: u32,
-    testinfo_len: u32,
-    eedump_len: u32,
-    regdump_len: u32,
-}
-
-unsafe extern "C" {
-    fn socket(domain: i32, socket_type: i32, protocol: i32) -> i32;
-    fn ioctl(fd: i32, request: u64, ...) -> i32;
-    fn close(fd: i32) -> i32;
-}
-
-fn fixed_c_string(value: &[std::os::raw::c_char]) -> String {
-    let bytes: Vec<u8> = value
-        .iter()
-        .take_while(|&&byte| byte != 0)
-        .map(|&byte| byte as u8)
-        .collect();
-    String::from_utf8_lossy(&bytes).trim().to_owned()
-}
-
-fn ethtool_driver_info(ifname: &str) -> Option<EthtoolDriverInfo> {
-    use std::os::raw::c_char;
-
-    const AF_INET: i32 = 2;
-    const SOCK_DGRAM: i32 = 2;
-    const SIOCETHTOOL: u64 = 0x8946;
-    const ETHTOOL_GDRVINFO: u32 = 0x0000_0003;
-    const IFNAMSIZ: usize = 16;
-
-    let name_bytes = ifname.as_bytes();
-    if name_bytes.is_empty() || name_bytes.len() >= IFNAMSIZ || name_bytes.contains(&0) {
-        return None;
-    }
-
-    let fd = unsafe { socket(AF_INET, SOCK_DGRAM, 0) };
-    if fd < 0 {
-        return None;
-    }
-
-    let mut info: EthtoolDrvinfo = unsafe { std::mem::zeroed() };
-    info.cmd = ETHTOOL_GDRVINFO;
-    let mut ifr = IfreqEthtool {
-        name: [0 as c_char; IFNAMSIZ],
-        data: (&mut info as *mut EthtoolDrvinfo).cast(),
-    };
-    for (dst, src) in ifr.name.iter_mut().zip(name_bytes.iter()) {
-        *dst = *src as c_char;
-    }
-
-    let rc = unsafe { ioctl(fd, SIOCETHTOOL, &mut ifr) };
-    unsafe {
-        close(fd);
-    }
-    if rc != 0 {
-        return None;
-    }
-
-    Some(EthtoolDriverInfo {
-        driver: fixed_c_string(&info.driver),
-        version: fixed_c_string(&info.version),
-        firmware_version: fixed_c_string(&info.fw_version),
-        bus_info: fixed_c_string(&info.bus_info),
-    })
-}
-
 fn parse_hex_id(path: &Path) -> Option<String> {
     let raw = read_trim(path)?;
     let value = raw.strip_prefix("0x").unwrap_or(&raw);
@@ -526,16 +436,12 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
                 let speed_mbps = read_trim(&net_path.join("speed"))
                     .and_then(|s| s.parse::<u64>().ok())
                     .filter(|v| *v > 0);
-                // ETHTOOL_GDRVINFO is a structured kernel ioctl, not parsed CLI output.
-                // VFIO-bound devices or drivers without this ioctl remain explicitly unknown.
-                let ethtool_info = ethtool_driver_info(&ifname);
                 observation_sources.push(format!("sysfs:class/net/{ifname}"));
                 let mut port = json!({
                     "port_index": ports.len(),
                     "linux_netdev": ifname,
                     "operstate": operstate,
                     "link_state_known": link_state_known,
-                    "ethtool_driver_info_known": ethtool_info.is_some(),
                     "current_speed_known": speed_mbps.is_some(),
                     "queues_known": false,
                     "fec_known": false,
@@ -544,20 +450,6 @@ fn nic_inventory(sysfs: &Path, errors: &mut Vec<String>) -> Vec<Value> {
                     "support_status": "unvalidated",
                     "support_reasons": ["Host sysfs does not provide the full DPDK port capability set."]
                 });
-                if let Some(info) = ethtool_info {
-                    if !info.driver.is_empty() {
-                        port["kernel_driver"] = json!(info.driver);
-                    }
-                    if !info.version.is_empty() {
-                        port["driver_version"] = json!(info.version);
-                    }
-                    if !info.firmware_version.is_empty() {
-                        port["firmware_version"] = json!(info.firmware_version);
-                    }
-                    if !info.bus_info.is_empty() {
-                        port["bus_info"] = json!(info.bus_info);
-                    }
-                }
                 if let Some(dev_port) = parse_u64(&net_path.join("dev_port")) {
                     port["dev_port"] = json!(dev_port);
                 }
