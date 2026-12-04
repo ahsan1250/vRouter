@@ -40,7 +40,7 @@ decisions, and implementation planning.
 | Section | Contents | Count |
 |---|---|---:|
 | [00 Overview](00-overview/) | Vision, scope, requirements, glossary | 4 |
-| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow | 8 |
+| [01 Architecture](01-architecture/) | System, language allocation, control plane, dataplane, HAL, process, dependencies, data flow, exact NIC qualification, hwprobe implementation | 10 |
 | [02 Subsystems](02-subsystems/) | Routing, BGP, OSPF, IS-IS, VRF, PPPoE, IPoE, RADIUS, RADIUS group steering, DHCP, IPv6, NAT44, CGNAT, PBA, NET44, DET44, QoS, HQoS, ACL, ASN classification, Filter-Id policy, policy precedence, proposed stateful firewall | 23 |
 | [03 Interfaces](03-interfaces/) | API catalog, service contracts, internal APIs, events, CLI, REST, gRPC, errors, OpenAPI, protobuf | 8 + contracts |
 | [04 Dataplane](04-dataplane/) | Pipeline, memory, RX/TX, queues, NUMA, session lookup, FIB | 7 |
@@ -70,8 +70,8 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 ## Validation
 
 - Prior audit snapshot only: 0 broken relative links, 0 duplicate document IDs; post-expansion validation is pending.
-- Prior audit snapshot only: 13/13 protobuf files compiled with zero warnings; the newly added aaa.proto has not yet been included in a compiler run.
-- Prior audit snapshot only: OpenAPI 3.1 parsed with 44 paths, 46 unique operations, 29 schemas.
+- Contract CI run 47243792336 compiled all 14 protobuf files. The hardware inventory contract has since received additive protobuf fields; a fresh CI run is required for the updated 14-file set.
+- Contract CI run 47243792336 validated the previous OpenAPI revision. The NIC per-port schema has since been expanded; a fresh CI run is required for the updated schema.
 - Prior audit snapshot only: 75 error codes registered and referenced.
 - Prior audit snapshot only: 78/78 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
@@ -115,7 +115,7 @@ HARDWARE_ABSTRACTION.md. The 56-core (2 x 28) reference profile remains separate
 
 ### RADIUS group steering (2026-12-04)
 
-The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources and structured NIC capability reporting are represented in OpenAPI and protobuf contracts. Contract CI is configured; no passing CI run has yet been observed. Full cross-document validation remains pending.
+The canonical design is [RADIUS Group Steering](02-subsystems/RADIUS_GROUP_STEERING.md): named groups directly contain authentication IP/port, accounting IP/port and 802.1Q/QinQ VLAN matches. Related designs: [RADIUS](02-subsystems/RADIUS.md), [PPPoE](02-subsystems/PPPOE.md), [IPoE](02-subsystems/IPOE.md), [CLI](03-interfaces/CLI_SPECIFICATION.md), and [Control Plane](01-architecture/CONTROL_PLANE_ARCHITECTURE.md). RADIUS group resources and structured NIC capability reporting are represented in OpenAPI and protobuf contracts. Contract CI run 47243792336 passed for the previous contract revision; the expanded NIC per-port contract is awaiting a fresh CI validation. Full cross-document validation remains pending.
 
 
 ### RADIUS group API contract update (2026-12-04)
@@ -137,3 +137,8 @@ DPDK PMDs at 10G, 25G, 40G, 100G, 200G and 400G port-rate classes. Intel candida
 not a blanket SKU certification. Exact model, firmware, kernel/RDMA driver, PMD, VPP, PCIe width,
 NUMA locality, queues, optics and offloads require a passing qualification record. The hardware
 capability API now exposes structured per-adapter and per-port-rate details.
+
+
+### Exact NIC qualification and hardware discovery (2026-12-04)
+
+Added [NIC Qualification Matrix](01-architecture/NIC_QUALIFICATION_MATRIX.md) with exact Intel and NVIDIA candidate SKUs and mandatory NIC-Q-001..014 evidence, plus [Hardware Probe Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md) for the Rust `vrouter-hwprobe`, read-only C VPP plugin and versioned snapshot lifecycle. OpenAPI and protobuf now include per-port observations and qualification provenance. All adapter rows remain candidate until physical qualification passes; source implementation remains G0-gated.
