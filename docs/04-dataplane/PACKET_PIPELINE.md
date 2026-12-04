@@ -1,7 +1,7 @@
 # Packet Pipeline
 
 > Document ID: VROUTER-DP-001 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Packet metadata
 
@@ -267,3 +267,18 @@ explicitly. ASN is not an application identity or security trust assertion.
 Share parsed tuple, VRF, subscriber, ASN class, firewall decision, NAT binding and QoS class metadata
 across stages; avoid repeated parsing and independent duplicate classification. See the proposed ASN
 and firewall architecture documents.
+
+
+## 9. Compact 2x14 physical-core execution constraints
+
+The compact appliance has 2 sockets x 14 physical cores. Worker placement is per discovered NUMA
+node and NIC locality, not a hard-coded Linux CPU range. RSS queues, RX/TX descriptors, packet
+mempools, subscriber/NAT shards and hot policy/FIB structures should remain socket-local. Candidate
+23 dataplane workers is an upper-bound study only; reserve housekeeping, control-plane, IRQ/RCU and
+service capacity before assigning workers.
+
+The packet path must not synchronously cross sockets for subscriber state, NAT state, QoS queues or
+firewall state. If a flow requires cross-worker ownership transfer, use an explicit bounded handoff
+queue with affinity and backpressure; measure handoff rate, remote cache-line traffic and queue delay.
+Never silently fall back to a global lock or remote shared mutable state. Report per-socket packet rate,
+worker utilization, remote NUMA accesses, queue drops and memory bandwidth in compact benchmarks.
