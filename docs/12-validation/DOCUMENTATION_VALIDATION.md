@@ -191,19 +191,40 @@ separate; this approval does not authorize source implementation.
 
 ## 5.7 Exact NIC qualification and hardware discovery (2026-12-04)
 
-Added the exact-SKU candidate matrix `NIC_QUALIFICATION_MATRIX.md` and code-ready
-`HWPROBE_IMPLEMENTATION_SPEC.md`. The candidate list is Intel X520-DA2, XXV710-DA2, XL710-QDA2,
-E810-CQDA2 and E830-CQDA2; NVIDIA ConnectX-8 C8180 and C8240. None is certified. NIC-Q-001..014
-defines the mandatory per-SKU hardware evidence.
+Added the exact-SKU candidate matrix `NIC_QUALIFICATION_MATRIX.md` and machine-readable
+`nic-candidate-matrix.yaml` (8 candidate SKUs: Intel X520-DA2, X710-DA2, XXV710-DA2, XL710-QDA2,
+E810-CQDA2, E830-CQDA2; NVIDIA ConnectX-8 C8180 and C8240). None is certified. NIC-Q-001..014
+defines mandatory per-SKU evidence. Candidate rows have `allow_dataplane_attach: false`.
 
-The Rust `vrouter-hwprobe` contract separates Linux host inventory from VPP-owned DPDK runtime
-capability discovery through a read-only C `vrouter-hwcap` plugin. OpenAPI and `system.proto`
-were expanded additively for PCI identity, PCIe negotiated/max link, driver/RDMA/firmware/DDP,
-support-matrix provenance and per-port link/queue/RSS/FEC/offload details. New hardware error
-codes were registered.
+Added the Rust `vrouter-hwprobe` implementation specification, two-phase host-preflight/runtime
+discovery lifecycle, read-only C `vrouter-hwcap` VPP plugin boundary, signed release-matrix policy,
+`hwcaps-v1.schema.json` and a synthetic fail-closed JSON fixture. OpenAPI and protobuf now expose
+typed platform/CPU/socket/NUMA/memory/storage data, exact PCI identity, PCIe max/negotiated link,
+driver/RDMA/firmware/DDP, per-port link/speed/media/FEC/queue/RSS/offload details, qualification
+provenance and hardware inventory events.
 
-**Validation pending:** the prior successful contract CI run predates this schema expansion. A new
-OpenAPI/protobuf/Buf/oasdiff run must pass before the expanded contract is marked valid. A full
-cross-document link/ID/traceability audit also remains pending. No source code, generated bindings,
-physical NIC qualification or benchmark evidence has been added. G0 remains blocked on Q-08 exact
-SKU/tuple qualification, Q-22 host BOM and the other blocking inputs.
+**Formal contract and hardware-schema CI PASSED** in GitHub Actions run
+[47246677909](https://github.com/ahsan1250/vRouter/actions/runs/47246677909), commit
+`4c9feac4a2c4546c0c3af5a49908af34d7586faece87f050f0d32a5097b173fe`:
+
+| Validation | Result |
+|---|---|
+| OpenAPI 3.1 | PASS — `vrouter-v1.yaml: OK` |
+| NIC candidate YAML | PASS — all 8 SKUs validated; none production-approved |
+| hwcaps JSON Schema 2020-12 | PASS — schema meta-validation and synthetic fail-closed fixture |
+| Protobuf compiler | PASS — all 14 `.proto` files compiled |
+| Buf lint | PASS — MINIMAL rules with the documented flat-directory exception |
+| Buf breaking compatibility | PASS — pre-expansion baseline and immediate change base |
+| oasdiff compatibility | PASS — no breaking changes against pre-expansion baseline; no changes against immediate change base |
+
+Two intermediate CI failures were corrected before this passing run: the candidate manifest now
+separates 1GbE fallback modes from the product target speed classes, preserving the existing
+adapter-level OpenAPI enum; the synthetic CPU fixture now uses typed socket and NUMA arrays.
+The latest contract CI is green.
+
+**Not yet completed:** no physical NIC has been qualified; no PCI device/subsystem IDs, exact firmware,
+driver, optics, PCIe/NUMA tuple or benchmark evidence has been captured from lab hardware. No Rust/C
+source code or generated bindings have been created. G0 remains blocked on Q-08 exact SKU/tuple
+qualification, Q-22 host BOM and the other blocking owner inputs. Full cross-document link/ID/
+traceability audit also remains pending.
+
