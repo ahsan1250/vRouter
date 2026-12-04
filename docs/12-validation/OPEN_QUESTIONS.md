@@ -76,7 +76,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Q-28 | Breach notification and penalties | OWNER DECISION | POST-GA | Legal/Compliance | DEFERRED | New audit |
 | Q-29 | RADIUS IPv6 attributes and accounting | ENGINEERING DECISION | BLOCKING — G3 | Subscriber/AAA | PROPOSED | New audit |
 | Q-30 | DPDK/VPP/NIC firmware support and upgrade policy | ENGINEERING DECISION | BLOCKING — G0/G7 | Platform/Security | PROPOSED | New audit |
-| Q-40 | Named RADIUS group schema and VLAN steering | HYBRID DECISION | BLOCKING — G3 | Subscriber/AAA + Architecture + Product | PROPOSED | New design |
+| Q-40 | Named RADIUS group schema and VLAN steering | HYBRID DECISION | OWNER DECISION CLOSED; implementation acceptance remains G3 | Subscriber/AAA + Architecture + Product | APPROVED BY PROJECT OWNER (2026-12-04) | New design |
 
 ## 5. Detailed register
 
@@ -255,7 +255,7 @@ exactly one **decision class** and exactly one **gate status**.
 | Field | Entry |
 |---|---|
 | Decision class | HYBRID DECISION |
-| Gate status | BLOCKING — G3 |
+| Gate status | CLOSED — DESIGN DECISION; G3 implementation acceptance remains separate |
 | Owner | Product/IPv6 |
 | Status | RESOLVED BY ADR-0022 — native dual-stack core; transition subset separate |
 | Prior review | Change (2026-12-03) |
@@ -620,7 +620,7 @@ before release.
 
 ## 7. Decision log
 
-Q-05, Q-11 and Q-12 are resolved by accepted ADRs (ADR-0021, ADR-0022 and ADR-0023). Q-35 is the same
+Q-05, Q-11 and Q-12 are resolved by accepted ADRs (ADR-0021, ADR-0022 and ADR-0023). Q-40's named RADIUS group design is approved by project-owner direction on 2026-12-04; contract validation is a separate engineering evidence item. Q-35 is the same
 stateful-firewall scope question and is resolved by ADR-0023. Q-31's 2 x 14 physical-core topology and
 Q-32's desired CPU objectives are owner-confirmed inputs, but their hardware/performance feasibility is
 not established. Recommended defaults for all remaining questions are consolidated in
@@ -704,7 +704,7 @@ unapproved and stateful firewall remains excluded.
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G3 |
 | Owner | Subscriber/AAA + Architecture + Product |
-| Status | APPROVED BY PROJECT OWNER — v1 model and machine-readable contract baseline accepted on 2026-12-04; implementation remains gated by formal contract validation |
+| Status | APPROVED BY PROJECT OWNER — v1 group model, CLI grammar, REST/gRPC contract and CoA authorization boundary accepted on 2026-12-04 |
 | Question | Approve named RADIUS groups where each group directly owns authentication IP/port, accounting IP/port, security references and one or more 802.1Q/QinQ VLAN match definitions? |
 | Recommended decision | Adopt `RADIUS_GROUP_STEERING.md` as the canonical model. Match by access attachment plus VLAN tag stack; pin selected group to the subscriber session; keep QoS/HQoS profiles global. No implicit default group; ambiguous mappings fail commit and no-match fails authentication. |
 | Open details | Closed for v1 design: exactly one auth and one accounting endpoint per group; IPv4/IPv6 literal addresses only; multiple ordered endpoints and DNS names excluded; attachment-scoped 802.1Q/QinQ selectors; no implicit default; ambiguous mappings reject commit; no-match fails authentication; session group pinned; global Filter-ID namespace; CoA/Disconnect UDP/3799 accepted only from the pinned group's auth endpoint IP using its auth security reference. Formal schema validation is tracked separately. |
