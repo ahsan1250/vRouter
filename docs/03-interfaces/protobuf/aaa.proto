@@ -97,22 +97,22 @@ message GetRadiusGroupRequest {
 }
 
 message CreateRadiusGroupRequest {
-  RadiusGroup group = 1;
+  RadiusGroupConfig group = 1;
 }
 
 message CreateRadiusGroupResponse {
-  RadiusGroup group = 1;
+  RadiusGroupConfig group = 1;
   uint64 candidate_generation = 2;
 }
 
 message UpdateRadiusGroupRequest {
   string name = 1;
-  RadiusGroup group = 2;
+  RadiusGroupConfig group = 2;
   uint64 expected_generation = 3;
 }
 
 message UpdateRadiusGroupResponse {
-  RadiusGroup group = 1;
+  RadiusGroupConfig group = 1;
   uint64 candidate_generation = 2;
 }
 
