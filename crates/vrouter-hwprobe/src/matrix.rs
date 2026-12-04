@@ -3,7 +3,7 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{fs, path::Path};
+use std::{fs, io::Write, path::Path};
 
 const ENVELOPE_SCHEMA: &str = "vrouter.nic-support-matrix-envelope/v1";
 const PAYLOAD_SCHEMA: &str = "vrouter.nic-support-matrix/v1";
@@ -110,6 +110,45 @@ pub fn verify_envelope(envelope_path: &Path, trusted_key_dir: &Path) -> Result<M
     })
 }
 
+
+/// Enforces monotonic support-matrix generations and durably records the accepted digest.
+/// Same generation with a different digest is rejected; older generations are never accepted.
+pub fn check_and_persist_generation(matrix: &MatrixMetadata, state_path: &Path) -> Result<()> {
+    if !matrix.signature_valid || matrix.generation == 0 {
+        bail!("cannot persist an unsigned or generation-zero support matrix");
+    }
+    if state_path.exists() {
+        let bytes = fs::read(state_path).context("read support-matrix anti-rollback state")?;
+        let state: Value = serde_json::from_slice(&bytes).context("parse support-matrix anti-rollback state")?;
+        let current_generation = state.get("generation").and_then(Value::as_u64)
+            .context("anti-rollback state has no valid generation")?;
+        let current_digest = required_string(&state, "sha256")?;
+        if matrix.generation < current_generation {
+            bail!("support-matrix rollback rejected: generation {} is older than accepted {}", matrix.generation, current_generation);
+        }
+        if matrix.generation == current_generation && matrix.sha256 != current_digest {
+            bail!("support-matrix equivocation rejected: same generation has a different digest");
+        }
+        if matrix.generation == current_generation {
+            return Ok(());
+        }
+    }
+
+    let parent = state_path.parent().context("anti-rollback state path has no parent")?;
+    fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
+    let name = state_path.file_name().context("anti-rollback state path has no filename")?.to_string_lossy();
+    let temp = parent.join(format!(".{name}.{}.tmp", std::process::id()));
+    let value = json!({"generation": matrix.generation, "sha256": matrix.sha256, "matrix_id": matrix.id, "version": matrix.version});
+    let bytes = serde_json::to_vec_pretty(&value)?;
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&temp)
+        .with_context(|| format!("create anti-rollback state temporary file {}", temp.display()))?;
+    file.write_all(&bytes)?;
+    file.sync_all()?;
+    fs::rename(&temp, state_path).with_context(|| format!("replace anti-rollback state {}", state_path.display()))?;
+    if let Ok(dir) = fs::File::open(parent) { let _ = dir.sync_all(); }
+    Ok(())
+}
+
 fn required_string<'a>(value: &'a Value, field: &str) -> Result<&'a str> {
     value.get(field).and_then(Value::as_str)
         .with_context(|| format!("support-matrix field '{field}' must be a string"))
@@ -178,6 +217,30 @@ mod tests {
             "signature_base64": STANDARD.encode([0u8; 64])
         }).to_string()).unwrap();
         assert!(verify_envelope(&path, &key_dir).is_err());
+    }
+
+
+    #[test]
+    fn anti_rollback_rejects_older_generation_and_same_generation_digest_change() {
+        let dir = tempdir().unwrap();
+        let state = dir.path().join("matrix-state.json");
+        let accepted = MatrixMetadata {
+            id: "matrix".to_owned(), version: "1".to_owned(), generation: 5,
+            sha256: "a".repeat(64), key_id: "key".to_owned(), signature_valid: true
+        };
+        check_and_persist_generation(&accepted, &state).unwrap();
+
+        let older = MatrixMetadata { generation: 4, ..accepted.clone() };
+        assert!(check_and_persist_generation(&older, &state).is_err());
+
+        let equivocation = MatrixMetadata { sha256: "b".repeat(64), ..accepted.clone() };
+        assert!(check_and_persist_generation(&equivocation, &state).is_err());
+
+        check_and_persist_generation(&accepted, &state).unwrap();
+        let newer = MatrixMetadata { generation: 6, sha256: "c".repeat(64), ..accepted };
+        check_and_persist_generation(&newer, &state).unwrap();
+        let saved: Value = serde_json::from_slice(&fs::read(state).unwrap()).unwrap();
+        assert_eq!(saved["generation"], 6);
     }
 
     fn hex(bytes: &[u8]) -> String {
