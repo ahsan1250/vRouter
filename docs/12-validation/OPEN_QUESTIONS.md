@@ -702,7 +702,7 @@ unapproved and stateful firewall remains excluded.
 | Field | Entry |
 |---|---|
 | Decision class | HYBRID DECISION |
-| Gate status | BLOCKING — G3 |
+| Gate status | CLOSED — DESIGN DECISION; G3 implementation acceptance remains separate |
 | Owner | Subscriber/AAA + Architecture + Product |
 | Status | APPROVED BY PROJECT OWNER — v1 group model, CLI grammar, REST/gRPC contract and CoA authorization boundary accepted on 2026-12-04 |
 | Question | Approve named RADIUS groups where each group directly owns authentication IP/port, accounting IP/port, security references and one or more 802.1Q/QinQ VLAN match definitions? |
