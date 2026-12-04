@@ -261,6 +261,7 @@ message Hardware {
   repeated StorageCapability storage = 20;
   repeated string discovery_errors = 21;
   repeated string observation_sources = 22;
+  uint64 support_matrix_generation = 23;
 }
 
 message DataplaneStats {
