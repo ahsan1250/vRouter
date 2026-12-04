@@ -12,7 +12,9 @@ Add this directory to the pinned VPP source tree's plugin build using
 integration. The API source is compiled by VPP's `vppapigen`; generated
 `hwcap.api_*.h` headers are build outputs and are not committed.
 
-The DPDK collector reports raw capability masks and device identity. It only
+The DPDK collector reports raw capability masks, PCI BDF confidence, link-state/speed-known flags,
+queue maxima and explicit unknown current queue counts. Current queue counts require VPP interface
+configuration data and are not inferred from maximum queue capability. It only
 emits a PCI BDF when DPDK's device name is an exact canonical BDF; representor
 suffixes and other device names are preserved separately and are not guessed.
 
