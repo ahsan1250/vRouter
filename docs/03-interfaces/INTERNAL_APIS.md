@@ -153,3 +153,30 @@ The named-group management contract is exposed by `RadiusGroupService` in
 - Endpoint tests are diagnostics only; they do not authenticate subscribers.
 - The API exposes secret-manager references or TLS profile references, never secret material.
 - No RADIUS transaction, VLAN group selection, DB lookup or secret resolution runs in the packet fast path.
+
+
+## 11. Hardware inventory contract
+
+`vrouter-hwprobe` is the Rust owner of hardware discovery, exact support-matrix verification and
+the normalized snapshot. The system gRPC contract is `SystemService.GetHardware(Empty) -> Hardware`
+and is defined in `protobuf/system.proto`. REST `GET /system/hardware` returns the same
+`HardwareCapabilities` projection. The API gateway does not recalculate device support status.
+
+Discovery uses two phases:
+
+1. Host preflight reads PCI/sysfs, CPU/NUMA, driver, firmware and PCIe data before VPP may claim
+   forwarding devices.
+2. Runtime phase queries the VPP `vrouter-hwcap` plugin over the VPP binary API. The plugin is a
+   read-only C module using DPDK ethdev information; it does not configure queues, offloads, link,
+   FEC or binding.
+
+The VPP plugin API is defined in VPP's native versioned `.api` message format, not in protobuf.
+The Rust service joins host and DPDK data by PCI BDF and physical-port identity, validates the signed
+release matrix, writes the atomic snapshot and returns final support status. The `Hardware` message
+contains schema/probe versions, generation, support-matrix digest/signature result and per-adapter
+and per-port capability data.
+
+`vrouter-hwprobe` must not initialize a second DPDK EAL against VPP-owned NICs. The probe is
+read-only; rescan is privileged, audited and rate-limited. Candidate, unvalidated or unsupported
+devices are not admitted to production forwarding.
+
