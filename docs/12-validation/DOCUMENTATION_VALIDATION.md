@@ -1,6 +1,6 @@
 # Documentation Validation
 
-> Document ID: VROUTER-VAL-001 | Version: 0.2.0-audit | Status: Draft for owner review
+> Document ID: VROUTER-VAL-001 | Version: 0.3.0-audit | Status: Draft for owner review; OpenAPI/protobuf contract gate passed
 > Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Scope
@@ -13,16 +13,19 @@ implementation, because none exists.
 
 | Check | Method | Result |
 |---|---|---|
-| Markdown links | Resolve every relative link against its file | 0 broken links |
-| Document IDs | Extract `Document ID` and detect duplicates | 0 duplicates |
-| Error codes | Extract `VR-*` codes, compare to registry | 75 used, 75 registered, 0 unknown |
-| Protobuf syntax | Compile all 13 files with `grpc_tools.protoc` | 0 errors, 0 warnings |
-| OpenAPI syntax | Parse YAML, count paths/operations/schemas | 44 paths, 46 operations, 29 schemas |
-| Operation IDs | Detect duplicate `operationId` | 0 duplicates |
-| ADR coverage | Verify 20 mandatory + scope ADRs | 23 ADRs + index present |
-| Requirement traceability | Map FR/NFR to design/API/test | 78/78 traced at document level |
-| Directory coverage | Compare planned sections to present docs | 12/12 sections present |
-| Open-question audit | Classify every question against scope, ADRs, performance, hardware, tests and legal inputs | 30 questions: 18 retained, 12 new; 0 approved defaults |
+| OpenAPI 3.1 syntax/spec | `openapi-spec-validator` in CI | PASS — 47 paths, 52 operations, 44 schemas |
+| OpenAPI operation IDs | Static duplicate scan | PASS — 52 unique IDs |
+| OpenAPI compatibility | `oasdiff breaking` vs pre-expansion baseline and immediate change base | PASS — no breaking changes |
+| Protobuf syntax | `protoc` compile with imports and descriptor set | PASS — all 14 files compiled |
+| Protobuf lint | Buf 1.50.0 `MINIMAL` | PASS — flat directory convention explicitly excepted |
+| Protobuf compatibility | Buf `FILE` breaking checks vs pre-expansion baseline and immediate change base | PASS — no breaking changes |
+| Document IDs / error codes / relative links | Prior full documentation audit | Prior result: 0 duplicate document IDs, 75/75 error codes registered, 0 broken links; not fully rerun after this contract expansion |
+| Requirement traceability | Traceability matrix review | Prior result: 78/78; FR-008 and FR-213..FR-218 have since been added; full recount remains pending |
+| Open-question audit | Current decision register | Q-01..Q-40; Q-40 owner-approved, Q-08 vendor/speed envelope confirmed, exact NIC qualification remains open |
+| Directory coverage | Prior full documentation audit | Prior result: 12/12 planned sections present; not fully rerun after current updates |
+
+The detailed passing contract run is recorded in section 5.5. Prior-audit figures above are
+explicitly labeled as historical where a complete post-expansion rerun has not been performed.
 
 ## 3. Findings and corrections
 
@@ -63,7 +66,7 @@ implementation, because none exists.
 | No implementation evidence | Cannot claim performance or scale | Eng | G1+ |
 | PTA retention, time accuracy, metadata/payload, legal hold and breach notification unknown | Cannot claim compliance | Legal/Compliance | G6/GA |
 | Per-flow logging impact not measured | No mandatory/optional decision | Compliance/Performance | G4/G6 |
-| NIC validation matrix incomplete | Deployment risk | Platform | G0 |
+| Exact NIC SKU/firmware/driver/PMD qualification matrix incomplete (vendor/speed envelope selected) | Deployment risk | Platform | G0 |
 | Exact R640 BOM, PCIe/NUMA map and DIMM population undefined | Performance may be unachievable | Platform | G0 |
 | MIB enterprise number placeholder | SNMP registration incomplete | Platform | G6 |
 | Broker license and choice unresolved | Distribution and lock-in risk | Legal/Architecture | G0 |
