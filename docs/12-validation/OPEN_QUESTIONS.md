@@ -39,7 +39,7 @@ exactly one **decision class** and exactly one **gate status**.
 |---|---|
 | OPEN | No approved decision; a default may exist for lab use only |
 | PROPOSED | A technical recommendation exists but is not approved |
-| APPROVED | Explicit owner approval recorded; none in this revision |
+| APPROVED | Explicit owner approval recorded in this register or a superseding ADR |
 | DEFERRED | Deliberately postponed to post-GA; no v1 claim |
 
 ## 4. Summary register
@@ -147,14 +147,14 @@ exactly one **decision class** and exactly one **gate status**.
 | If unresolved | Deployment may violate residency rules; key-management assumptions may be wrong; compliance claim blocked. |
 | References | `../06-security/SECURITY_ARCHITECTURE.md` sections 4, 5, 5.1 and 5.2; `../07-compliance/PTA_REQUIREMENTS.md` section 8.5; `../07-compliance/RETENTION_POLICY.md` section 2.1 |
 
-### Q-05 — Multi-node HA requirement and v1 posture
+### Q-05 — Multi-node HA requirement and v1 posture (resolved by ADR-0021)
 
 | Field | Entry |
 |---|---|
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G0 for v1 scope; POST-GA for the HA feature |
 | Owner | Product/Architecture |
-| Status | OPEN — single-node is proposed, not an approved product scope |
+| Status | RESOLVED BY ADR-0021 — single-node v1; recovery matrix still required |
 | Prior review | Revise (2026-12-03) |
 | Question | Is single-node v1 acceptable, and what state ownership, persistence, recovery, failure-domain, and future synchronization commitments must v1 make so HA is not prohibitively difficult later? |
 | Technical finding | `ADR-0021` selects single-node v1 and documents future HA state classes and synchronization principles. `PROCESS_ARCHITECTURE.md` defines process restart and A/B upgrade. `ADR-0007` makes the Subscriber Service authoritative with 30 s checkpoints. The full ownership/persistence/recovery matrix, RPO/RTO, and versioned future sync interfaces are not yet specified. |
@@ -249,14 +249,14 @@ exactly one **decision class** and exactly one **gate status**.
 | If unresolved | G0 cannot select the logging architecture; capacity and operations plans are speculative; license risk remains. |
 | References | `../10-decisions/ADR-0014.md`; `../10-decisions/ADR-0015.md`; `../07-compliance/CGNAT_LOGGING.md` sections 4 and 5; `TECHNICAL_RECOMMENDATIONS.md` section 5 |
 
-### Q-11 — IPv6 scope: native core vs transition
+### Q-11 — IPv6 scope: native core vs transition (resolved by ADR-0022)
 
 | Field | Entry |
 |---|---|
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G3 |
 | Owner | Product/IPv6 |
-| Status | OPEN — native dual-stack is proposed, not an approved product scope |
+| Status | RESOLVED BY ADR-0022 — native dual-stack core; transition subset separate |
 | Prior review | Change (2026-12-03) |
 | Question | Is native dual-stack IPv6 a core v1 requirement, with NAT64/DNS64/464XLAT as separately scoped transition features? |
 | Technical finding | `ADR-0022` selects native dual-stack core plus 464XLAT/NAT64/DNS64. `SYSTEM_SCOPE.md` A-02 and `PRODUCT_REQUIREMENTS.md` FR-001/101/102/103/104/201/202/205/503/504 align. `IPV6.md` covers forwarding, ND/RA, DHCPv6/PD, dual-stack, routing, ACL/QoS, and NAT64. The transition features are not decomposed into separate requirements, logging schema, performance targets, or acceptance tests. |
@@ -266,14 +266,14 @@ exactly one **decision class** and exactly one **gate status**.
 | If unresolved | IPv6 scope remains ambiguous; implementation and test planning cannot be baselined; transition work may be conflated with core IPv6. |
 | References | `../10-decisions/ADR-0022.md`; `../00-overview/SYSTEM_SCOPE.md` A-02; `../00-overview/PRODUCT_REQUIREMENTS.md` FR-001/101-104/201/202/205/503/504; `../02-subsystems/IPV6.md`; `TECHNICAL_RECOMMENDATIONS.md` section 2 |
 
-### Q-12 — Stateful firewall roadmap
+### Q-12 — Stateful firewall roadmap (resolved by ADR-0023)
 
 | Field | Entry |
 |---|---|
 | Decision class | OWNER DECISION |
 | Gate status | POST-GA |
 | Owner | Product/Security |
-| Status | DEFERRED — stateless ACL only in v1 |
+| Status | RESOLVED BY ADR-0023 — stateless ACL only in v1; stateful firewall excluded |
 | Prior review | Keep (2026-12-03) |
 | Question | Is a stateful firewall, ALG, IPS, or application identification required in v1, or is stateless ACL plus CoPP sufficient? |
 | Technical finding | `ADR-0023` selects stateless ACLs, CoPP, uRPF, DHCP snooping, and management ACLs. It explicitly excludes stateful conntrack, ALG, IPS, and app-ID; NAT is not presented as a firewall. `SECURITY_ARCHITECTURE.md` and `ACL_SECURITY.md` align. |
@@ -654,7 +654,7 @@ not an approval record.
 | Q-32 | Are <=10% sustained and <=25% peak total-server CPU objectives accepted for the full 100K-session, 40G-in + 40G-out workload, subject to packet-size feasibility gates? | OWNER | Product/Performance | Yes |
 | Q-33 | What is the required behavior for missing, duplicate or unknown RADIUS Filter-Id values? | OWNER | Product/Subscriber | Yes |
 | Q-34 | Is ASN-origin classification required for v1, and what MOAS/anycast/unknown-origin behavior is acceptable? | OWNER | Product/Routing | Yes |
-| Q-35 | Which stateful firewall scope is selected: stateless-only v1, scoped stateful v1, or optional module? | OWNER | Product/Security | Yes |
+| Q-35 | Which stateful firewall scope is selected: stateless-only v1, scoped stateful v1, or optional module? | OWNER | Product/Security | Resolved by ADR-0023: stateless ACL only v1 |
 | Q-36 | What concurrent firewall-flow capacity and new-connection rate are required in addition to 100K subscribers? | OWNER | Product/Performance | Yes |
 | Q-37 | Is ingress shaping/queueing required in addition to UP ingress policing and DOWN egress HQoS? | OWNER | Product/QoS | Yes |
 
