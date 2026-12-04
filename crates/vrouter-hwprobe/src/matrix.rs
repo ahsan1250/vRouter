@@ -91,7 +91,7 @@ pub fn verify_envelope(envelope_path: &Path, trusted_key_dir: &Path) -> Result<M
         id,
         version,
         sha256: actual_digest,
-        key_id,
+        key_id: key_id.to_owned(),
         signature_valid: true,
     })
 }
@@ -116,7 +116,7 @@ fn decode_hex_32(value: &str) -> Result<[u8; 32]> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    use base64::engine::general_purpose::STANDARD;
     use ed25519_dalek::{Signer, SigningKey};
     use tempfile::tempdir;
 
