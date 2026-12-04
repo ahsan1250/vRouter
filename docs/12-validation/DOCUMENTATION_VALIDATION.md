@@ -1,7 +1,7 @@
 # Documentation Validation
 
-> Document ID: VROUTER-VAL-001 | Version: 0.3.0-audit | Status: Draft for owner review; OpenAPI/protobuf contract gate passed
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-VAL-001 | Version: 0.3.1-audit | Status: Draft for owner review; OpenAPI/protobuf contract gate passed
+> Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Scope
 
@@ -13,8 +13,8 @@ implementation, because none exists.
 
 | Check | Method | Result |
 |---|---|---|
-| OpenAPI 3.1 syntax/spec | `openapi-spec-validator` in CI | PASS — 47 paths, 52 operations, 44 schemas |
-| OpenAPI operation IDs | Static duplicate scan | PASS — 52 unique IDs |
+| OpenAPI 3.1 syntax/spec | `openapi-spec-validator` in CI | PASS — 48 paths, 53 operations, 52 schemas |
+| OpenAPI operation IDs | Static duplicate scan | PASS — 53 unique IDs |
 | OpenAPI compatibility | `oasdiff breaking` vs pre-expansion baseline and immediate change base | PASS — no breaking changes |
 | Protobuf syntax | `protoc` compile with imports and descriptor set | PASS — all 14 files compiled |
 | Protobuf lint | Buf 1.50.0 `MINIMAL` | PASS — flat directory convention explicitly excepted |
@@ -24,8 +24,8 @@ implementation, because none exists.
 | Open-question audit | Current decision register | Q-01..Q-40; Q-40 owner-approved, Q-08 vendor/speed envelope confirmed, exact NIC qualification remains open |
 | Directory coverage | Prior full documentation audit | Prior result: 12/12 planned sections present; not fully rerun after current updates |
 
-The detailed passing contract run is recorded in section 5.5. Prior-audit figures above are
-explicitly labeled as historical where a complete post-expansion rerun has not been performed.
+Sections 5.5-5.8 record contract runs. Rows explicitly marked "Prior" are historical and have not
+been rerun; the remaining rows reflect the 2026-12-05 checks.
 
 ## 3. Findings and corrections
 
@@ -220,11 +220,35 @@ provenance and hardware inventory events.
 Two intermediate CI failures were corrected before this passing run: the candidate manifest now
 separates 1GbE fallback modes from the product target speed classes, preserving the existing
 adapter-level OpenAPI enum; the synthetic CPU fixture now uses typed socket and NUMA arrays.
-The latest contract CI is green.
+That run was green at the recorded commit; later revisions are covered by section 5.8 and by CI.
 
 **Not yet completed:** no physical NIC has been qualified; no PCI device/subsystem IDs, exact firmware,
 driver, optics, PCIe/NUMA tuple or benchmark evidence has been captured from lab hardware. No Rust/C
 source code or generated bindings have been created. G0 remains blocked on Q-08 exact SKU/tuple
-qualification, Q-22 host BOM and the other blocking owner inputs. Full cross-document link/ID/
-traceability audit also remains pending.
+qualification, Q-22 host BOM and the other blocking owner inputs. The cross-document link/ID/
+traceability audit is recorded in section 5.8.
+
+## 5.8 Subscriber session listing and consistency pass (2026-12-05)
+
+Added `api.subscriber.listSessions` (`GET /subscribers/sessions`) so the CLI `show subscriber session`
+mapping has a backend operation. Contract changes are additive: new rpc
+`SubscriberService.ListSessions`, new `ListSessionRecordsRequest`/`ListSessionRecordsResponse`
+messages, and `Session` fields 22-25 (`vlan`, `qinq_outer_vlan`, `qinq_inner_vlan`,
+`uptime_seconds`). No existing protobuf field number or OpenAPI operation changed.
+
+Local verification on branch `docs/subscriber-list-sessions-and-consistency`:
+
+| Validation | Command | Result |
+|---|---|---|
+| Protobuf compile | `grpc_tools.protoc` over `docs/03-interfaces/protobuf/*.proto` | PASS — 14 files |
+| Buf lint | `buf lint` | PASS |
+| Buf breaking | `buf breaking` vs `main` snapshot | PASS — no breaking changes |
+| OpenAPI 3.1 | `openapi-spec-validator` | PASS — 48 paths, 53 operations, 52 schemas, 53 unique operation IDs |
+| OpenAPI compatibility | `oasdiff breaking` vs `main` | PASS — no breaking changes |
+| Links / IDs / error codes | full Markdown scan | PASS — 0 broken links, 0 duplicate IDs, 82/82 error codes defined and used |
+| Requirement traceability | requirement vs matrix ID diff | PASS — 85/85 traced |
+
+The consistency pass corrected stale counts in `README.md`, `AGENTS.md`, `COMPLETENESS_MATRIX.md` and
+this report, and removed a duplicated sentence in `DATAPLANE_ARCHITECTURE.md`. Run status for the
+contract workflow remains authoritative in CI; run IDs quoted in earlier sections are historical.
 
