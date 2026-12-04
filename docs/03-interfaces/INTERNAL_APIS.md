@@ -124,3 +124,15 @@ The DPI returns per-object errors so a manager can report the exact failing obje
 - `SERVICE_CONTRACTS.md`, `EVENT_CATALOG.md`
 - `protobuf/dataplane.proto`, `protobuf/config.proto`
 - `../01-architecture/DATAPLANE_ARCHITECTURE.md`
+
+
+## RADIUS group resolver internal contract (proposed)
+
+| Operation | Input | Result |
+|---|---|---|
+| `ResolveRadiusGroup` | access attachment, tag depth, outer VLAN, inner VLAN, config generation | exactly one group ID/name or typed no-match/ambiguous error |
+| `GetRadiusGroup` | group ID/name, generation | auth endpoint, accounting endpoint, security references, timers |
+| `PinRadiusGroupToSession` | session ID, group ID, config generation, selected endpoint identity | durable session association |
+| `GetPinnedAccountingEndpoint` | session ID | original group's accounting endpoint for Start/Interim/Stop |
+
+These are Rust control-plane operations. No RADIUS lookup, VLAN matching or database call is permitted in the packet fast path.
