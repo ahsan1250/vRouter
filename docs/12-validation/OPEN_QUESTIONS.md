@@ -3,9 +3,9 @@
 > Document ID: VROUTER-VAL-003 | Version: 0.3.0-draft | Status: Decision closure proposal for owner review
 > Phase: 4 | Last updated: 2026-12-03
 
-**No default in this document is an approved decision.** A recommendation is a proposal. A question
-moves to `APPROVED` only when the named owner records an explicit approval. This register does not
-declare the architecture complete.
+**Recommendations in this document are not approvals.** A question moves to `APPROVED` only when
+its named owner records an explicit approval. Approved decisions are marked individually; Q-40's
+project-owner approval is recorded below. This register does not declare the architecture complete.
 
 ## 1. Purpose
 
