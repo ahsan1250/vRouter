@@ -1,6 +1,6 @@
 # Hardware Probe Implementation Specification
 
-> Document ID: VROUTER-AR-010 | Version: 0.1.0-draft | Status: Code-ready design; G0 source gate remains closed
+> Document ID: VROUTER-AR-010 | Version: 0.1.0-draft | Status: Implementation in progress; scoped G0 approved
 > Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Purpose
@@ -10,9 +10,7 @@ memory, PCIe, NIC, driver, firmware and runtime dataplane capabilities. The prob
 versioned, auditable hardware snapshot. It must distinguish facts observed on the running machine
 from capabilities advertised by the manufacturer and combinations qualified by vRouter.
 
-This is a design and interface specification. The repository currently has no source workspace,
-build system or executable tests. Source implementation remains gated by G0 as stated in
-`AGENTS.md` and `ACCEPTANCE_GATES.md`.
+This specification is the implementation contract. Scoped G0 was approved by the project owner on 2026-12-04 for this subsystem. Initial Rust host discovery and the C DPDK/VPP plugin skeleton are being implemented on branch `g0/hwprobe-hwcap`. Overall G0 acceptance remains open.
 
 ## 2. Ownership and process boundary
 
@@ -241,12 +239,12 @@ The hardware discovery error codes in this table are registered in
 Run the complete [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md) tests NIC-Q-001..014.
 Store raw logs, machine-readable results, environment manifest and SHA-256 hashes for each run.
 
-## 10. Implementation sequence after G0
+## 10. Implementation sequence
 
-1. Create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
+1. [In progress] Create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
 2. Implement PCI/sysfs and rtnetlink discovery; no shell parsing.
 3. Implement ethtool/devlink netlink collectors with explicit field provenance.
-4. Define and implement versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
+4. [Skeleton created] Define and implement versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
 5. Add signed support-matrix loader, exact-match engine and deterministic status calculation.
 6. Add atomic JSON snapshot, Rust service API, REST/gRPC/CLI integration.
 7. Add VM fixtures and hardware-in-the-loop CI stages.
