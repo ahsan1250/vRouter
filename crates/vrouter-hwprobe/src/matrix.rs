@@ -94,7 +94,7 @@ pub fn verify_envelope(envelope_path: &Path, trusted_key_dir: &Path) -> Result<M
     let signature = Signature::from_slice(&signature_bytes).context("parse Ed25519 signature")?;
     let signed_message = format!("{schema}\n{key_id}\n{claimed_digest}\n{payload_b64}");
     verifying_key
-        .verify(signed_message.as_bytes(), &signature)
+        .verify_strict(signed_message.as_bytes(), &signature)
         .context("support-matrix Ed25519 signature verification failed")?;
 
     let payload_json: Value =
