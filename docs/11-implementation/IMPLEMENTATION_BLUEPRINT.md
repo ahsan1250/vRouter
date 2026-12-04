@@ -128,3 +128,8 @@ A feature is done only when:
 - `MODULE_BREAKDOWN.md`, `IMPLEMENTATION_ROADMAP.md`, `ACCEPTANCE_GATES.md`
 - `../01-architecture/LANGUAGE_ALLOCATION.md`
 - `../03-interfaces/`, `../10-decisions/`
+
+
+## RADIUS named-group steering implementation
+
+Implement the RADIUS Group Resolver inside the Rust `vrouter-subscriber` service. Store named groups with auth IP/port, accounting IP/port, secret/TLS references, transaction settings and a list of 802.1Q/QinQ VLAN match records. Resolve the group from trusted ingress attachment plus parsed VLAN stack before any Access-Request. Validate overlaps at candidate-config commit. Persist the selected group and config generation in session state; use the pinned accounting endpoint for all lifecycle records. Keep Filter-Id resolution in the global QoS/HQoS registry. No group selection or RADIUS I/O occurs in the C/C++ dataplane fast path. See `../02-subsystems/RADIUS_GROUP_STEERING.md`.
