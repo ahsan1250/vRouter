@@ -69,7 +69,7 @@ hwcap_dpdk_snapshot(hwcap_port_t *ports, uint32_t capacity, uint32_t *count)
         copy_text(out->device_name, sizeof(out->device_name),
                   info.device ? rte_dev_name(info.device) : "");
         copy_pci_bdf(out->pci_bdf, sizeof(out->pci_bdf), out->device_name);
-        out->pci_bdf_known = out->pci_bdf[0] != '\\0';
+        out->pci_bdf_known = out->pci_bdf[0] != '\0';
         copy_text(out->driver_name, sizeof(out->driver_name), info.driver_name);
         copy_text(out->dpdk_version, sizeof(out->dpdk_version), rte_version());
         out->max_rx_queues = info.max_rx_queues;
