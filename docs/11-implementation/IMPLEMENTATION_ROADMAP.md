@@ -28,10 +28,12 @@ Deliverables:
 
 - Cargo workspace, crate skeletons, VPP pinned build, CI pipeline.
 - Protobuf/OpenAPI compiled and contract tests running.
-- systemd units, hugepages, CPU isolation, `vrouter-hwprobe`.
+- systemd units, hugepages, CPU isolation, Rust `vrouter-hwprobe` and read-only VPP `vrouter-hwcap` plugin.
+- Pre-VPP sysfs/netlink inventory and post-VPP DPDK runtime inventory joined by exact PCI BDF.
+- Signed/versioned NIC support matrix, atomic hwcaps snapshot, fail-closed device admission and fixture tests.
 - Boot to first packet with a static interface.
 - Broker decision record: broker vs native pipeline vs direct durable logging.
-- NIC validation matrix started and minimum sizing study plan approved.
+- Exact-SKU NIC qualification matrix started with PCI IDs, firmware/driver/PMD/VPP tuples and hardware evidence.
 - Blocking open questions Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 approved.
 
 Exit: G0 — CI green, image boots, contracts compile, no TODO in contracts, blocking decisions approved.
