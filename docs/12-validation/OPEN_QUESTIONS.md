@@ -1,7 +1,7 @@
 # Open Questions and Decisions Required
 
-> Document ID: VROUTER-VAL-003 | Version: 0.3.0-draft | Status: Decision closure proposal for owner review
-> Phase: 4 | Last updated: 2026-12-03
+> Document ID: VROUTER-VAL-003 | Version: 0.3.1-draft | Status: Decision closure proposal for owner review
+> Phase: 4 | Last updated: 2026-12-05
 
 **Recommendations in this document are not approvals.** A question moves to `APPROVED` only when
 its named owner records an explicit approval. Approved decisions are marked individually; Q-40's
@@ -624,7 +624,10 @@ Q-05, Q-11 and Q-12 are resolved by accepted ADRs (ADR-0021, ADR-0022 and ADR-00
 stateful-firewall scope question and is resolved by ADR-0023. Q-31's 2 x 14 physical-core topology and
 Q-32's desired CPU objectives are owner-confirmed inputs, but their hardware/performance feasibility is
 not established. Recommended defaults for all remaining questions are consolidated in
-`DECISION_CLOSURE_PLAN.md`. A question is not approved merely because a recommendation was documented.
+`DECISION_CLOSURE_PLAN.md`. The seven G0-blocking packages (Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24)
+are operationalized in `../11-implementation/G0_CLOSURE_PLAN.md`; its `D-Qxx` identifiers are working
+labels, not allocated ADR numbers, and that plan approves nothing. A question is not approved merely
+because a recommendation was documented.
 
 ## Appendix A — Prior review record (2026-12-03, retained)
 
@@ -644,6 +647,7 @@ not an approval record.
 - `DOCUMENTATION_VALIDATION.md`, `COMPLETENESS_MATRIX.md`
 - `../10-decisions/ADR_INDEX.md`
 - `../11-implementation/ACCEPTANCE_GATES.md`, `../11-implementation/IMPLEMENTATION_ROADMAP.md`
+- `../11-implementation/G0_CLOSURE_PLAN.md` (VROUTER-IM-007) — G0 decision packages; approves nothing
 
 ---
 

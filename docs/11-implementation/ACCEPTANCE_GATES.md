@@ -1,7 +1,7 @@
 # Acceptance Gates
 
-> Document ID: VROUTER-IM-006 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 3 | Last updated: 2026-12-03
+> Document ID: VROUTER-IM-006 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 3 | Last updated: 2026-12-05
 
 Gates are binary. A gate passes only with evidence attached to the milestone record. Waivers are
 time-bound, approved by the architecture owner, and listed in the release notes.
@@ -20,7 +20,7 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | Candidate/unvalidated/unsupported NICs fail closed | Startup/preflight negative-test logs |
 | Minimum sizing study plan approved | Study plan with variables and owners |
 | Broker decision record: broker vs native pipeline vs direct durable logging | Decision record |
-| Blocking open questions approved: Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 | Signed decision register |
+| Blocking open questions approved: Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 | Signed decision register; decision packages and evidence in [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) |
 | No critical security finding in dependencies | `cargo audit`/`cargo deny` |
 
 ## G1 — Dataplane baseline
