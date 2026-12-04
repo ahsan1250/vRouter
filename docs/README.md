@@ -50,7 +50,7 @@ decisions, and implementation planning.
 | [08 Management](08-management/) | CLI, web GUI, SNMP, telemetry | 4 |
 | [09 Testing](09-testing/) | Unit, integration, system, performance, failure | 5 |
 | [10 Decisions](10-decisions/) | 24 ADR files (ADR-0024 proposed) + index | 25 |
-| [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates | 6 |
+| [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates, G0 closure plan | 7 |
 | [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations, decision closure plan | 5 |
 
 ## Language allocation
@@ -79,7 +79,7 @@ See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
 ## Decision closure
 
-Start with [DECISION_CLOSURE_PLAN.md](12-validation/DECISION_CLOSURE_PLAN.md) for the proposed v1 engineering defaults and question-by-question disposition. Then review [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) for decisions that still require Platform, Product, Legal/Compliance, SRE or Architecture owner input. The detailed technical rationale is in [TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md).
+Start with [DECISION_CLOSURE_PLAN.md](12-validation/DECISION_CLOSURE_PLAN.md) for the proposed v1 engineering defaults and question-by-question disposition. Then review [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) for decisions that still require Platform, Product, Legal/Compliance, SRE or Architecture owner input. The detailed technical rationale is in [TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md). For the seven G0-blocking decisions, [G0_CLOSURE_PLAN.md](11-implementation/G0_CLOSURE_PLAN.md) defines the decision package, owner, minimum evidence and a draft default; it approves nothing.
 
 ## License
 

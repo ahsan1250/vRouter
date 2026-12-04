@@ -1,7 +1,7 @@
 # Implementation Roadmap
 
-> Document ID: VROUTER-IM-003 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 3 | Last updated: 2026-12-03
+> Document ID: VROUTER-IM-003 | Version: 0.1.1-draft | Status: Draft for review
+> Phase: 3 | Last updated: 2026-12-05
 
 Durations assume a team of 10-12 engineers (4 dataplane/C, 5 control-plane/Rust, 1 frontend, 1 QA lead,
 shared SRE/security) and access to reference hardware. They are planning estimates, not commitments.
@@ -34,7 +34,8 @@ Deliverables:
 - Boot to first packet with a static interface.
 - Broker decision record: broker vs native pipeline vs direct durable logging.
 - Exact-SKU NIC qualification matrix started with PCI IDs, firmware/driver/PMD/VPP tuples and hardware evidence.
-- Blocking open questions Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 approved.
+- Blocking open questions Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 approved; decision packages and
+  evidence in [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md).
 
 Exit: G0 — CI green, image boots, contracts compile, no TODO in contracts, blocking decisions approved.
 
