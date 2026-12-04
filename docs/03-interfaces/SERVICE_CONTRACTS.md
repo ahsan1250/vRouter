@@ -42,16 +42,16 @@ another service's state only through its API, never through its database or memo
 |---|---|
 | Service ID | `svc.subscriber` |
 | Process | `vrouter-subscriber` |
-| Owns | Sessions, PPPoE/IPoE state, leases, pools, RADIUS transactions, accounting spool |
+| Owns | Sessions, PPPoE/IPoE state, leases, pools, named RADIUS groups and VLAN steering, RADIUS transactions, accounting spool |
 | Dependencies | Config, RADIUS, DHCP, PostgreSQL, dp-agent |
-| Public APIs | `api.subscriber.*` |
-| Internal APIs | `SubscriberService.Validate`, `InstallSession`, `RemoveSession`, `RestoreSessions`, `GetGeneration` |
+| Public APIs | `api.subscriber.*`, `api.aaa.radiusGroups.*` |
+| Internal APIs | `SubscriberService.Validate`, `InstallSession`, `RemoveSession`, `RestoreSessions`, `GetGeneration`; `RadiusGroupService.List/Get/Create/Update/Delete/TestEndpoint` |
 | Events published | `subscriber.session.*`, `subscriber.pppoe.*`, `subscriber.ipoe.*`, `subscriber.pool.*`, `aaa.radius.*` |
 | Events consumed | `config.committed`, `routing.vrf.deleted` (guard) |
 | Health | `ready` when pools loaded and checkpoint reconciled |
 | Metrics | sessions, setup/teardown rate, auth failures, pool utilization |
 
-## 4. Policy Service
+### 3.1 RADIUS group service contract (same subscriber-service owner)\n\nThe gRPC surface is `RadiusGroupService` in `protobuf/aaa.proto`. It is hosted by the Rust `vrouter-subscriber` process; it is not a separate state owner. Create/update/delete modify candidate configuration and are subject to global candidate validation and commit. VLAN-match collisions are rejected before commit. Reads never return secret material.\n\n## 4. Policy Service
 
 | Field | Value |
 |---|---|
