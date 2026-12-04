@@ -15,7 +15,7 @@ Carrier-grade software-defined vRouter / vBNG / BRAS. Apache-2.0. Documentation-
   `docs/12-validation/OPEN_QUESTIONS.md` and `docs/12-validation/TECHNICAL_RECOMMENDATIONS.md`.
 - Q-08 vendor/speed envelope is owner-confirmed; exact Intel/NVIDIA SKU rows are candidate only in `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
 - `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md` defines Rust host/runtime discovery and the read-only C VPP `vrouter-hwcap` plugin. OpenAPI/protobuf include per-port capability and support-matrix provenance fields.
-- Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Latest passing contract run 47326006647 validates the expanded CPU/NUMA/per-port/event and support-matrix generation contracts. Hardware probe run 47326607977 passed Rust tests, host discovery smoke test, Clippy and DPDK collector compile.
+- Contract CI now validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Latest passing contract run 47326006647 validates the expanded CPU/NUMA/per-port/event and support-matrix generation contracts. Hardware probe run 47327051862 passed Rust tests, host discovery smoke test, rustfmt, Clippy and DPDK collector compile. Draft PR #3 is open against main; do not merge without owner request.
 - G0 hardware implementation is owner-authorized but its acceptance remains open. Other G0 product gates and blocking decisions in `OPEN_QUESTIONS.md` remain independent; do not mark overall G0 complete.
 
 ## Layout
