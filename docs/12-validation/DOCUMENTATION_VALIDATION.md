@@ -1,7 +1,7 @@
 # Documentation Validation
 
 > Document ID: VROUTER-VAL-001 | Version: 0.2.0-audit | Status: Draft for owner review
-> Phase: 4 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Scope
 
@@ -115,3 +115,21 @@ The existing 0.2.0-audit counts above describe the pre-expansion validation run 
 as validation of these new edits. Automated link, duplicate-ID, OpenAPI/protobuf, traceability and
 cross-document consistency checks are pending. ADR-0023 remains authoritative until ADR-0024 is
 accepted. No implementation or benchmark evidence was added.
+
+
+## 5.4 Owner clarification and follow-up validation (2026-12-04)
+
+The compact appliance CPU topology is now confirmed by the owner as **2 sockets x 14 physical cores
+per socket = 28 physical cores total**. Q-31 is narrowed to the exact CPU SKU and platform BOM;
+Q-38 tracks NIC/PCIe-to-socket locality. The 56-core (2 x 28) reference platform remains separate.
+
+The following consistency corrections have been documented: socket-aware CPU/NUMA allocation,
+compact-profile benchmark separation from the 100G+100G reference profile, the 36-worker hugepage
+example restricted to the reference profile, and the 77 GB all-in-one estimate explicitly separated
+from the <=64 GB vRouter runtime ceiling. These edits are not an automated validation pass.
+
+**Current validation status:** not re-run after the 2026-12-04 edits. Relative-link resolution,
+duplicate document IDs, README document counts, OpenAPI/protobuf consistency, canonical requirement
+traceability, and cross-document CPU/QoS/ASN/firewall policy checks remain pending. Earlier
+zero-error/count results describe the prior audit snapshot only. No source code, implementation or
+benchmark evidence was changed.
