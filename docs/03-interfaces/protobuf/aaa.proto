@@ -11,7 +11,7 @@ option go_package = "github.com/ahsan1250/vrouter/gen/vrouter/v1;vrouterv1";
 // accounting endpoint and one or more access VLAN match definitions.
 // The Subscriber control-plane service owns this state.
 message RadiusServerEndpoint {
-  string address = 1; // IPv4 or IPv6 literal; DNS behavior is not specified in v1.
+  string address = 1; // IPv4/IPv6 literal only; DNS names are rejected in v1.
   uint32 port = 2;
   oneof security {
     string secret_ref = 3;
