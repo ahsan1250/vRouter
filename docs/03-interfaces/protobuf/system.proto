@@ -174,6 +174,7 @@ message NicCapability {
   repeated string observation_sources = 51;
   bool numa_node_known = 52;
   bool pcie_link_known = 53;
+  bool pci_identity_known = 54;
 }
 
 message PlatformIdentity {
