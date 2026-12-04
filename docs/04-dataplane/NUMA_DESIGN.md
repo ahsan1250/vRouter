@@ -1,7 +1,7 @@
 # NUMA Design
 
 > Document ID: VROUTER-DP-005 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 1 | Last updated: 2026-12-03
+> Phase: 4 | Last updated: 2026-12-04
 
 ## 1. Target topology
 
@@ -107,3 +107,25 @@ severity.
 - `RX_TX_ARCHITECTURE.md`, `MEMORY_OWNERSHIP.md`
 - `../05-performance/CPU_BUDGET.md`
 - `../10-decisions/ADR-0013.md`
+
+
+## 10. Compact appliance topology: 2 sockets x 14 physical cores
+
+The owner-confirmed compact profile is 28 physical cores total: 14 physical cores on socket 0 and
+14 on socket 1. Treat sockets as NUMA placement domains only after confirming the BIOS/OS NUMA view;
+SNC/NPS modes can expose a different number of NUMA nodes. Do not infer NUMA node IDs from socket IDs.
+
+At boot, discover and persist CPU-to-core/socket/NUMA/SMT mapping; memory capacity, channels, speed
+and DIMM population per node; NIC PCI BDF, PCIe generation/width, root complex, NUMA node and
+port-to-queue mapping; and local/remote memory bandwidth and latency.
+
+For the compact profile, 28 is the physical-core budget. Candidate 2 housekeeping + 3 control/service
++ up to 23 dataplane workers is only a planning ceiling. Allocate workers per NUMA node in proportion
+to usable local queues and measured memory bandwidth. Keep RX/TX queues, worker cores, packet
+buffers, session shards and hot FIB/policy data local to the NIC's NUMA node. Do not pin all NIC IRQs
+to socket 0 by convention. If NIC ports attach to one socket, second-socket workers may cause remote
+DMA/cache/memory traffic; measure it rather than assuming balanced 14/14 throughput.
+
+The existing 2 x 24-core/48-core example above is a generic historical layout, not the compact
+appliance map. The 56-core reference CPU budget is separate. See CPU_BUDGET.md and
+EXTREME_CPU_OPTIMIZATION.md for the compact profile and remaining hardware inputs.
