@@ -48,11 +48,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Apply Rust formatting before build
         run: cargo fmt --all
+      - name: Verify committed Rust formatting
+        run: cargo fmt --all -- --check
       - name: Unit and schema tests
-        run: cargo test --workspace --all-targets
+        run: cargo test --locked --workspace --all-targets
       - name: Run read-only host discovery on CI runner
         run: |
-          cargo run -p vrouter-hwprobe -- --phase host \
+          cargo run --locked -p vrouter-hwprobe -- --phase host \
             --schema docs/01-architecture/hwcaps-v1.schema.json \
             --output "$RUNNER_TEMP/hwcaps-host.json"
           python - <<'PY'
@@ -74,7 +76,7 @@ jobs:
           if-no-files-found: error
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Commit rustfmt output and Cargo lockfile
         if: github.event_name == 'push' && github.ref != 'refs/heads/main'
         run: |
