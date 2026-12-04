@@ -1,0 +1,32 @@
+schema_version: 1
+status: engineering_baseline_qualification_pending
+decision_date: "2026-12-04"
+vpp:
+  project: FDio/vpp
+  release: "26.10"
+  tag: "v26.10"
+  tag_object: "ecd2ef8dbe91d867e847ccc164baac5dd876a919"
+  source_commit: "4acb320269bc4f3533e35c80afedac38853b2f60"
+  tag_signature_verified: false
+dpdk:
+  release: "26.07.0"
+  version_in_vpp_build_recipe: "26.07"
+  archive: "https://fast.dpdk.org/rel/dpdk-26.07.tar.xz"
+  sha256: "7141a8b5bad9d7d965483ac0d75317ac0c21dcee1d13d373693c655f9e3fabe6"
+rdma_core:
+  version: "64.0"
+qualification:
+  production_qualified: false
+  nic_skus_certified: []
+  requirements:
+    - build_vpp_from_pinned_source
+    - build_out_of_tree_plugin_against_same_vpp_sdk
+    - validate_iova_iommu_vfio
+    - runtime_api_integration
+    - nic_q_001_to_014_hardware_evidence
+    - per_sku_firmware_driver_optics_pcie_numa_tuple
+upgrade_policy:
+  independent_dpdk_override_allowed: false
+  require_full_image_rollback: true
+  monthly_cve_review: true
+  new_vpp_minor_requires_requalification: true
