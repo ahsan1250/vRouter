@@ -226,6 +226,28 @@ mod tests {
     }
 
     #[test]
+    fn concurrent_matrix_updates_cannot_roll_back_generation() {
+        let dir = tempdir().unwrap();
+        let state = dir.path().join("matrix-state.json");
+        let old = MatrixMetadata {
+            id: "matrix".to_owned(), version: "5".to_owned(), generation: 5,
+            sha256: "5".repeat(64), key_id: "key".to_owned(), signature_valid: true
+        };
+        let new = MatrixMetadata {
+            id: "matrix".to_owned(), version: "6".to_owned(), generation: 6,
+            sha256: "6".repeat(64), key_id: "key".to_owned(), signature_valid: true
+        };
+        let state_a = state.clone();
+        let old_thread = std::thread::spawn(move || check_and_persist_generation(&old, &state_a));
+        let state_b = state.clone();
+        let new_thread = std::thread::spawn(move || check_and_persist_generation(&new, &state_b));
+        let _ = old_thread.join().unwrap();
+        let _ = new_thread.join().unwrap();
+        let saved: Value = serde_json::from_slice(&fs::read(state).unwrap()).unwrap();
+        assert_eq!(saved["generation"], 6);
+    }
+
+    #[test]
     fn rejects_duplicate_exact_pci_identities_in_signed_payload() {
         let dir = tempdir().unwrap();
         let key_dir = dir.path().join("keys");
