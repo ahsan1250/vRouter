@@ -664,3 +664,18 @@ until Q-35 and ADR-0024 are accepted.
 | Recommended decision | Publish a per-port PCIe/NUMA map and validate PCIe payload bandwidth, DMA locality, RSS queues and per-socket memory bandwidth before finalizing worker affinity. |
 | If unresolved | A 28-core CPU allocation may look balanced while NIC I/O is bottlenecked on one socket or PCIe link. |
 | References | HARDWARE_ABSTRACTION.md; NUMA_DESIGN.md; CPU_BUDGET.md |
+
+
+### Q-39 — Cross-domain policy conflict and precedence
+
+| Field | Entry |
+|---|---|
+| Decision class | OWNER DECISION |
+| Gate status | BLOCKING — G3/G4 |
+| Owner | Product/Architecture/Security/QoS |
+| Status | OPEN — candidate precedence model documented |
+| Question | What is the authoritative precedence between global, interface, VRF, subscriber, ASN-derived class, DSCP/PCP and security policies, and may ASN classification override a subscriber class or only act as a fallback/match condition? |
+| Technical finding | QoS, Filter-Id, ASN classification, ACL and proposed stateful firewall now have a shared candidate precedence document. The precedence is not yet owner-approved. |
+| Recommended decision | Review POLICY_PRECEDENCE.md, approve or revise its safety invariants and classification order, then align product requirements, API/protobuf contracts and test cases. |
+| If unresolved | Different subsystems may resolve conflicting policies differently, causing inconsistent QoS or unintended security outcomes. |
+| References | ../02-subsystems/POLICY_PRECEDENCE.md; ../02-subsystems/QOS.md; ../02-subsystems/ACL_SECURITY.md; ../02-subsystems/ASN_BASED_TRAFFIC_CLASSIFICATION.md |
