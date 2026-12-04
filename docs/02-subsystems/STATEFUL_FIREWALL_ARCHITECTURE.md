@@ -72,5 +72,5 @@ No option is selected. ADR-0024 is Proposed until owner approval.
 ## 9. Related
 
 - `ACL_SECURITY.md`, `../06-security/SECURITY_ARCHITECTURE.md`, `../06-security/THREAT_MODEL.md`
-- `QOS.md`, `HQOS.md`, `RADIUS_FILTER_ID_POLICY_MODEL.md`, `ASN_BASED_TRAFFIC_CLASSIFICATION.md`
+- `QOS.md`, `HQOS.md`, `RADIUS_FILTER_ID_POLICY_MODEL.md`, `ASN_BASED_TRAFFIC_CLASSIFICATION.md`, `POLICY_PRECEDENCE.md`
 - `../05-performance/CPU_BUDGET.md`, `../05-performance/BENCHMARK_PLAN.md`
