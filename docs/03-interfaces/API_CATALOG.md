@@ -96,6 +96,7 @@ operation with audit and rate limiting, not an unauthenticated REST write.
 
 | API ID | RPC | Producer | Consumer | Auth |
 |---|---|---|---|---|
+| api.internal.system.getHardware | SystemService.GetHardware | vrouter-hwprobe | vrouter-api / CLI | UDS peer |
 | api.internal.config.validate | ConfigService.Validate | Config | managers | UDS peer |
 | api.internal.config.commit | ConfigService.Commit | Config | managers | UDS peer |
 | api.internal.dp.stage | DataplaneService.Stage | managers | dp-agent | UDS peer |
