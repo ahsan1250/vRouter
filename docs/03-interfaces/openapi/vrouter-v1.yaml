@@ -1446,28 +1446,51 @@ components:
     HardwareCapabilities:
       type: object
       properties:
-        platform: {type: string}
+        schema_version: {type: string, example: "vrouter.hwcaps/v1"}
+        probe_version: {type: string}
+        generated_at: {type: string, format: date-time}
+        inventory_generation: {type: integer, format: int64, minimum: 0}
+        platform: {type: object, additionalProperties: true}
         cpu: {type: object, additionalProperties: true}
         memory: {type: object, additionalProperties: true}
         nics:
           type: array
-          description: Legacy human-readable adapter strings; use nic_capabilities for structured support data.
+          description: Legacy human-readable adapter strings; nic_capabilities is authoritative.
           items: {type: string}
         nic_capabilities:
           type: array
-          description: Authoritative structured per-adapter capability and qualification records.
+          description: Exact per-adapter identity and qualification state with per-port observations.
           items: {$ref: "#/components/schemas/NicCapability"}
+        support_matrix:
+          type: object
+          properties:
+            id: {type: string}
+            version: {type: string}
+            sha256: {type: string, pattern: "^[a-fA-F0-9]{64}$"}
         support_status:
           type: string
           enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
+        support_reasons:
+          type: array
+          items: {type: string}
+        discovery_errors:
+          type: array
+          items: {type: string}
     NicCapability:
       type: object
       required: [vendor, model, pci_bdf, port_count, supported_port_speeds_gbps, dpdk_pmd, binding_mode, support_status]
       properties:
         vendor: {type: string, enum: [Intel, NVIDIA]}
         model: {type: string}
-        pci_bdf: {type: string}
-        pci_device_id: {type: string}
+        marketing_name: {type: string}
+        product_sku: {type: string}
+        pci_bdf: {type: string, pattern: "^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\\.[0-7]$"}
+        pci_vendor_id: {type: string, pattern: "^[0-9a-fA-F]{4}$"}
+        pci_device_id: {type: string, pattern: "^[0-9a-fA-F]{4}$"}
+        pci_subsystem_vendor_id: {type: string, pattern: "^[0-9a-fA-F]{4}$"}
+        pci_subsystem_device_id: {type: string, pattern: "^[0-9a-fA-F]{4}$"}
+        function_type: {type: string, enum: [physical_function, virtual_function, subfunction, representor, unknown]}
+        parent_pci_bdf: {type: string}
         port_count: {type: integer, minimum: 1}
         supported_port_speeds_gbps:
           type: array
@@ -1475,24 +1498,84 @@ components:
           items: {type: integer, enum: [10, 25, 40, 50, 100, 200, 400]}
         negotiated_port_speeds_gbps:
           type: array
+          description: Legacy adapter-level observed speeds; use ports for unambiguous per-port state.
           items: {type: integer, enum: [1, 10, 25, 40, 50, 100, 200, 400]}
-        pcie_generation: {type: integer, minimum: 1}
-        pcie_lanes: {type: integer, minimum: 1}
+        pcie_generation: {type: integer, minimum: 1, description: Legacy negotiated PCIe generation field.}
+        pcie_lanes: {type: integer, minimum: 1, description: Legacy negotiated PCIe lane count.}
+        pcie_max_generation: {type: integer, minimum: 1}
+        pcie_max_lanes: {type: integer, minimum: 1}
+        pcie_negotiated_generation: {type: integer, minimum: 1}
+        pcie_negotiated_lanes: {type: integer, minimum: 1}
+        pcie_root_complex: {type: string}
         numa_node: {type: integer, minimum: 0}
         kernel_driver: {type: string}
         driver_version: {type: string}
+        rdma_driver: {type: string}
+        rdma_driver_version: {type: string}
+        rdma_core_version: {type: string}
         dpdk_pmd: {type: string, enum: [ixgbe, i40e, ice, mlx5]}
         dpdk_version: {type: string}
+        dpdk_commit: {type: string}
         vpp_version: {type: string}
-        binding_mode: {type: string, enum: [vfio-pci, uio, mlx5-bifurcated]}
+        vpp_commit: {type: string}
+        binding_mode: {type: string, enum: [vfio-pci, uio, mlx5-bifurcated, kernel-netdev, unknown]}
         firmware_version: {type: string}
-        rx_queues: {type: integer, minimum: 0}
-        tx_queues: {type: integer, minimum: 0}
-        offloads: {type: array, items: {type: string}}
+        nvm_version: {type: string}
+        ddp_package_type: {type: string}
+        ddp_package_version: {type: string}
+        ddp_sha256: {type: string, pattern: "^[a-fA-F0-9]{64}$"}
+        rx_queues: {type: integer, minimum: 0, description: Legacy configured queue count.}
+        tx_queues: {type: integer, minimum: 0, description: Legacy configured queue count.}
+        max_rx_queues: {type: integer, minimum: 0}
+        max_tx_queues: {type: integer, minimum: 0}
+        rss_hash_types: {type: array, items: {type: string}}
+        offloads: {type: array, items: {type: string}, description: Legacy supported offload names.}
+        enabled_offloads: {type: array, items: {type: string}}
+        ports:
+          type: array
+          items: {$ref: "#/components/schemas/NicPortCapability"}
         support_status:
           type: string
           enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
+        support_reasons:
+          type: array
+          items: {type: string}
+        support_matrix_id: {type: string}
+        support_matrix_version: {type: string}
+        support_matrix_sha256: {type: string, pattern: "^[a-fA-F0-9]{64}$"}
         qualification_record: {type: string}
+        observed_at: {type: string, format: date-time}
+        observation_sources: {type: array, items: {type: string}}
+    NicPortCapability:
+      type: object
+      required: [port_index, support_status]
+      properties:
+        port_index: {type: integer, minimum: 0}
+        linux_netdev: {type: string}
+        vpp_interface: {type: string}
+        link_up: {type: boolean}
+        current_speed_gbps: {type: integer, minimum: 0}
+        supported_speeds_gbps:
+          type: array
+          uniqueItems: true
+          items: {type: integer, enum: [1, 10, 25, 40, 50, 100, 200, 400]}
+        media_type: {type: string}
+        transceiver_part_number: {type: string}
+        supported_fec_modes: {type: array, items: {type: string}}
+        current_fec_mode: {type: string}
+        autoneg: {type: boolean}
+        mtu_max: {type: integer, minimum: 0}
+        rx_queues: {type: integer, minimum: 0}
+        tx_queues: {type: integer, minimum: 0}
+        max_rx_queues: {type: integer, minimum: 0}
+        max_tx_queues: {type: integer, minimum: 0}
+        rss_hash_types: {type: array, items: {type: string}}
+        supported_offloads: {type: array, items: {type: string}}
+        enabled_offloads: {type: array, items: {type: string}}
+        support_status:
+          type: string
+          enum: [supported, supported_with_limits, candidate, unvalidated, unsupported]
+        support_reasons: {type: array, items: {type: string}}
     ValidationResult:
       type: object
       properties:
