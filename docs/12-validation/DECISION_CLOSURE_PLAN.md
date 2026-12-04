@@ -82,7 +82,7 @@ legal, regulatory, product and operational decisions remain with their named own
 | Q-37 | Engineering baseline: UP ingress policing/remarking; DOWN egress shaping/HQoS. Ingress shaping/queueing excluded from v1 unless separately approved | QoS owner ratifies; UP/DOWN directional tests |
 | Q-38 | Owner/platform input: NIC/PCIe-to-socket topology cannot be inferred from core count | Exact server/NIC SKU, slot/riser, PCIe link width and NUMA map |
 | Q-39 | Engineering baseline: POLICY_PRECEDENCE.md is the candidate order; explicit security deny and mandatory safety checks cannot be overridden; subscriber profile wins over ASN fallback; unknown ASN maps to unknown/default class | Product/Architecture/Security/QoS ratify precedence and policy truth tables |
-| Q-40 | Project-owner approved v1 named RADIUS group model: one auth + one accounting endpoint, IP literals only, attachment-scoped 802.1Q/QinQ, session pinning, global Filter-ID, auth-endpoint-only CoA trust | OpenAPI/protobuf contract CI must pass before implementation; runtime acceptance remains G3 |
+| Q-40 | Project-owner approved v1 named RADIUS group model: one auth + one accounting endpoint, IP literals only, attachment-scoped 802.1Q/QinQ, session pinning, global Filter-ID, auth-endpoint-only CoA trust | OpenAPI 3.1 validation, all-14-file protoc compile, Buf lint and Buf/oasdiff breaking checks passed in CI run 47243792336 on 2026-12-04; runtime acceptance remains G3 |
 
 ## 4. Explicit compact-profile constraints
 
