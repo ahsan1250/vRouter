@@ -40,9 +40,16 @@ jobs:
   rust:
     name: fmt, clippy, test, deny, crate graph
     runs-on: ubuntu-latest
+    env:
+      GIT_CONFIG_GLOBAL: /home/runner/.gitconfig
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
 
       - name: Install pinned Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
