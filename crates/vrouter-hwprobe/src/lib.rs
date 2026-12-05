@@ -13,8 +13,11 @@ pub mod netlink;
 pub mod runtime;
 pub mod snapshot;
 
-pub use collectors::{collect_devlink, collect_ethtool, CollectorFacts};
-pub use command::{CommandError, CommandOutput, CommandRunner, SystemCommandRunner};
+pub use collectors::{collect_devlink, collect_ethtool, valid_ifname, CollectorFacts};
+pub use command::{
+    CommandError, CommandOutput, CommandRunner, SystemCommandRunner, DEFAULT_DEVLINK_PATH,
+    DEFAULT_ETHTOOL_PATH,
+};
 pub use discovery::{HostInventory, NicInventory, Probe, ProbeError};
 pub use fs::{FsProvider, RealFs, RootedFs};
 pub use matrix::{

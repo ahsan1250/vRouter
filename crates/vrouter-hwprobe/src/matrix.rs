@@ -155,7 +155,7 @@ pub struct MatrixDevice {
 pub struct MatrixLoadOptions<'a> {
     /// Verification time.
     pub now: OffsetDateTime,
-    /// Optional atomic sequence-state file.
+    /// Optional atomic sequence/digest state file.
     pub state_path: Option<&'a Path>,
 }
 
@@ -261,6 +261,18 @@ pub enum MatrixError {
         /// Persisted last-accepted sequence.
         last_accepted: u64,
     },
+    /// The matrix sequence was reused with different signed bytes.
+    #[error(
+        "support matrix sequence {sequence} was already accepted with digest {expected_sha256}, not {actual_sha256}"
+    )]
+    SequenceConflict {
+        /// Matrix sequence.
+        sequence: u64,
+        /// Persisted digest.
+        expected_sha256: String,
+        /// New matrix digest.
+        actual_sha256: String,
+    },
     /// Two rows carry the same exact PCI identity.
     #[error("duplicate PCI identity in support matrix: {identity}")]
     DuplicateIdentity {
@@ -280,6 +292,7 @@ impl MatrixError {
             Self::InvalidTimestamp(_) => error_codes::VR_HW_1106,
             Self::Expired { .. } => error_codes::VR_HW_1110,
             Self::Replay { .. } => error_codes::VR_HW_1111,
+            Self::SequenceConflict { .. } => error_codes::VR_HW_1114,
             Self::DuplicateIdentity { .. } => error_codes::VR_HW_1112,
             Self::State(_) => error_codes::VR_HW_1113,
             Self::Yaml(_)
@@ -324,7 +337,7 @@ pub fn load_signed_matrix_at(
     )
 }
 
-/// Verifies a matrix, rejects expiry/replay/duplicates and persists the sequence.
+/// Verifies a matrix, rejects expiry/replay/digest conflicts/duplicates and persists its state.
 pub fn load_signed_matrix_with_options(
     matrix_bytes: &[u8],
     signature_hex: &str,
@@ -352,19 +365,29 @@ pub fn load_signed_matrix_with_options(
         .map_err(|_| MatrixError::InvalidSignature)?;
     reject_duplicate_identities(&matrix)?;
     reject_expired(&matrix, options.now)?;
+    let sha256 = hex::encode(Sha256::digest(matrix_bytes));
     if let Some(path) = options.state_path {
-        let last_accepted = read_last_sequence(path)?;
-        if let Some(last_accepted) = last_accepted {
-            if matrix.sequence < last_accepted {
+        if let Some(last_accepted) = read_last_state(path)? {
+            if matrix.sequence < last_accepted.sequence {
                 return Err(MatrixError::Replay {
                     sequence: matrix.sequence,
-                    last_accepted,
+                    last_accepted: last_accepted.sequence,
                 });
             }
+            if matrix.sequence == last_accepted.sequence {
+                if let Some(expected_sha256) = last_accepted.sha256 {
+                    if expected_sha256 != sha256 {
+                        return Err(MatrixError::SequenceConflict {
+                            sequence: matrix.sequence,
+                            expected_sha256,
+                            actual_sha256: sha256,
+                        });
+                    }
+                }
+            }
         }
-        persist_sequence(path, matrix.sequence)?;
+        persist_sequence(path, matrix.sequence, &sha256)?;
     }
-    let sha256 = hex::encode(Sha256::digest(matrix_bytes));
     Ok(SignedMatrix {
         matrix,
         sha256,
@@ -411,19 +434,46 @@ fn reject_duplicate_identities(matrix: &SupportMatrixFile) -> Result<(), MatrixE
     Ok(())
 }
 
-fn read_last_sequence(path: &Path) -> Result<Option<u64>, MatrixError> {
-    match std::fs::read_to_string(path) {
-        Ok(text) => text
-            .trim()
-            .parse::<u64>()
-            .map(Some)
-            .map_err(|error| MatrixError::State(format!("{}: {error}", path.display()))),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(MatrixError::State(format!("{}: {error}", path.display()))),
-    }
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PersistedState {
+    sequence: u64,
+    sha256: Option<String>,
 }
 
-fn persist_sequence(path: &Path, sequence: u64) -> Result<(), MatrixError> {
+fn read_last_state(path: &Path) -> Result<Option<PersistedState>, MatrixError> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(MatrixError::State(format!("{}: {error}", path.display()))),
+    };
+    let mut fields = text.split_whitespace();
+    let sequence = fields
+        .next()
+        .ok_or_else(|| MatrixError::State(format!("{}: empty state file", path.display())))?
+        .parse::<u64>()
+        .map_err(|error| MatrixError::State(format!("{}: {error}", path.display())))?;
+    let sha256 = match fields.next() {
+        Some(value) => {
+            if value.len() != 64 || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+                return Err(MatrixError::State(format!(
+                    "{}: invalid matrix digest",
+                    path.display()
+                )));
+            }
+            Some(value.to_ascii_lowercase())
+        }
+        None => None,
+    };
+    if fields.next().is_some() {
+        return Err(MatrixError::State(format!(
+            "{}: unexpected state fields",
+            path.display()
+        )));
+    }
+    Ok(Some(PersistedState { sequence, sha256 }))
+}
+
+fn persist_sequence(path: &Path, sequence: u64, sha256: &str) -> Result<(), MatrixError> {
     let parent = path
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
@@ -432,7 +482,7 @@ fn persist_sequence(path: &Path, sequence: u64) -> Result<(), MatrixError> {
         .map_err(|error| MatrixError::State(format!("{}: {error}", parent.display())))?;
     let mut temp = NamedTempFile::new_in(parent)
         .map_err(|error| MatrixError::State(format!("{}: {error}", parent.display())))?;
-    writeln!(temp, "{sequence}")
+    writeln!(temp, "{sequence} {sha256}")
         .map_err(|error| MatrixError::State(format!("{}: {error}", path.display())))?;
     temp.as_file()
         .sync_all()

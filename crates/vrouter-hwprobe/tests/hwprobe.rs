@@ -185,6 +185,12 @@ fn snapshot_is_published_atomically_and_revalidated() {
 #[test]
 fn matrix_error_codes_are_registered() {
     assert_eq!(MatrixError::MissingKeyId.code().as_str(), "VR-HW-1106");
+    let conflict = MatrixError::SequenceConflict {
+        sequence: 1,
+        expected_sha256: "a".repeat(64),
+        actual_sha256: "b".repeat(64),
+    };
+    assert_eq!(conflict.code().as_str(), "VR-HW-1114");
 }
 
 #[test]
@@ -236,7 +242,10 @@ fn replayed_matrix_sequence_is_rejected_and_state_is_persisted() {
         },
     )
     .expect("first matrix");
-    assert_eq!(std::fs::read_to_string(&state).expect("state").trim(), "1");
+    let persisted = std::fs::read_to_string(&state).expect("state");
+    let (sequence, digest) = persisted.trim().split_once(' ').expect("sequence digest");
+    assert_eq!(sequence, "1");
+    assert_eq!(digest.len(), 64);
 
     let replayed = MATRIX.replace("sequence: 1", "sequence: 0");
     let (bytes, signature, trust) = signed_matrix(&replayed);
@@ -251,7 +260,69 @@ fn replayed_matrix_sequence_is_rejected_and_state_is_persisted() {
     )
     .expect_err("older sequence must be rejected");
     assert_eq!(error.code().as_str(), "VR-HW-1111");
-    assert_eq!(std::fs::read_to_string(&state).expect("state").trim(), "1");
+    assert_eq!(std::fs::read_to_string(&state).expect("state"), persisted);
+}
+
+#[test]
+fn reused_sequence_with_different_digest_is_rejected() {
+    let tree = FixtureTree::new();
+    let state = tree.root().join("state/matrix-sequence");
+    let now = vrouter_common::time::parse_rfc3339("2026-12-05T00:00:00Z").expect("time");
+    let (bytes, signature, trust) = signed_matrix(MATRIX);
+    load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: Some(&state),
+        },
+    )
+    .expect("first matrix");
+    let persisted = std::fs::read_to_string(&state).expect("state");
+
+    let changed = MATRIX.replace(
+        "product_name: Intel Ethernet Network Adapter E810-CQDA2",
+        "product_name: Intel Ethernet Network Adapter E810-CQDA2 (changed)",
+    );
+    let (bytes, signature, trust) = signed_matrix(&changed);
+    let error = load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: Some(&state),
+        },
+    )
+    .expect_err("same sequence with a different digest must be rejected");
+    assert_eq!(error.code().as_str(), "VR-HW-1114");
+    assert_eq!(std::fs::read_to_string(&state).expect("state"), persisted);
+}
+
+#[test]
+fn legacy_sequence_only_state_is_accepted_and_upgraded() {
+    let tree = FixtureTree::new();
+    let state = tree.root().join("state/matrix-sequence");
+    tree.write("/state/matrix-sequence", "1\n");
+    let now = vrouter_common::time::parse_rfc3339("2026-12-05T00:00:00Z").expect("time");
+    let (bytes, signature, trust) = signed_matrix(MATRIX);
+    load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: Some(&state),
+        },
+    )
+    .expect("legacy sequence state");
+    let persisted = std::fs::read_to_string(&state).expect("state");
+    assert!(persisted.trim().starts_with("1 "));
+    assert_eq!(
+        persisted.trim().split_once(' ').expect("digest").1.len(),
+        64
+    );
 }
 
 #[test]

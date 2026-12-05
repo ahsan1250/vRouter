@@ -74,7 +74,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 - Current check (2026-12-05): 0 broken relative links, 0 duplicate document IDs.
 - Contract CI (`.github/workflows/contracts.yml`) compiles all 14 protobuf files and validates the OpenAPI revision with Buf lint/breaking and oasdiff; run status is reported by CI.
 - Rust P0 CI (`.github/workflows/rust.yml`) runs pinned-toolchain fmt, clippy, workspace tests, the crate-graph check and cargo-deny.
-- Current check (2026-12-05): 86 error codes registered and referenced.
+- Current check (2026-12-05): 87 error codes registered and referenced.
 - Current check (2026-12-05): 85/85 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40. The 2026-12-05 owner decisions record Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24; Q-30 is reclassified to G7 and remains OPEN. Q-11 and Q-12 are resolved by accepted ADRs; Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved. Q-08 is approved only as a candidate manifest; exact SKU qualification remains open.
 
@@ -163,8 +163,8 @@ The P0 skeleton is in `crates/` with 19 workspace members and no VPP binary link
 - `vrouter-config`: candidate/running/startup model, commit and rollback state machine, generation
   checks and storage trait.
 - `vrouter-hwprobe`: phase-A sysfs/procfs plus opt-in rtnetlink discovery, optional read-only
-  ethtool/devlink identity collectors, signed support-matrix verification with expiry/replay and
-  duplicate-identity checks, exact PCI identity matching, schema validation, atomic snapshot
+  ethtool/devlink identity collectors, signed support-matrix verification with expiry/replay/digest
+  and duplicate-identity checks, exact PCI identity matching, schema validation, atomic snapshot
   publication, a `probe` CLI with documented exit codes, and fail-closed BDF admission. Phase-B
   VPP/DPDK joins are a trait boundary only.
 - Control-plane module stubs: routing, BGP, OSPF, IS-IS, BFD, subscriber, PPPoE, IPoE, RADIUS,

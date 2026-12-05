@@ -1,6 +1,6 @@
 # Hardware Probe Lab Runbook
 
-> Document ID: VROUTER-IM-008 | Version: 0.1.0 | Status: Draft for review
+> Document ID: VROUTER-IM-008 | Version: 0.1.1 | Status: Draft for review
 > Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Purpose
@@ -18,8 +18,10 @@ Do not run `dpdk-devbind.py`, `ethtool -K`, `ethtool -s`, `devlink reload` or an
 as part of this runbook.
 
 `ethtool -i` and `devlink dev info` are optional supplemental identity collectors. They run through
-an argument array and never through `sh -c`. A missing command is recorded as a reason and does not
-abort the probe.
+an argument array and never through `sh -c`, use absolute binary paths (`/usr/sbin/ethtool` and
+`/usr/sbin/devlink` by default), clear the environment and set `LC_ALL=C`. Override the paths with
+`--ethtool-path` and `--devlink-path`. A missing command is recorded as a reason and does not abort
+the probe.
 
 ## 3. Prerequisites
 
@@ -30,7 +32,10 @@ abort the probe.
 - A signed support matrix, its hex Ed25519 signature and a trust-key directory. The production
   matrix is a separately signed release artifact; the repository candidate YAML is not trusted.
 - A writable sequence-state path. The default is `/var/lib/vrouter/hwprobe/matrix-sequence`; use
-  `--state-file` for a lab-specific path.
+  `--state-file` for a lab-specific path. The file stores the last accepted sequence and matrix
+  SHA-256; a sequence-only file from an older probe is read and upgraded.
+- Clock limitation: the probe uses the host wall clock, so verify NTP/chrony before capture; clock
+  skew can make a valid matrix appear expired.
 
 ## 4. Build
 
@@ -75,8 +80,8 @@ sudo ./target/release/vrouter-hwprobe probe \
 
 The matrix and signature must cover the exact YAML bytes. Trust-key files contain a hex-encoded
 32-byte Ed25519 public key; the file stem is the key ID. A matrix is rejected if it is expired,
-replayed below the persisted sequence, duplicated by complete PCI identity, or if the sequence
-state cannot be read or written.
+replayed below the persisted sequence, reuses a sequence with a different digest, is duplicated by
+complete PCI identity, or if the sequence state cannot be read or written.
 
 ### 5.3 Optional rtnetlink enrichment
 
@@ -89,7 +94,7 @@ read-only and never changes link state.
 |---:|---|
 | 0 | Probe completed; inspect `admission.held` and reasons in the output |
 | 2 | Usage error, including `--matrix` without `--signature` |
-| 3 | Matrix invalid, expired, replayed, duplicate identity or sequence-state failure |
+| 3 | Matrix invalid, expired, replayed, digest conflict, duplicate identity or sequence-state failure |
 | 4 | Inventory or output failure |
 
 Exit code 0 does **not** mean a NIC is supported. Admission can still be held.

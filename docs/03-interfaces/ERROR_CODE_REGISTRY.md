@@ -1,6 +1,6 @@
 # Error Code Registry
 
-> Document ID: VROUTER-IF-008 | Version: 0.2.0 | Status: Draft for review; hwprobe hardening codes added
+> Document ID: VROUTER-IF-008 | Version: 0.2.1 | Status: Draft for review; hwprobe hardening codes added
 > Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Format
@@ -142,6 +142,7 @@ Every error has an HTTP status, a gRPC status, a retryable flag, and a user-faci
 | VR-HW-1111 | Hardware support matrix sequence is replayed or rolled back | 409 | ABORTED | No |
 | VR-HW-1112 | Hardware support matrix contains duplicate PCI identity rows | 500 | FAILED_PRECONDITION | No |
 | VR-HW-1113 | Hardware support matrix sequence state is unavailable | 503 | UNAVAILABLE | Yes |
+| VR-HW-1114 | Hardware support matrix sequence was reused with a different digest | 409 | ABORTED | No |
 | VR-HW-1201 | Cross-NUMA port placement | 200 | OK | N/A (warning) |
 | VR-HW-1202 | PCIe link negotiated below qualified minimum | 200 | OK | N/A (warning or row-specific refusal) |
 | VR-HW-1203 | NIC NUMA locality is unknown | 200 | OK | N/A (warning or row-specific refusal) |

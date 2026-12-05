@@ -19,7 +19,7 @@ skeleton only; no P1+ implementation, forwarding path, VPP build or physical NIC
 | Protobuf syntax | `protoc` compile with imports and descriptor set | PASS — all 14 files compiled |
 | Protobuf lint | Buf 1.50.0 `MINIMAL` | PASS — flat directory convention explicitly excepted |
 | Protobuf compatibility | Buf `FILE` breaking checks vs pre-expansion baseline and immediate change base | PASS — no breaking changes |
-| Document IDs / error codes / relative links | Full documentation check (2026-12-05) | PASS — 0 duplicate document IDs, 86/86 error codes registered and referenced, 0 broken links |
+| Document IDs / error codes / relative links | Full documentation check (2026-12-05) | PASS — 0 duplicate document IDs, 87/87 error codes registered and referenced, 0 broken links |
 | Requirement traceability | Traceability matrix review (2026-12-05) | PASS — 85/85 requirements traced at document level; supplemental rows remain draft |
 | Open-question audit | Current decision register | Q-01..Q-40; Q-40 owner-approved, Q-08 vendor/speed envelope confirmed, exact NIC qualification remains open |
 | Directory coverage | Prior full documentation audit | Prior result: 12/12 planned sections present; not fully rerun after current updates |
@@ -333,23 +333,26 @@ trusted for attach decisions.
 
 ## 5.12 P0 hwprobe hardening validation (2026-12-05)
 
-Added matrix sequence and expiry enforcement, replay-state persistence, duplicate PCI identity
-rejection, optional ethtool/devlink identity collectors, the `vrouter-hwprobe probe` CLI and the
-HWPROBE_LAB_RUNBOOK. The snapshot schema now carries the fail-closed `admission` decision. New
+Added matrix sequence, expiry and digest-bound replay enforcement, backward-compatible sequence
+state, duplicate PCI identity rejection, interface-name validation, absolute command paths with a
+clean `LC_ALL=C` environment, optional ethtool/devlink identity collectors, the
+`vrouter-hwprobe probe` CLI and the HWPROBE_LAB_RUNBOOK. The snapshot schema now carries the
+fail-closed `admission` decision. New
 hardware codes are registered: `VR-HW-1110` (expired), `VR-HW-1111` (replay), `VR-HW-1112`
-(duplicate identity) and `VR-HW-1113` (sequence-state failure).
+(duplicate identity), `VR-HW-1113` (sequence-state failure) and `VR-HW-1114`
+(reused sequence with a different digest).
 
 | Validation | Command | Result |
 |---|---|---|
 | Formatting | `cargo fmt --all -- --check` | PASS |
 | Clippy | `cargo clippy --workspace --all-targets -- -D warnings` | PASS |
-| Workspace tests | `cargo test --workspace` | PASS — 68 tests, 0 failed |
-| hwprobe negative tests | `cargo test -p vrouter-hwprobe` | PASS — expired, replay, duplicate, state failure, missing matrix, missing command and CLI exit codes |
+| Workspace tests | `cargo test --workspace` | PASS — 74 tests, 0 failed |
+| hwprobe negative tests | `cargo test -p vrouter-hwprobe` | PASS — expired, replay, digest conflict, legacy state, duplicate, state failure, invalid ifname, command path/env isolation, missing matrix, missing command and CLI exit codes |
 | Support matrix schema | `cargo test -p vrouter-hwprobe candidate_matrix_matches_support_matrix_schema` | PASS — candidate YAML matches `support-matrix-v1.schema.json` |
 | Snapshot schema/fixture | `cargo test -p vrouter-hwprobe` | PASS — admission field required and fixture valid |
 | Crate dependency graph | `python3 scripts/check_crate_graph.py` | PASS — 19 crates, no cycles |
 | Licenses and advisories | `cargo deny check` | PASS — advisories, bans, licenses, sources |
-| Links / IDs / error codes | full Markdown scan | PASS — 0 broken links, 0 duplicate IDs, 86/86 error codes defined and referenced |
+| Links / IDs / error codes | full Markdown scan | PASS — 0 broken links, 0 duplicate IDs, 87/87 error codes defined and referenced |
 
 The probe remains read-only. No VPP/DPDK binary linkage, `vrouter-hwcap` plugin, pre/post BDF join,
 systemd preflight ordering or packet forwarding was added. The lab runbook output is evidence input

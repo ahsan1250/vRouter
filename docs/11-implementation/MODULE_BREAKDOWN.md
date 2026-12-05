@@ -26,7 +26,7 @@ LOC values are rough planning estimates, not commitments. Owners are roles, not 
 | `vrouter-log` | Ring drain, normalize, broker abstraction, ClickHouse, chain | common | 10,000 | Compliance |
 | `vrouter-api` | REST/OpenAPI, gRPC, WebSocket, OIDC, RBAC | all | 12,000 | Management |
 | `vrouter-cli` | Parser, registry, modes, renderer | api | 8,000 | Management |
-| `vrouter-hwprobe` | Rust read-only CPU/NUMA/PCI/NIC discovery, optional ethtool/devlink identity collectors, exact support-matrix matching with expiry/replay protection, versioned hwcaps snapshots and `probe` CLI | common; phase-B VPP API trait boundary | 3,000 | Platform |
+| `vrouter-hwprobe` | Rust read-only CPU/NUMA/PCI/NIC discovery, optional ethtool/devlink identity collectors, exact support-matrix matching with expiry/replay/digest protection, versioned hwcaps snapshots and `probe` CLI | common; phase-B VPP API trait boundary | 3,000 | Platform |
 
 ### Hardware capability plugin (C; VPP process, not packet path)
 
@@ -87,7 +87,7 @@ stubs that establish the dependency graph.
 | `vrouter-proto` | Implemented | `build.rs` compiles 14 canonical protobuf files; generated-type tests |
 | `vrouter-dp` | Implemented boundary | `DataplaneClient` dry-run/stage/apply/abort and in-memory fake |
 | `vrouter-config` | Implemented boundary | Commit/rollback, generation, compensation and storage trait; 8 integration tests |
-| `vrouter-hwprobe` | Phase A implemented | Sysfs/procfs plus opt-in rtnetlink inventory, optional ethtool/devlink collectors, signed matrix with sequence/expiry/replay and duplicate-identity checks, atomic sequence state, schema validation, atomic snapshot, `probe` CLI and fail-closed admission; 34 tests |
+| `vrouter-hwprobe` | Phase A implemented | Sysfs/procfs plus opt-in rtnetlink inventory, optional ethtool/devlink collectors, signed matrix with sequence/expiry/replay/digest and duplicate-identity checks, atomic sequence state, schema validation, atomic snapshot, `probe` CLI and fail-closed admission; 40 tests |
 | Routing, BGP, OSPF, IS-IS, BFD, subscriber, PPPoE, IPoE, RADIUS, policy, telemetry, log, API, CLI | Stubs | Compile and crate-graph tests only |
 
 Not implemented in P0: VPP `vrouter-hwcap`, pre/post BDF join, systemd ordering,

@@ -10,7 +10,7 @@ record passed with waivers on 2026-12-05; source code is authorized only for the
 
 - Branch `main`, single initial commit, shallow clone.
 - `docs/` contains the reviewed design baseline (100+ Markdown files, 14 protobuf files, 1 OpenAPI file), including exact NIC candidate matrix and Rust hwprobe implementation specification.
-- P0 Rust workspace exists: 19 crates, typed protobuf codegen, common/error/ID/time primitives, dataplane trait plus fake, config commit/rollback tests, and phase-A `vrouter-hwprobe` (sysfs/procfs plus opt-in rtnetlink discovery, optional read-only ethtool/devlink identity collectors, signed matrix matching with sequence/expiry/replay and duplicate-identity rejection, atomic sequence state, schema validation, atomic snapshot, `probe` CLI and fail-closed admission). No VPP binary linkage and no packet forwarding.
+- P0 Rust workspace exists: 19 crates, typed protobuf codegen, common/error/ID/time primitives, dataplane trait plus fake, config commit/rollback tests, and phase-A `vrouter-hwprobe` (sysfs/procfs plus opt-in rtnetlink discovery, optional read-only ethtool/devlink identity collectors, signed matrix matching with sequence/expiry/replay/digest-conflict and duplicate-identity rejection, legacy-compatible digest-bound sequence state, interface-name validation and absolute command paths, schema validation, atomic snapshot, `probe` CLI and fail-closed admission). No VPP binary linkage and no packet forwarding.
 - `docs/12-validation/` records validation results, the decision register, and technical recommendations.
 - Open questions Q-01..Q-18 were reviewed on 2026-12-03 (7 Keep, 9 Revise, 2 Change); a full audit
   expanded the register to Q-01..Q-40. No default is approved except the 2026-12-05 owner decisions. See

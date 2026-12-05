@@ -1,6 +1,6 @@
 # Hardware Probe Implementation Specification
 
-> Document ID: VROUTER-AR-010 | Version: 0.3.0 | Status: P0 phase-A hardened; phase-B VPP/DPDK pending
+> Document ID: VROUTER-AR-010 | Version: 0.3.1 | Status: P0 phase-A hardened; phase-B VPP/DPDK pending
 > Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Purpose
@@ -52,13 +52,16 @@ The Rust probe reads structured Linux interfaces:
   autonegotiation, FEC, driver/firmware identity and private flags when exposed by the kernel.
 - devlink netlink: device/port identity, driver and firmware information where supported.
 - Optional phase-A collectors: `ethtool -i <ifname>` and `devlink dev info pci/<bdf>` behind a
-  `CommandRunner` argument-array boundary. They supply supplemental driver, firmware and NVM
-  identity only. A missing command yields `None` plus a reason; it never aborts the probe.
+  `CommandRunner` argument-array boundary. They use absolute paths (`/usr/sbin/ethtool` and
+  `/usr/sbin/devlink` by default, overridable), clear the environment and set `LC_ALL=C`. They
+  supply supplemental driver, firmware and NVM identity only. An invalid interface name or a
+  missing command yields `None` plus a reason; it never aborts the probe.
 - CPU/memory topology: sysfs topology and NUMA maps, cross-checked with CPUID and firmware data.
 
 Structured sysfs, netlink, CPUID and VPP/DPDK APIs remain the preferred sources. The optional
-ethtool/devlink collectors are read-only, argument-array invocations and never use `sh -c`; their
-output is supplemental identity evidence, not capability or support evidence. `lspci`, `dmidecode`
+ethtool/devlink collectors are read-only, argument-array invocations with validated interface
+names and never use `sh -c`; their output is supplemental identity evidence, not capability or
+support evidence. `lspci`, `dmidecode`
 and `dpdk-devbind.py` remain operator diagnostics only. Missing fields remain unknown with a source
 and reason; they must not be filled from family-name guesses.
 
@@ -151,11 +154,14 @@ kernel/RDMA driver + PMD/DPDK + VPP + host/PCIe constraints + port mode`.
 
 Every signed matrix carries a monotonic `sequence` (`u64`) and `not_after` (RFC 3339). The loader
 rejects an invalid timestamp, an expired matrix, a sequence older than the persisted last-accepted
-sequence, and duplicate complete PCI identity rows (`vendor_id + device_id + subsystem_vendor_id +
-subsystem_device_id`). The last-accepted sequence is persisted atomically with temp file + fsync +
-rename. The CLI defaults to `/var/lib/vrouter/hwprobe/matrix-sequence` and exposes `--state-file`
-for lab runs. A state read or write failure rejects the matrix. If `--trust-keys` is omitted, the
-matrix is not verified, the snapshot remains `unvalidated` and forwarding admission is held.
+sequence, a reused sequence whose signed bytes have a different SHA-256 digest, and duplicate
+complete PCI identity rows (`vendor_id + device_id + subsystem_vendor_id + subsystem_device_id`).
+The last-accepted sequence and matrix SHA-256 are persisted atomically with temp file + fsync +
+rename. A legacy state file containing only the sequence is accepted for backward compatibility
+and upgraded on the next successful load. The CLI defaults to
+`/var/lib/vrouter/hwprobe/matrix-sequence` and exposes `--state-file` for lab runs. A state read or
+write failure rejects the matrix. If `--trust-keys` is omitted, the matrix is not verified, the
+snapshot remains `unvalidated` and forwarding admission is held.
 
 Decision order:
 
@@ -223,6 +229,7 @@ workflow may perform those actions after explicit operator approval and audit.
 | Matrix sequence replayed or rolled back | Reject matrix; keep persisted last-accepted sequence; hold admission | `VR-HW-1111` |
 | Duplicate complete PCI identity row | Reject matrix before matching; hold admission | `VR-HW-1112` |
 | Sequence state unreadable or unwritable | Reject matrix; do not advance sequence; hold admission | `VR-HW-1113` |
+| Reused sequence with a different matrix digest | Reject matrix; keep persisted sequence and digest; hold admission | `VR-HW-1114` |
 | Host/DPDK BDF join ambiguous | Mark inventory incomplete; refuse affected device | `VR-HW-1107` |
 | Required DPDK runtime data unavailable | Mark runtime state unknown; no production attach | `VR-HW-1108` |
 | PCIe link below qualified minimum | Mark limited/unsupported per exact row; alarm | `VR-HW-1202` |
@@ -231,7 +238,8 @@ workflow may perform those actions after explicit operator approval and audit.
 
 The hardware discovery error codes in this table are registered in
 `docs/03-interfaces/ERROR_CODE_REGISTRY.md`. Phase A implements the PCI-inventory, unknown-ID,
-matrix-signature, expiry, replay, duplicate-identity, sequence-state, NUMA and PCIe paths. The
+matrix-signature, expiry, replay, digest-conflict, duplicate-identity, sequence-state, NUMA and
+PCIe paths. The
 runtime BDF-join, stale-snapshot and DPDK-unavailable paths remain pending with phase B.
 
 ## 9. Test plan
@@ -243,11 +251,13 @@ runtime BDF-join, stale-snapshot and DPDK-unavailable paths remain pending with 
 - PF/VF/SF and multi-port adapter-to-port joins.
 - Intel VFIO/UIO and NVIDIA bifurcated binding classification.
 - Unknown PCI IDs and partial version tuples never become supported.
-- Matrix signature/digest failure, expiry, replayed/rolled-back sequence, duplicate PCI identity and
-  unreadable/unwritable sequence state.
+- Matrix signature/digest failure, expiry, replayed/rolled-back sequence, reused sequence with a
+  different digest, legacy sequence-only state, duplicate PCI identity and unreadable/unwritable
+  sequence state.
 - Missing trust keys leave status `unvalidated` and admission held.
 - Atomic sequence-state and snapshot writes, crash during write and schema-version rejection.
-- ethtool/devlink fixture parsers and missing-command behavior returning `None` plus a reason.
+- ethtool/devlink fixture parsers, invalid interface names, absolute command paths, clean
+  `LC_ALL=C` environment and missing-command behavior returning `None` plus a reason.
 - CLI exit codes, JSON/text output and atomic `--output` publication.
 - Deterministic output independent of directory enumeration order.
 
@@ -270,11 +280,11 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 
 1. **Done (P0):** create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
 2. **Done (P0):** PCI/sysfs discovery and opt-in rtnetlink link enrichment are implemented without shell parsing.
-3. **Done (P0):** read-only ethtool/devlink collectors with explicit field provenance; structured
-   netlink remains the preferred source.
+3. **Done (P0):** read-only ethtool/devlink collectors with explicit field provenance, absolute
+   binary paths and a clean `LC_ALL=C` environment; structured netlink remains the preferred source.
 4. **Pending:** versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
-5. **Done (P0):** signed support-matrix loader, sequence/expiry/replay/duplicate checks, exact-match
-   engine and deterministic status calculation.
+5. **Done (P0):** signed support-matrix loader, sequence/expiry/replay/digest/duplicate checks,
+   legacy-compatible sequence state, exact-match engine and deterministic status calculation.
 6. **Partial (P0):** atomic JSON snapshot and read-only `probe` CLI are implemented; service API and
    REST/gRPC integration are pending.
 7. **Pending:** VM fixtures and hardware-in-the-loop CI stages. Sysfs fixture tests exist.

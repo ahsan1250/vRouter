@@ -17,10 +17,27 @@ pub struct CollectorFacts {
     pub reasons: Vec<String>,
 }
 
+/// Returns whether `ifname` is a safe Linux interface name for an argument array.
+#[must_use]
+pub fn valid_ifname(ifname: &str) -> bool {
+    !ifname.is_empty()
+        && ifname.len() <= 15
+        && !ifname.starts_with('-')
+        && ifname.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'@' | b':' | b'-')
+        })
+}
+
 /// Collects driver and firmware facts with `ethtool -i`.
 #[must_use]
 pub fn collect_ethtool(runner: &dyn CommandRunner, ifname: &str) -> CollectorFacts {
     let mut facts = CollectorFacts::default();
+    if !valid_ifname(ifname) {
+        facts.reasons.push(format!(
+            "ethtool skipped: invalid interface name {ifname:?}"
+        ));
+        return facts;
+    }
     match runner.output("ethtool", &["-i", ifname]) {
         Ok(output) if output.success => parse_ethtool(&output.stdout, &mut facts),
         Ok(output) => facts.reasons.push(format!(
@@ -193,6 +210,33 @@ mod tests {
         assert_eq!(facts.firmware_version.as_deref(), Some("4.20"));
         assert_eq!(facts.nvm_version.as_deref(), Some("4.20"));
         assert!(facts.reasons.is_empty());
+    }
+
+    #[test]
+    fn invalid_ethtool_ifname_is_skipped_with_reason() {
+        let runner = FakeRunner::new();
+        for ifname in ["-s", "a b", "", "interface-name-too-long"] {
+            let facts = collect_ethtool(&runner, ifname);
+            assert!(facts.driver.is_none());
+            assert!(
+                facts
+                    .reasons
+                    .iter()
+                    .any(|reason| reason.contains("invalid interface name")),
+                "{ifname:?}: {:?}",
+                facts.reasons
+            );
+        }
+    }
+
+    #[test]
+    fn valid_ifname_accepts_kernel_name_characters() {
+        for ifname in ["eth0", "enp3s0f0", "eth0.100", "bond0@eth1", "a_b:c-d"] {
+            assert!(super::valid_ifname(ifname), "{ifname}");
+        }
+        assert!(!super::valid_ifname("-eth0"));
+        assert!(!super::valid_ifname("a b"));
+        assert!(!super::valid_ifname("interface-name-16"));
     }
 
     #[test]

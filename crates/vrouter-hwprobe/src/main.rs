@@ -10,7 +10,7 @@ use time::OffsetDateTime;
 use vrouter_hwprobe::{
     build_snapshot, load_signed_matrix_with_options, publish_snapshot, validate_snapshot,
     HwcapsSnapshot, MatrixError, MatrixLoadOptions, Probe, RootedFs, SupportStatus,
-    SystemCommandRunner, TrustStore,
+    SystemCommandRunner, TrustStore, DEFAULT_DEVLINK_PATH, DEFAULT_ETHTOOL_PATH,
 };
 
 /// Exit code for successful probe execution.
@@ -56,6 +56,12 @@ struct ProbeArgs {
     /// Enrich links with read-only rtnetlink discovery.
     #[arg(long)]
     netlink: bool,
+    /// Absolute path to the read-only ethtool binary.
+    #[arg(long, default_value = DEFAULT_ETHTOOL_PATH)]
+    ethtool_path: PathBuf,
+    /// Absolute path to the read-only devlink binary.
+    #[arg(long, default_value = DEFAULT_DEVLINK_PATH)]
+    devlink_path: PathBuf,
     /// Atomic output path; stdout when omitted.
     #[arg(long)]
     output: Option<PathBuf>,
@@ -94,7 +100,7 @@ fn run_probe(args: ProbeArgs) -> ExitCode {
 
     let (matrix, matrix_error) = load_matrix(&args);
     let fs = RootedFs::new(&args.sysfs_root);
-    let runner = SystemCommandRunner;
+    let runner = SystemCommandRunner::new(args.ethtool_path.clone(), args.devlink_path.clone());
     let probe = if args.netlink {
         Probe::with_netlink_and_collectors(&fs, &runner)
     } else {
