@@ -1,7 +1,7 @@
 # Decision Closure Plan — Engineering Baseline for Owner Review
 
-> Document ID: VROUTER-VAL-005 | Version: 0.1.0-draft | Status: Proposed engineering baseline; owner approvals pending where identified
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-VAL-005 | Version: 0.2.0 | Status: Engineering baseline retained; 2026-12-05 G0 decisions recorded in OPEN_QUESTIONS and ADR-0025/0026
+> Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Purpose and decision rule
 
@@ -9,6 +9,11 @@ This document turns the remaining open-question register into explicit recommend
 boundaries, dependencies and closure evidence. It is not a blanket approval. Existing accepted ADRs
 remain binding. Engineering proposals become binding only after the architecture owner records approval;
 legal, regulatory, product and operational decisions remain with their named owners.
+
+**2026-12-05 update.** G0 passed with waivers W-01..W-04. The dispositions below for Q-05, Q-08, Q-10,
+Q-14, Q-22, Q-23 and Q-24 are superseded by the owner decisions in `OPEN_QUESTIONS.md` and
+`ADR-0025`/`ADR-0026`. Q-30 is reclassified to G7. This document remains the engineering rationale for
+the other questions.
 
 **Closure labels**
 
@@ -47,16 +52,16 @@ legal, regulatory, product and operational decisions remain with their named own
 | Q-02 | Engineering baseline: PBA/DET44 block/binding logs by default; bounded optional per-flow mode | Legal accepts evidence model; Performance proves event-rate and storage budget |
 | Q-03 | Deferred: lawful access outside v1; preserve audited extension boundary | Separate legal workflow and ADR if mandated |
 | Q-04 | Engineering baseline: on-prem capable, TLS in transit, encrypted backups/at-rest, managed keys and rotation; Legal confirms residency/custody/export rules | Legal/Security sign-off and key recovery drill |
-| Q-05 | Resolved by accepted ADR-0021: single-node v1; no multi-node HA claim | Update register to reference ADR-0021; state recovery matrix is still required |
+| Q-05 | Approved 2026-12-05: single-node v1 and state matrix (ADR-0026) | G0 closed; no waiver |
 | Q-06 | Engineering baseline: report per-port, per-direction, bidirectional and aggregate separately; compact 40G+40G and reference 100G+100G are different profiles | Architecture/Performance ratification; benchmark records |
 | Q-07 | Engineering baseline: 64-byte tests reported per port/per direction and aggregate separately; no guaranteed 100G-per-port 64B claim | Named NIC/BOM and zero-loss benchmark |
-| Q-08 | Owner-confirmed vendor/speed envelope: standard Intel and NVIDIA/Mellanox PCIe DPDK NICs at 10/25/40/100/200/400G; exact SKUs remain unvalidated | Qualify exact NIC, firmware, kernel/RDMA driver, PMD, VPP, PCIe and NUMA combinations; no family-wide certification |
+| Q-08 | Approved 2026-12-05 as candidate manifest only; all SKUs remain candidate-only and reference adapters are TBD by Platform | NIC-Q evidence waived W-03; qualify at G1; no family-wide certification |
 | Q-09 | Owner input: obtain/verify IANA Private Enterprise Number; never use 99999 in production | Assigned PEN and regenerated MIBs |
-| Q-10 | Engineering baseline: mandatory local WAL/spool; broker optional behind Kafka-compatible interface; direct sink allowed only after replay/durability tests | Architecture approval; compare WAL-only and broker sink under failure/load |
+| Q-10 | Approved 2026-12-05: WAL mandatory, broker optional, WAL + direct ClickHouse default (ADR-0025) | Measured comparison waived W-01 until G4 |
 | Q-11 | Resolved by accepted ADR-0022: native dual-stack IPv6 is core; transition features separate | Update register to reference ADR-0022 |
 | Q-12 | Resolved by accepted ADR-0023: stateless ACL/CoPP v1; stateful firewall, ALG and IPS excluded | Update register; separate future ADR for expansion |
 | Q-13 | Deferred: no ML/AI in v1; no forwarding/control-loop dependency | Revisit post-GA only |
-| Q-14 | Engineering baseline: publish tested minimum/recommended/maximum profiles, not a universal minimum | Sizing study at 10K/50K/100K sessions and feature mixes |
+| Q-14 | Approved 2026-12-05: study plan and no-minimum statement | Study results waived W-04 until G3 |
 | Q-15 | Engineering baseline: A/B upgrade, explicit outage/session-impact reporting; 10-minute rollback remains provisional | Named-hardware upgrade/rollback drill |
 | Q-16 | Engineering baseline: encrypted change-triggered + daily full backups, manifest/hash verification, monthly restore drill; RPO/RTO remain owner/SRE inputs | SRE approves per-data-class RPO/RTO and restore evidence |
 | Q-17 | Proposed product baseline: single-operator v1; no tenant-scoped admin/billing/quotas; VRF is not tenant isolation | Product owner confirmation |
@@ -64,15 +69,15 @@ legal, regulatory, product and operational decisions remain with their named own
 | Q-19 | Engineering baseline: NAT64, DNS64 and 464XLAT separately scoped optional transition features; not prerequisites for native IPv6 | Feature requirements, logging and independent acceptance tests |
 | Q-20 | Engineering baseline: IPv6 conformance matrix includes ND/RA/DAD, IPv6CP, DHCPv6 IA_NA/IA_PD, PD exhaustion/renumbering, dual-stack failure and per-family accounting | G3 test suite passes on supported hardware |
 | Q-21 | Engineering baseline: adopt P-01..P-16; add compact C28 workload suite and full feature-combination runs | Performance owner ratifies model; repeatable raw benchmark evidence |
-| Q-22 | Owner/platform input: compact platform is 2 sockets x 14 physical cores; exact CPU SKU, DIMMs, NICs, risers and PCIe map unknown | Platform BOM and per-port NUMA map |
-| Q-23 | Engineering baseline: compare mandatory WAL-only path with optional broker; do not require Redpanda | 1K/10K/50K/100K events/s durability, backpressure and recovery comparison |
-| Q-24 | Engineering baseline: single-writer ownership; PostgreSQL authoritative config/leases; subscriber checkpoint + RADIUS re-auth; NAT/PBA journal; route state recomputed from peers; logs replay from WAL | Approve state ownership matrix; define RPO/RTO by owner; failure drills |
+| Q-22 | Approved 2026-12-05 as no-BOM-claim; compact topology is 2 sockets x 14 physical cores | Signed BOM waived W-02 until G1 |
+| Q-23 | Approved 2026-12-05: shared ADR-0025 with Q-10 | Measured comparison waived W-01 until G4 |
+| Q-24 | Approved 2026-12-05: state matrix, failure domains and future interfaces (ADR-0026) | G0 closed; RPO/RTO remain TBD |
 | Q-25 | Owner input: NTP/PTP strategy, UTC storage, RFC3339 export, monotonic sequence and skew alarms are engineering baseline; legal accuracy threshold unknown | Legal/Compliance defines required accuracy |
 | Q-26 | Engineering baseline: metadata-only; no payload capture by default | Legal confirms any additional mandatory fields |
 | Q-27 | Owner input: dual-control legal hold, audited place/extend/release, deletion blocked while held | Legal sets authorized roles, duration and release authority |
 | Q-28 | Deferred: breach notification procedure is operational/legal post-GA unless contract requires earlier | Legal incident-response plan |
 | Q-29 | Engineering baseline: test Framed-IPv6-Prefix, Delegated-IPv6-Prefix, NAS-IPv6-Address, IPv6-only/dual-stack, PD, interim accounting, CoA/DM and failover | Execute with FreeRADIUS and two named commercial servers |
-| Q-30 | Engineering baseline: pinned, signed support matrix and patch/rollback policy for kernel, NIC firmware, DPDK PMD and VPP | Exact supported combinations qualified before release |
+| Q-30 | Reclassified to G7 on 2026-12-05; G0 records the approach only | G7 policy decision; remains OPEN |
 | Q-31 | Partially resolved: 2 sockets x 14 physical cores confirmed; exact CPU SKU remains owner/platform input | Confirm CPU SKU, stepping, frequency, microcode, SMT and BIOS |
 | Q-32 | Owner target confirmed: 100K sessions, 40G ingress + 40G egress, <=10% sustained / <=25% peak CPU are desired objectives, not proven guarantees | Product accepts target as aspirational; Performance defines feasibility gates and benchmark evidence |
 | Q-33 | Engineering baseline: exactly one effective named Filter-Id when profile selection is mandatory; missing/unknown/duplicate/conflicting values reject or quarantine per explicit auth policy; no unlimited fallback. If optional, only an explicitly configured finite default profile may apply | Product chooses reject vs quarantine and whether Filter-Id is mandatory for all subscriber classes |
@@ -97,11 +102,9 @@ legal, regulatory, product and operational decisions remain with their named own
 
 ## 5. G0 readiness recommendation
 
-G0 can close only after the architecture owner ratifies the engineering baselines for Q-06, Q-07,
-Q-10, Q-14, Q-15, Q-16, Q-18, Q-20, Q-21, Q-23, Q-24, Q-29, Q-30, Q-33, Q-34, Q-37 and Q-39;
-Platform supplies the exact compact BOM for Q-31/Q-38; and Product confirms Q-17/Q-32/Q-33/Q-35.
-Legal-only Q-01/Q-04/Q-09/Q-25/Q-27 block compliance claims and release gates that depend on those
-obligations, but do not justify inventing legal values in engineering documents.
+G0 was recorded as PASSED WITH WAIVERS (W-01..W-04) on 2026-12-05. The seven G0 decisions are recorded
+in `OPEN_QUESTIONS.md` and `ADR-0025`/`ADR-0026`. The waivers expire at G1 (W-02, W-03), G3 (W-04) and
+G4 (W-01). Q-30 is reclassified to G7 and remains open. Other owner inputs still block the gates named
+in `../11-implementation/ACCEPTANCE_GATES.md`; they do not reopen G0.
 
-No source code or implementation is authorized by this decision proposal. No performance result is
-claimed.
+No source code beyond the `AGENTS.md` P0 scope is authorized. No performance result is claimed.

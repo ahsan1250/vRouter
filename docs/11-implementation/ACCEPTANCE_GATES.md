@@ -1,12 +1,17 @@
 # Acceptance Gates
 
-> Document ID: VROUTER-IM-006 | Version: 0.1.1-draft | Status: Draft for review
+> Document ID: VROUTER-IM-006 | Version: 0.2.0 | Status: G0 passed with waivers W-01..W-04; draft for review
 > Phase: 3 | Last updated: 2026-12-05
 
 Gates are binary. A gate passes only with evidence attached to the milestone record. Waivers are
 time-bound, approved by the architecture owner, and listed in the release notes.
 
 ## G0 — Foundations
+
+**Status:** PASSED WITH WAIVERS (W-01..W-04) — 2026-12-05, for the G0 decision record. The build,
+boot, contract-test and hwprobe rows below are P0 implementation evidence and are not claimed by this
+documentation record; they must be attached before P0 is reported complete. Waivers are recorded in
+[G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 11 and expire at the gates named there.
 
 | Criterion | Evidence |
 |---|---|
@@ -16,11 +21,12 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | Image boots to login | Boot log |
 | Rust hwprobe reports CPU/socket/core/SMT/NUMA and exact PCI/NIC/port inventory | Versioned `hwcaps` dump with source provenance |
 | VPP `vrouter-hwcap` plugin reports DPDK-owned NIC runtime capabilities | VPP binary API response matched to sysfs by exact BDF/port |
-| NIC validation matrix started for exact X520/XXV710/XL710/E810/E830 and ConnectX-8 SKUs | NIC-Q-001..014 evidence records with PCI IDs, PCIe, firmware/driver/DPDK/VPP, optics, queues, offloads and NUMA fields |
+| NIC candidate manifest approved for exact X520/XXV710/XL710/E810/E830 and ConnectX-8 SKUs | Candidate manifest; reference adapters TBD by Platform; NIC-Q-001..014 evidence and reference tuple waived W-03 |
 | Candidate/unvalidated/unsupported NICs fail closed | Startup/preflight negative-test logs |
-| Minimum sizing study plan approved | Study plan with variables and owners |
-| Broker decision record: broker vs native pipeline vs direct durable logging | Decision record |
-| Blocking open questions approved: Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 | Signed decision register; decision packages and evidence in [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) |
+| Minimum sizing study plan approved | Study plan with variables and owners; study results waived W-04 |
+| Broker decision record: broker vs native pipeline vs direct durable logging | [ADR-0025](../10-decisions/ADR-0025.md); measured comparison waived W-01 |
+| Blocking open questions approved: Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 | Signed decision register 2026-12-05; [ADR-0025](../10-decisions/ADR-0025.md), [ADR-0026](../10-decisions/ADR-0026.md); waivers W-01..W-04 |
+| Q-30 approach recorded; policy decision moved to G7 | [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 8; Q-30 register row remains OPEN |
 | No critical security finding in dependencies | `cargo audit`/`cargo deny` |
 
 ## G1 — Dataplane baseline
@@ -33,6 +39,7 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | Per-stage counters complete | Counter inventory |
 | Synthetic session install/remove | Test log |
 | Worker restart <= 2 s | Failure test |
+| Waivers W-02 (signed BOM) and W-03 (NIC-Q/reference tuple) expire at this gate | Signed BOM and NIC-Q evidence, or a new owner-approved waiver |
 
 ## G2 — Routing
 
@@ -56,6 +63,7 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | IPv6 conformance/scale suite | Test report |
 | Session recovery after CP restart | Failure test |
 | Dual-stack and PD | Test report |
+| Waiver W-04 (sizing study results) expires at this gate | Sizing study results, or a new owner-approved waiver |
 
 ## G4 — NAT/CGNAT
 
@@ -67,6 +75,7 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | Log lookup targets | Query benchmark |
 | Q-02 logging mode approved or bounded | Decision register |
 | Zero forwarding impact on log outage | Failure test |
+| Waiver W-01 (measured pipeline comparison) expires at this gate | Measured comparison and capacity model, or a new owner-approved waiver |
 
 ## G5 — QoS/HQoS
 
@@ -100,6 +109,7 @@ time-bound, approved by the architecture owner, and listed in the release notes.
 | No critical/high security finding | Security report |
 | Performance matrix pass/waiver | Benchmark record |
 | Chaos suite pass | Chaos report |
+| Q-30 firmware/driver/DPDK/VPP support and upgrade policy approved | Signed decision register; Q-30 at G7 |
 
 ## G8 — Release
 

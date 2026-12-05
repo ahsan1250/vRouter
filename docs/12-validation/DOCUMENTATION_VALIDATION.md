@@ -1,6 +1,6 @@
 # Documentation Validation
 
-> Document ID: VROUTER-VAL-001 | Version: 0.3.2-audit | Status: Draft for owner review; OpenAPI/protobuf contract gate passed
+> Document ID: VROUTER-VAL-001 | Version: 0.4.0-audit | Status: Draft for owner review; G0 decision record validated
 > Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Scope
@@ -224,9 +224,10 @@ That run was green at the recorded commit; later revisions are covered by sectio
 
 **Not yet completed:** no physical NIC has been qualified; no PCI device/subsystem IDs, exact firmware,
 driver, optics, PCIe/NUMA tuple or benchmark evidence has been captured from lab hardware. No Rust/C
-source code or generated bindings have been created. G0 remains blocked on Q-08 exact SKU/tuple
-qualification, Q-22 host BOM and the other blocking owner inputs. The cross-document link/ID/
-traceability audit is recorded in section 5.8.
+source code or generated bindings have been created. At the time of that run, G0 was blocked on Q-08
+exact SKU/tuple qualification, Q-22 host BOM and the other blocking owner inputs; the 2026-12-05
+decisions and waivers are recorded in section 5.10. The cross-document link/ID/traceability audit is
+recorded in section 5.8.
 
 ## 5.8 Subscriber session listing and consistency pass (2026-12-05)
 
@@ -278,3 +279,27 @@ Local verification on branch `docs/subscriber-list-sessions-and-consistency`:
 | Links / IDs / error codes | full Markdown scan | PASS — 0 broken links, 0 duplicate IDs, 82/82 error codes defined and used |
 | Requirement traceability | requirement vs matrix ID diff | PASS — 85/85 traced |
 
+
+## 5.10 G0 decision record and waiver validation (2026-12-05)
+
+Recorded the owner decisions for Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24; added accepted
+ADR-0025 and ADR-0026; reclassified Q-30 to G7; recorded waivers W-01..W-04; and updated the gates,
+roadmap, traceability, completeness matrix, technical recommendations and `AGENTS.md` P0 source
+authorization. No source code,
+protobuf or OpenAPI file was changed.
+
+| Validation | Command | Result |
+|---|---|---|
+| Protobuf compile | `grpc_tools.protoc` over `docs/03-interfaces/protobuf/*.proto` | PASS — 14 files |
+| Buf lint | `buf lint .` in `docs/03-interfaces/protobuf` | PASS |
+| Buf breaking vs main | `buf breaking . --against /tmp/proto-baseline` (origin/main snapshot) | PASS |
+| OpenAPI 3.1 | `openapi-spec-validator docs/03-interfaces/openapi/vrouter-v1.yaml` | PASS — 48 paths, 53 operations, 52 schemas, 53 unique operation IDs |
+| OpenAPI compatibility | `oasdiff breaking` | N/A — no OpenAPI file changed |
+| Links / IDs | full Markdown scan | PASS — 0 broken links, 0 duplicate document IDs |
+| Error codes | registry vs all Markdown references | PASS — 82/82 defined and referenced |
+| Requirement traceability | product requirements vs matrix IDs | PASS — 85/85 traced |
+| Whitespace | `git diff --check` | PASS |
+
+The G0 decision record is recorded as PASSED WITH WAIVERS (W-01..W-04). The waivers expire at G1 (W-02, W-03), G3 (W-04)
+and G4 (W-01); Q-30 remains OPEN for G7. No performance, compliance, HA, BOM or NIC support claim is
+added by this record.

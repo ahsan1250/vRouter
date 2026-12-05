@@ -1,11 +1,15 @@
 # Technical Recommendations for Open Engineering Decisions
 
-> Document ID: VROUTER-VAL-004 | Version: 0.1.0-audit | Status: Draft for owner review
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-VAL-004 | Version: 0.2.0 | Status: Technical rationale; 2026-12-05 G0 decisions recorded in OPEN_QUESTIONS and ADR-0025/0026
+> Phase: 4 | Last updated: 2026-12-05
 
 This document supports `OPEN_QUESTIONS.md` (VROUTER-VAL-003). It records the technical investigation
 behind the engineering and hybrid decisions. **Recommendations are proposals, not approvals.** No
 performance number in this document is a measured product result.
+
+**2026-12-05 update.** G0 passed with waivers W-01..W-04. The owner decisions for Q-05, Q-08, Q-10,
+Q-14, Q-22, Q-23 and Q-24 are recorded in `OPEN_QUESTIONS.md`, `ADR-0025` and `ADR-0026`; Q-30 is
+reclassified to G7. The analysis below remains technical rationale, not an additional approval.
 
 ## 1. Evidence rules
 
@@ -366,7 +370,7 @@ Before any multi-node HA claim, define:
 ### 6.4 Recommendation
 
 1. Confirm single-node v1 and no HA claim.
-2. Approve the state ownership and persistence matrix before G0.
+2. The state ownership and persistence matrix is recorded in ADR-0026 (2026-12-05).
 3. Require future sync interfaces to be versioned and out of the packet path.
 4. Require a new ADR before any HA implementation.
 
@@ -443,18 +447,21 @@ invented in this document.
 | Q-23 | Compare pipeline options; no sync writes | G0 | Medium; no comparison measurements |
 | Q-24 | Approve state ownership; future sync interfaces | G0/post-GA | Medium; design proposal |
 | Q-29 | Add IPv6 RADIUS attributes/accounting to matrix | G3 | High on gap; no execution |
-| Q-30 | Publish validated firmware/driver/DPDK matrix | G0/G7 | Medium; no validation |
+| Q-30 | Publish validated firmware/driver/DPDK matrix | G7 | Medium; no validation |
 
 ## 10.1 ADR impact and proposed revisions
 
-No ADR was modified in this audit. The following potential revisions are identified for owner approval;
-none is silently absorbed.
+No ADR was modified during the original audit. The following potential revisions were identified for
+owner approval; none was silently absorbed.
+
+**2026-12-05 update.** ADR-0014 and ADR-0015 now carry partial-supersession notes to ADR-0025;
+ADR-0026 records the single-node state matrix. The table below is the original audit proposal.
 
 | ADR | Current decision | Conflict or refinement | Proposed action |
 |---|---|---|---|
-| ADR-0014 | Broker abstraction; Redpanda candidate | A mandatory local WAL would refine the pipeline | If Q-10/Q-23 approve, revise ADR-0014 to require WAL and make the broker optional |
-| ADR-0015 | PostgreSQL + ClickHouse + broker abstraction | WAL and direct-sink option need explicit status | If approved, add WAL/direct-sink to the decision and validation |
-| ADR-0021 | Single-node v1; future HA | State ownership/failure-domain matrix is incomplete | Do not change the v1 decision; add the matrix and future interfaces as supporting design |
+| ADR-0014 | Broker abstraction; Redpanda candidate | A mandatory local WAL would refine the pipeline | Done: partial-supersession note to ADR-0025 (2026-12-05) |
+| ADR-0015 | PostgreSQL + ClickHouse + broker abstraction | WAL and direct-sink option need explicit status | Done: partial-supersession note to ADR-0025 (2026-12-05) |
+| ADR-0021 | Single-node v1; future HA | State ownership/failure-domain matrix is incomplete | Done: ADR-0026 records the matrix and future interfaces (2026-12-05) |
 | ADR-0022 | Native dual-stack core + transition subset | Transition features lack separate requirements/ADRs | Keep the decision; add feature-level requirements and, if needed, a transition ADR |
 | ADR-0018 | Native SNMP agent | PEN is a placeholder | No decision conflict; obtain a PEN and regenerate MIBs |
 | ADR-0020 | Selective offloads | Exact NIC/offload validation is incomplete | No decision conflict; publish the validated matrix |
