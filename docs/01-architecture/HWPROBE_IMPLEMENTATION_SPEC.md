@@ -1,6 +1,6 @@
 # Hardware Probe Implementation Specification
 
-> Document ID: VROUTER-AR-010 | Version: 0.2.0 | Status: P0 phase-A implemented; phase-B VPP/DPDK pending
+> Document ID: VROUTER-AR-010 | Version: 0.3.0 | Status: P0 phase-A hardened; phase-B VPP/DPDK pending
 > Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Purpose
@@ -11,8 +11,11 @@ versioned, auditable hardware snapshot. It must distinguish facts observed on th
 from capabilities advertised by the manufacturer and combinations qualified by vRouter.
 
 This is the design and interface specification. The authorized P0 workspace now contains
-`vrouter-hwprobe` phase-A discovery (sysfs/procfs), signed matrix verification, schema validation,
-atomic snapshot publication and fail-closed admission. ethtool/devlink netlink, the VPP `vrouter-hwcap` plugin and the pre/post BDF join remain pending; an opt-in rtnetlink collector is present. See `AGENTS.md` source authorization.
+`vrouter-hwprobe` phase-A discovery (sysfs/procfs), optional ethtool/devlink collectors, signed
+matrix verification with expiry and replay protection, duplicate-identity rejection, schema
+validation, atomic snapshot publication, a read-only `probe` CLI and fail-closed admission. The VPP
+`vrouter-hwcap` plugin and the pre/post BDF join remain pending; an opt-in rtnetlink collector is
+present. See `AGENTS.md` source authorization.
 
 ## 2. Ownership and process boundary
 
@@ -48,12 +51,16 @@ The Rust probe reads structured Linux interfaces:
 - ethtool generic netlink: supported/advertised/partner link modes, current speed, duplex,
   autonegotiation, FEC, driver/firmware identity and private flags when exposed by the kernel.
 - devlink netlink: device/port identity, driver and firmware information where supported.
+- Optional phase-A collectors: `ethtool -i <ifname>` and `devlink dev info pci/<bdf>` behind a
+  `CommandRunner` argument-array boundary. They supply supplemental driver, firmware and NVM
+  identity only. A missing command yields `None` plus a reason; it never aborts the probe.
 - CPU/memory topology: sysfs topology and NUMA maps, cross-checked with CPUID and firmware data.
 
-No shell command's human-readable output is a source of truth. `lspci`, `ethtool`, `dmidecode`
-and `dpdk-devbind.py` may be used by operators for diagnostics, but production discovery must use
-structured sysfs, netlink, CPUID and VPP/DPDK APIs. Missing fields remain unknown with a source and
-reason; they must not be filled from family-name guesses.
+Structured sysfs, netlink, CPUID and VPP/DPDK APIs remain the preferred sources. The optional
+ethtool/devlink collectors are read-only, argument-array invocations and never use `sh -c`; their
+output is supplemental identity evidence, not capability or support evidence. `lspci`, `dmidecode`
+and `dpdk-devbind.py` remain operator diagnostics only. Missing fields remain unknown with a source
+and reason; they must not be filled from family-name guesses.
 
 ### 3.2 VPP/DPDK runtime inventory
 
@@ -142,6 +149,14 @@ The production support matrix is a separately signed release artifact. Its signi
 `vendor_id + device_id + subsystem_vendor_id + subsystem_device_id + SKU + firmware/NVM +
 kernel/RDMA driver + PMD/DPDK + VPP + host/PCIe constraints + port mode`.
 
+Every signed matrix carries a monotonic `sequence` (`u64`) and `not_after` (RFC 3339). The loader
+rejects an invalid timestamp, an expired matrix, a sequence older than the persisted last-accepted
+sequence, and duplicate complete PCI identity rows (`vendor_id + device_id + subsystem_vendor_id +
+subsystem_device_id`). The last-accepted sequence is persisted atomically with temp file + fsync +
+rename. The CLI defaults to `/var/lib/vrouter/hwprobe/matrix-sequence` and exposes `--state-file`
+for lab runs. A state read or write failure rejects the matrix. If `--trust-keys` is omitted, the
+matrix is not verified, the snapshot remains `unvalidated` and forwarding admission is held.
+
 Decision order:
 
 1. Known explicit deny or incompatible tuple -> `unsupported`.
@@ -204,6 +219,10 @@ workflow may perform those actions after explicit operator approval and audit.
 | PCI inventory unreadable | Snapshot marked incomplete; dataplane preflight fails if NIC identity is required | `VR-HW-1105` |
 | Unknown PCI ID | Mark NIC unvalidated; do not attach | `VR-HW-1103` |
 | Matrix signature/digest invalid | Reject matrix; retain last-known-good only if policy permits; do not promote new devices | `VR-HW-1106` |
+| Matrix expired | Reject matrix; hold admission; record reason in snapshot | `VR-HW-1110` |
+| Matrix sequence replayed or rolled back | Reject matrix; keep persisted last-accepted sequence; hold admission | `VR-HW-1111` |
+| Duplicate complete PCI identity row | Reject matrix before matching; hold admission | `VR-HW-1112` |
+| Sequence state unreadable or unwritable | Reject matrix; do not advance sequence; hold admission | `VR-HW-1113` |
 | Host/DPDK BDF join ambiguous | Mark inventory incomplete; refuse affected device | `VR-HW-1107` |
 | Required DPDK runtime data unavailable | Mark runtime state unknown; no production attach | `VR-HW-1108` |
 | PCIe link below qualified minimum | Mark limited/unsupported per exact row; alarm | `VR-HW-1202` |
@@ -212,8 +231,8 @@ workflow may perform those actions after explicit operator approval and audit.
 
 The hardware discovery error codes in this table are registered in
 `docs/03-interfaces/ERROR_CODE_REGISTRY.md`. Phase A implements the PCI-inventory, unknown-ID,
-matrix-signature, NUMA and PCIe paths. The runtime BDF-join, stale-snapshot and DPDK-unavailable paths
-remain pending with phase B.
+matrix-signature, expiry, replay, duplicate-identity, sequence-state, NUMA and PCIe paths. The
+runtime BDF-join, stale-snapshot and DPDK-unavailable paths remain pending with phase B.
 
 ## 9. Test plan
 
@@ -224,8 +243,12 @@ remain pending with phase B.
 - PF/VF/SF and multi-port adapter-to-port joins.
 - Intel VFIO/UIO and NVIDIA bifurcated binding classification.
 - Unknown PCI IDs and partial version tuples never become supported.
-- Matrix signature/digest failure and stale generation.
-- Atomic snapshot write, crash during write and schema-version rejection.
+- Matrix signature/digest failure, expiry, replayed/rolled-back sequence, duplicate PCI identity and
+  unreadable/unwritable sequence state.
+- Missing trust keys leave status `unvalidated` and admission held.
+- Atomic sequence-state and snapshot writes, crash during write and schema-version rejection.
+- ethtool/devlink fixture parsers and missing-command behavior returning `None` plus a reason.
+- CLI exit codes, JSON/text output and atomic `--output` publication.
 - Deterministic output independent of directory enumeration order.
 
 ### Integration tests
@@ -247,10 +270,13 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 
 1. **Done (P0):** create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
 2. **Done (P0):** PCI/sysfs discovery and opt-in rtnetlink link enrichment are implemented without shell parsing.
-3. **Pending:** ethtool/devlink netlink collectors with explicit field provenance.
+3. **Done (P0):** read-only ethtool/devlink collectors with explicit field provenance; structured
+   netlink remains the preferred source.
 4. **Pending:** versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
-5. **Done (P0):** signed support-matrix loader, exact-match engine and deterministic status calculation.
-6. **Partial (P0):** atomic JSON snapshot is implemented; service API and REST/gRPC/CLI integration are pending.
+5. **Done (P0):** signed support-matrix loader, sequence/expiry/replay/duplicate checks, exact-match
+   engine and deterministic status calculation.
+6. **Partial (P0):** atomic JSON snapshot and read-only `probe` CLI are implemented; service API and
+   REST/gRPC integration are pending.
 7. **Pending:** VM fixtures and hardware-in-the-loop CI stages. Sysfs fixture tests exist.
 8. **Pending:** qualify each exact SKU/tuple; promote only with reviewed evidence.
 
@@ -259,8 +285,10 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 - [Hardware Abstraction](HARDWARE_ABSTRACTION.md)
 - [NIC Qualification Matrix](NIC_QUALIFICATION_MATRIX.md)
 - [Machine-readable candidate inventory](nic-candidate-matrix.yaml)
+- [Support matrix JSON Schema](support-matrix-v1.schema.json)
 - [Runtime snapshot JSON Schema](hwcaps-v1.schema.json)
 - [Synthetic schema fixture](hwcaps-v1.example.json)
+- [HW probe lab runbook](../11-implementation/HWPROBE_LAB_RUNBOOK.md)
 - [OpenAPI](../03-interfaces/openapi/vrouter-v1.yaml)
 - [Protobuf system contract](../03-interfaces/protobuf/system.proto)
 - [Acceptance Gates](../11-implementation/ACCEPTANCE_GATES.md)

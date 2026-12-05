@@ -11,6 +11,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+clap.workspace = true
 ed25519-compact.workspace = true
 hex.workspace = true
 jsonschema.workspace = true
@@ -23,5 +24,10 @@ serde_json.workspace = true
 serde_yaml.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
+time.workspace = true
 thiserror.workspace = true
 vrouter-common = { version = "0.1.0", path = "../vrouter-common" }
+
+[[bin]]
+name = "vrouter-hwprobe"
+path = "src/main.rs"

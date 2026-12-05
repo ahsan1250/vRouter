@@ -13,6 +13,7 @@
     "support_status",
     "nic_capabilities",
     "support_reasons",
+    "admission",
     "discovery_errors"
   ],
   "properties": {
@@ -33,6 +34,7 @@
     "support_matrix": {"$ref": "#/$defs/SupportMatrix"},
     "support_status": {"$ref": "#/$defs/SupportStatus"},
     "support_reasons": {"type": "array", "items": {"type": "string"}},
+    "admission": {"$ref": "#/$defs/AdmissionDecision"},
     "discovery_errors": {"type": "array", "items": {"type": "string"}}
   },
   "allOf": [
@@ -154,6 +156,16 @@
     "SupportStatus": {
       "type": "string",
       "enum": ["supported", "supported_with_limits", "candidate", "unvalidated", "unsupported"]
+    },
+    "AdmissionDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["held", "allowed_bdfs", "reasons"],
+      "properties": {
+        "held": {"type": "boolean"},
+        "allowed_bdfs": {"type": "array", "items": {"type": "string"}},
+        "reasons": {"type": "array", "items": {"type": "string"}}
+      }
     },
     "SupportMatrix": {
       "type": "object",

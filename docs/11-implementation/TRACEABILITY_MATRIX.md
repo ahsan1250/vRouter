@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> Document ID: VROUTER-IM-005 | Version: 0.3.0 | Status: Draft for review; P0 foundation evidence added
+> Document ID: VROUTER-IM-005 | Version: 0.3.1 | Status: Draft for review; P0 foundation and hwprobe hardening evidence added
 > Phase: 4 | Last updated: 2026-12-05
 
 Every requirement maps to design, contract, test, and evidence. A requirement without a test is not
@@ -174,8 +174,8 @@ These supplemental rows are proposed and do not yet represent implementation or 
 | Q-24 | [ADR-0026](../10-decisions/ADR-0026.md) | G0 | State matrix, failure domains and future interfaces; no waiver |
 | Q-30 | [OPEN_QUESTIONS.md](../12-validation/OPEN_QUESTIONS.md); [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 8 | G7 | G0 approach only; policy remains OPEN |
 
-No FR/NFR was added or removed; the canonical trace remains 85/85. No error code was added or removed;
-the registry remains 82 defined and referenced. Waiver expiry is recorded in
+No FR/NFR was added or removed; the canonical trace remains 85/85. No error code was added or removed
+at the G0 checkpoint; the registry then remained 82 defined and referenced. Waiver expiry is recorded in
 [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 11 and in [ACCEPTANCE_GATES.md](ACCEPTANCE_GATES.md).
 
 
@@ -191,11 +191,13 @@ performance target, a BOM or any P1+ feature.
 | Error, ID and time primitives | `ERROR_CODE_REGISTRY.md`; NFR-201 time discipline | `vrouter-common` | `cargo test -p vrouter-common` | PASS |
 | Dataplane boundary | FR-005, NFR-209, NFR-210 | `vrouter-dp::DataplaneClient`, in-memory fake | `cargo test -p vrouter-dp` | PASS (boundary only) |
 | Commit/rollback | FR-005, NFR-211 | `vrouter-config` candidate/running/startup and generation checks | `cargo test -p vrouter-config` (8 integration tests) | PASS (boundary only) |
-| Phase-A hardware inventory | FR-008; `HWPROBE_IMPLEMENTATION_SPEC.md` section 3.1 | `vrouter-hwprobe::discovery` sysfs/procfs probe plus opt-in rtnetlink enrichment | `cargo test -p vrouter-hwprobe` fixture tests | PASS for sysfs/procfs and rtnetlink parsing; ethtool/devlink open |
-| Signed matrix and exact identity | FR-008; spec section 5 | `vrouter-hwprobe::matrix` Ed25519 verification and exact PCI match | Candidate, supported, unknown-ID, bad-signature and unsigned-matrix tests | PASS |
-| Snapshot schema and atomic write | FR-008; `hwcaps-v1.schema.json`; spec section 3.3 | `vrouter-hwprobe::snapshot` validation and temp+fsync+rename | Schema-violation and atomic-publish tests | PASS |
-| Fail-closed admission | FR-008; spec section 5 | `AdmissionDecision` and BDF allow-list | Candidate, unknown, NUMA mismatch, missing PCIe and missing inventory tests | PASS |
+| Phase-A hardware inventory | FR-008; `HWPROBE_IMPLEMENTATION_SPEC.md` section 3.1 | `vrouter-hwprobe::discovery` sysfs/procfs probe plus opt-in rtnetlink enrichment and ethtool/devlink collectors | `cargo test -p vrouter-hwprobe` fixture tests | PASS for sysfs/procfs, rtnetlink and collector parsing |
+| Signed matrix and exact identity | FR-008; spec section 5 | `vrouter-hwprobe::matrix` Ed25519 verification, sequence/expiry/replay checks, duplicate-identity rejection and exact PCI match | Candidate, supported, unknown-ID, bad-signature, unsigned, expired, replay, duplicate and state-failure tests | PASS |
+| Snapshot schema and atomic write | FR-008; `hwcaps-v1.schema.json`; spec section 3.3 | `vrouter-hwprobe::snapshot` validation and temp+fsync+rename; admission decision embedded | Schema-violation, atomic-publish and admission tests | PASS |
+| Fail-closed admission | FR-008; spec section 5 | `AdmissionDecision` and BDF allow-list | Candidate, unknown, NUMA mismatch, missing PCIe, missing matrix, expired/replayed matrix and missing inventory tests | PASS |
+| Probe CLI | FR-008; spec section 8 | `vrouter-hwprobe probe` with JSON/text output and exit codes 0/2/3/4 | CLI integration tests | PASS |
 | Rust CI | `AGENTS.md` validation commands | `.github/workflows/rust.yml`, `deny.toml` | fmt, clippy, test, crate graph, cargo-deny | Local PASS; CI status authoritative |
 
-No FR/NFR or error-code count changes. P0 evidence is code and fixture evidence only; physical NIC
-qualification remains W-03 and exact-SKU support remains open.
+P0 evidence is code and fixture evidence only; physical NIC qualification remains W-03 and
+exact-SKU support remains open. The lab runbook [HWPROBE_LAB_RUNBOOK.md](HWPROBE_LAB_RUNBOOK.md)
+defines evidence collection for NIC-Q-001/002/010 and does not promote any adapter.

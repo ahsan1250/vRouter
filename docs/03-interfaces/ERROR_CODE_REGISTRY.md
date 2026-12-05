@@ -1,7 +1,7 @@
 # Error Code Registry
 
-> Document ID: VROUTER-IF-008 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 2 | Last updated: 2026-12-03
+> Document ID: VROUTER-IF-008 | Version: 0.2.0 | Status: Draft for review; hwprobe hardening codes added
+> Phase: 2 | Last updated: 2026-12-05
 
 ## 1. Format
 
@@ -138,6 +138,10 @@ Every error has an HTTP status, a gRPC status, a retryable flag, and a user-faci
 | VR-HW-1107 | PCI and DPDK device identity mapping is ambiguous | 500 | FAILED_PRECONDITION | No |
 | VR-HW-1108 | Required DPDK/VPP runtime capability data unavailable | 503 | UNAVAILABLE | Yes |
 | VR-HW-1109 | Hardware capability snapshot is stale | 503 | FAILED_PRECONDITION | Yes |
+| VR-HW-1110 | Hardware support matrix is expired | 500 | FAILED_PRECONDITION | No |
+| VR-HW-1111 | Hardware support matrix sequence is replayed or rolled back | 409 | ABORTED | No |
+| VR-HW-1112 | Hardware support matrix contains duplicate PCI identity rows | 500 | FAILED_PRECONDITION | No |
+| VR-HW-1113 | Hardware support matrix sequence state is unavailable | 503 | UNAVAILABLE | Yes |
 | VR-HW-1201 | Cross-NUMA port placement | 200 | OK | N/A (warning) |
 | VR-HW-1202 | PCIe link negotiated below qualified minimum | 200 | OK | N/A (warning or row-specific refusal) |
 | VR-HW-1203 | NIC NUMA locality is unknown | 200 | OK | N/A (warning or row-specific refusal) |

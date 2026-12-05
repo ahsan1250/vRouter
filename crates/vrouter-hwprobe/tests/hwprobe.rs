@@ -1,9 +1,12 @@
 mod common;
 
-use common::{signed_matrix, FixtureTree, MATRIX};
+use std::collections::BTreeMap;
+
+use common::{signed_matrix, test_key, FixtureTree, MATRIX};
 use vrouter_hwprobe::{
-    build_snapshot, load_signed_matrix, publish_snapshot, validate_snapshot, MatrixError, Probe,
-    SnapshotBuild, SupportMatrixFile, SupportStatus, TrustStore,
+    build_snapshot, load_signed_matrix, load_signed_matrix_with_options, publish_snapshot,
+    validate_snapshot, CommandError, CommandOutput, CommandRunner, MatrixError, MatrixLoadOptions,
+    Probe, SnapshotBuild, SupportMatrixFile, SupportStatus, TrustStore,
 };
 
 const GENERATED_AT: &str = "2026-12-05T00:00:00Z";
@@ -182,4 +185,240 @@ fn snapshot_is_published_atomically_and_revalidated() {
 #[test]
 fn matrix_error_codes_are_registered() {
     assert_eq!(MatrixError::MissingKeyId.code().as_str(), "VR-HW-1106");
+}
+
+#[test]
+fn expired_matrix_is_rejected_with_expiry_code() {
+    let matrix = MATRIX.replace(
+        "not_after: \"2099-12-31T23:59:59Z\"",
+        "not_after: \"2020-01-01T00:00:00Z\"",
+    );
+    let (bytes, signature, trust) = signed_matrix(&matrix);
+    let now = vrouter_common::time::parse_rfc3339("2026-12-05T00:00:00Z").expect("time");
+    let error = load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: None,
+        },
+    )
+    .expect_err("expired matrix must be rejected");
+    assert_eq!(error.code().as_str(), "VR-HW-1110");
+
+    let tree = FixtureTree::new();
+    tree.standard_host();
+    let fs = tree.fs();
+    let inventory = Probe::new(&fs).inventory().expect("inventory");
+    let built = build_snapshot(&inventory, None, Some(&error), GENERATED_AT.to_owned(), 1);
+    assert!(built.admission.held);
+    assert!(built
+        .snapshot
+        .discovery_errors
+        .iter()
+        .any(|reason| reason.contains("VR-HW-1110")));
+}
+
+#[test]
+fn replayed_matrix_sequence_is_rejected_and_state_is_persisted() {
+    let tree = FixtureTree::new();
+    let state = tree.root().join("state/matrix-sequence");
+    let now = vrouter_common::time::parse_rfc3339("2026-12-05T00:00:00Z").expect("time");
+    let (bytes, signature, trust) = signed_matrix(MATRIX);
+    load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: Some(&state),
+        },
+    )
+    .expect("first matrix");
+    assert_eq!(std::fs::read_to_string(&state).expect("state").trim(), "1");
+
+    let replayed = MATRIX.replace("sequence: 1", "sequence: 0");
+    let (bytes, signature, trust) = signed_matrix(&replayed);
+    let error = load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: Some(&state),
+        },
+    )
+    .expect_err("older sequence must be rejected");
+    assert_eq!(error.code().as_str(), "VR-HW-1111");
+    assert_eq!(std::fs::read_to_string(&state).expect("state").trim(), "1");
+}
+
+#[test]
+fn duplicate_pci_identity_rows_are_rejected() {
+    let duplicate = MATRIX.to_owned()
+        + r#"  - vendor: Intel
+    pci_vendor_id: "8086"
+    product_name: Duplicate identity
+    port_count: 2
+    pmd: ice
+    pci_identity:
+      device_id: "1592"
+      subsystem_vendor_id: "8086"
+      subsystem_device_id: "0002"
+    qualification_status: candidate
+    allow_dataplane_attach: false
+"#;
+    let (bytes, signature, trust) = signed_matrix(&duplicate);
+    let error = load_signed_matrix(&bytes, &signature, &trust).expect_err("duplicate must fail");
+    assert_eq!(error.code().as_str(), "VR-HW-1112");
+}
+
+#[test]
+fn missing_matrix_is_unvalidated_and_admission_held() {
+    let tree = FixtureTree::new();
+    tree.standard_host();
+    let fs = tree.fs();
+    let inventory = Probe::new(&fs).inventory().expect("inventory");
+    let built = build_snapshot(&inventory, None, None, GENERATED_AT.to_owned(), 1);
+    assert_eq!(built.snapshot.support_status, SupportStatus::Unvalidated);
+    assert_eq!(
+        built.snapshot.nic_capabilities[0].support_status,
+        SupportStatus::Unvalidated
+    );
+    assert!(built.admission.held);
+    assert!(built
+        .snapshot
+        .support_reasons
+        .iter()
+        .any(|reason| reason.contains("not provided")));
+}
+
+#[test]
+fn matrix_state_write_failure_is_fail_closed() {
+    let tree = FixtureTree::new();
+    tree.write("/not-a-directory", "file");
+    let state = tree.root().join("not-a-directory/matrix-sequence");
+    let now = vrouter_common::time::parse_rfc3339("2026-12-05T00:00:00Z").expect("time");
+    let (bytes, signature, trust) = signed_matrix(MATRIX);
+    let error = load_signed_matrix_with_options(
+        &bytes,
+        &signature,
+        &trust,
+        MatrixLoadOptions {
+            now,
+            state_path: Some(&state),
+        },
+    )
+    .expect_err("unwritable state must fail closed");
+    assert_eq!(error.code().as_str(), "VR-HW-1113");
+}
+
+struct FixtureCommands {
+    outputs: BTreeMap<(String, Vec<String>), Result<CommandOutput, CommandError>>,
+}
+
+impl FixtureCommands {
+    fn new() -> Self {
+        Self {
+            outputs: BTreeMap::new(),
+        }
+    }
+
+    fn insert(&mut self, program: &str, args: &[&str], stdout: &str) {
+        self.outputs.insert(
+            (
+                program.to_owned(),
+                args.iter().map(|arg| (*arg).to_owned()).collect(),
+            ),
+            Ok(CommandOutput {
+                success: true,
+                stdout: stdout.to_owned(),
+                stderr: String::new(),
+            }),
+        );
+    }
+}
+
+impl CommandRunner for FixtureCommands {
+    fn output(&self, program: &str, args: &[&str]) -> Result<CommandOutput, CommandError> {
+        let key = (
+            program.to_owned(),
+            args.iter().map(|arg| (*arg).to_owned()).collect(),
+        );
+        self.outputs.get(&key).cloned().unwrap_or_else(|| {
+            Err(CommandError::NotFound {
+                program: program.to_owned(),
+            })
+        })
+    }
+}
+
+#[test]
+fn collectors_fill_versions_and_missing_commands_are_non_fatal() {
+    let tree = FixtureTree::new();
+    tree.standard_host();
+    let fs = tree.fs();
+    let mut commands = FixtureCommands::new();
+    commands.insert(
+        "ethtool",
+        &["-i", "eth0"],
+        "driver: ice\nversion: 1.12.6\nfirmware-version: 4.20\n",
+    );
+    commands.insert(
+        "devlink",
+        &["dev", "info", "pci/0000:3b:00.0"],
+        "pci/0000:3b:00.0:\n  versions:\n    running:\n      fw.version 4.20\n      fw.nvm 4.20\n",
+    );
+    let inventory = Probe::with_collectors(&fs, &commands)
+        .inventory()
+        .expect("inventory");
+    assert_eq!(inventory.nics[0].driver_version.as_deref(), Some("1.12.6"));
+    assert_eq!(inventory.nics[0].firmware_version.as_deref(), Some("4.20"));
+    assert_eq!(inventory.nics[0].nvm_version.as_deref(), Some("4.20"));
+
+    let missing = FixtureCommands::new();
+    let inventory = Probe::with_collectors(&fs, &missing)
+        .inventory()
+        .expect("inventory without commands");
+    assert!(inventory
+        .discovery_errors
+        .iter()
+        .any(|reason| reason.contains("ethtool") && reason.contains("not found")));
+    assert!(inventory
+        .discovery_errors
+        .iter()
+        .any(|reason| reason.contains("devlink") && reason.contains("not found")));
+}
+
+#[test]
+fn support_matrix_schema_requires_sequence_and_not_after() {
+    let candidate = include_str!("../../../docs/01-architecture/nic-candidate-matrix.yaml");
+    let parsed: SupportMatrixFile = serde_yaml::from_str(candidate).expect("candidate format");
+    assert_eq!(parsed.sequence, 1);
+    assert!(!parsed.not_after.is_empty());
+    assert_eq!(
+        hex::encode(&test_key().pk[..]).len(),
+        64,
+        "fixture key is hex-encoded"
+    );
+}
+
+#[test]
+fn candidate_matrix_matches_support_matrix_schema() {
+    let schema: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../docs/01-architecture/support-matrix-v1.schema.json"
+    ))
+    .expect("support matrix schema");
+    let candidate: serde_yaml::Value = serde_yaml::from_str(include_str!(
+        "../../../docs/01-architecture/nic-candidate-matrix.yaml"
+    ))
+    .expect("candidate matrix");
+    let instance = serde_json::to_value(candidate).expect("matrix JSON");
+    let validator = jsonschema::validator_for(&schema).expect("schema compile");
+    let errors: Vec<String> = validator
+        .iter_errors(&instance)
+        .map(|error| error.to_string())
+        .collect();
+    assert!(errors.is_empty(), "{errors:?}");
 }

@@ -74,7 +74,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 - Current check (2026-12-05): 0 broken relative links, 0 duplicate document IDs.
 - Contract CI (`.github/workflows/contracts.yml`) compiles all 14 protobuf files and validates the OpenAPI revision with Buf lint/breaking and oasdiff; run status is reported by CI.
 - Rust P0 CI (`.github/workflows/rust.yml`) runs pinned-toolchain fmt, clippy, workspace tests, the crate-graph check and cargo-deny.
-- Current check (2026-12-05): 82 error codes registered and referenced.
+- Current check (2026-12-05): 86 error codes registered and referenced.
 - Current check (2026-12-05): 85/85 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40. The 2026-12-05 owner decisions record Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24; Q-30 is reclassified to G7 and remains OPEN. Q-11 and Q-12 are resolved by accepted ADRs; Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved. Q-08 is approved only as a candidate manifest; exact SKU qualification remains open.
 
@@ -153,7 +153,7 @@ reference adapters TBD by Platform. Q-22 is approved only as a no-BOM-claim. Q-3
 G7 and remains open. See [G0_CLOSURE_PLAN.md](11-implementation/G0_CLOSURE_PLAN.md) for the decision
 record and waiver expiry.
 
-## P0 Rust workspace skeleton (2026-12-05)
+## P0 Rust workspace and hwprobe hardening (2026-12-05)
 
 The P0 skeleton is in `crates/` with 19 workspace members and no VPP binary linkage:
 
@@ -162,12 +162,16 @@ The P0 skeleton is in `crates/` with 19 workspace members and no VPP binary link
 - `vrouter-dp`: `DataplaneClient` dry-run/stage/apply/abort boundary plus an in-memory fake.
 - `vrouter-config`: candidate/running/startup model, commit and rollback state machine, generation
   checks and storage trait.
-- `vrouter-hwprobe`: phase-A sysfs/procfs plus opt-in rtnetlink discovery, signed support-matrix
-  verification, exact PCI identity matching, schema validation, atomic snapshot publication and
-  fail-closed BDF admission. Phase-B VPP/DPDK joins are a trait boundary only.
+- `vrouter-hwprobe`: phase-A sysfs/procfs plus opt-in rtnetlink discovery, optional read-only
+  ethtool/devlink identity collectors, signed support-matrix verification with expiry/replay and
+  duplicate-identity checks, exact PCI identity matching, schema validation, atomic snapshot
+  publication, a `probe` CLI with documented exit codes, and fail-closed BDF admission. Phase-B
+  VPP/DPDK joins are a trait boundary only.
 - Control-plane module stubs: routing, BGP, OSPF, IS-IS, BFD, subscriber, PPPoE, IPoE, RADIUS,
   policy, telemetry, log, API and CLI.
 
 All NIC support state comes from the signed matrix. The repository candidate YAML is not trusted
 for attach decisions, and no SKU is hardcoded as supported. The workspace is not a performance
-claim; P0 remaining work is tracked in `AGENTS.md` and `IMPLEMENTATION_ROADMAP.md`.
+claim; P0 remaining work is tracked in `AGENTS.md` and `IMPLEMENTATION_ROADMAP.md`. Lab evidence
+collection is defined in [HWPROBE_LAB_RUNBOOK.md](11-implementation/HWPROBE_LAB_RUNBOOK.md); its
+output is evidence input, not a support claim.

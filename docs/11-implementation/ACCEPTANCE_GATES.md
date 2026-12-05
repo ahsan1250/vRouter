@@ -13,12 +13,13 @@ boot, contract-test and hwprobe rows below are P0 implementation evidence and ar
 documentation record; they must be attached before P0 is reported complete. Waivers are recorded in
 [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 11 and expire at the gates named there.
 
-**P0 partial evidence (2026-12-05):** the Rust workspace builds and tests locally (48 tests), protobuf
+**P0 partial evidence (2026-12-05):** the Rust workspace builds and tests locally (68 tests), protobuf
 codegen compiles all 14 files, the crate graph is acyclic, `cargo deny check` passes, and phase-A
-`vrouter-hwprobe` proves fail-closed candidate/unknown/bad-signature admission with fixtures. Still
-missing for P0 completion: VPP build, boot-to-login, `vrouter-hwcap`, pre/post BDF join,
-ethtool/devlink enrichment and physical NIC evidence. See `DOCUMENTATION_VALIDATION.md`
-section 5.11.
+`vrouter-hwprobe` proves fail-closed candidate/unknown/bad-signature/expired/replayed/duplicate
+admission with fixtures, optional ethtool/devlink collectors and a `probe` CLI. Still missing for P0
+completion: VPP build, boot-to-login, `vrouter-hwcap`, pre/post BDF join, systemd preflight ordering
+and physical NIC evidence. See `DOCUMENTATION_VALIDATION.md`
+section 5.12.
 
 | Criterion | Evidence |
 |---|---|

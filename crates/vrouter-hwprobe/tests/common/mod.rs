@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
@@ -148,6 +150,8 @@ impl FixtureTree {
 pub const MATRIX: &str = r#"schema: vrouter.nic-support-matrix/v1
 matrix_id: vrouter-nic-test-matrix
 version: 0.1.0-test
+sequence: 1
+not_after: "2099-12-31T23:59:59Z"
 signature_key_id: test-key
 devices:
   - vendor: Intel

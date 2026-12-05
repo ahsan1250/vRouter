@@ -42,10 +42,12 @@ Exit: G0 decision record — blocking decisions approved or waived per the waive
 contract-test and hwprobe evidence remains P0 implementation evidence and is not claimed here.
 
 **2026-12-05 P0 status:** the Rust workspace skeleton, typed protobuf codegen, common/DP/config
-boundaries, phase-A sysfs/procfs hwprobe, signed matrix matching, schema validation, atomic snapshot
-and fail-closed admission tests are present. VPP pinned build, `vrouter-hwcap`, pre/post BDF join,
-systemd preflight ordering, boot-to-first-packet and rtnetlink/ethtool/devlink enrichment remain open.
-No performance or NIC support claim is made.
+boundaries, phase-A sysfs/procfs and opt-in rtnetlink hwprobe, optional ethtool/devlink identity
+collectors, signed matrix matching with sequence/expiry/replay and duplicate-identity checks, atomic
+sequence state, schema validation, atomic snapshot, `probe` CLI and fail-closed admission tests are
+present. VPP pinned build, `vrouter-hwcap`, pre/post BDF join, systemd preflight ordering and
+boot-to-first-packet remain open. No performance or NIC support claim is made; lab evidence collection
+is in [HWPROBE_LAB_RUNBOOK.md](HWPROBE_LAB_RUNBOOK.md).
 
 ## 3. P1 Dataplane baseline (8 weeks)
 

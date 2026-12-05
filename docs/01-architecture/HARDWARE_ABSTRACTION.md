@@ -89,7 +89,9 @@ sequenceDiagram
 ```
 
 Linux discovery uses structured sysfs, rtnetlink, ethtool generic netlink, devlink and CPUID sources.
-Do not parse human-readable `lspci` or `ethtool` output as the production source of truth.
+Phase A also provides optional read-only `ethtool -i` and `devlink dev info` argument-array collectors
+for supplemental driver/firmware identity; their output is not capability or support truth.
+Do not parse human-readable `lspci` output as the production source of truth.
 DPDK-owned device capabilities are queried inside VPP through the read-only `vrouter-hwcap` plugin.
 See [HWPROBE Implementation Specification](HWPROBE_IMPLEMENTATION_SPEC.md).
 ## 4. CPU and NUMA allocation

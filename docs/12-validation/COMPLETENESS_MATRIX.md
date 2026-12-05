@@ -1,6 +1,6 @@
 # Completeness Matrix
 
-> Document ID: VROUTER-VAL-002 | Version: 0.3.0 | Status: Draft for owner review; G0 decision record reflected
+> Document ID: VROUTER-VAL-002 | Version: 0.3.1 | Status: Draft for owner review; G0 decision record and P0 hwprobe hardening reflected
 > Phase: 4 | Last updated: 2026-12-05
 
 **Presence of a document is not approval.** This matrix records whether the required design material
@@ -21,7 +21,7 @@ exists and whether the evidence behind it is complete. It does not declare the a
 | 08 Management | CLI, GUI, SNMP, telemetry | 4 | Present | SNMP PEN placeholder; no MIB registration |
 | 09 Testing | Unit, integration, system, performance, failure | 5 | Present | Plans only; no test execution |
 | 10 Decisions | 20 mandatory + 5 scope ADRs + index | 27 | Present | 25 accepted ADRs (incl. ADR-0025/0026) + proposed ADR-0024; HA/IPv6 transition gaps |
-| 11 Implementation | Blueprint, modules, roadmap, risks, traceability, gates, G0 closure plan | 7 | Present | G0 passed with waivers W-01..W-04; P0 source authorized |
+| 11 Implementation | Blueprint, modules, roadmap, risks, traceability, gates, G0 closure plan, hwprobe lab runbook | 8 | Present | G0 passed with waivers W-01..W-04; P0 source authorized and hwprobe hardening implemented |
 | 12 Validation | Validation, completeness, open questions, technical recommendations, decision closure plan | 5 | Present | 40 questions; 7 G0 decisions recorded 2026-12-05; Q-30 G7 open; no default approved |
 
 ## 2. Coverage by requirement group

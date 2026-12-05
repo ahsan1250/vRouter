@@ -5,6 +5,8 @@ use std::path::Path;
 
 use vrouter_common::{error_codes, ErrorCode, PciBdf};
 
+use crate::collectors::{collect_devlink, collect_ethtool};
+use crate::command::CommandRunner;
 use crate::fs::FsProvider;
 use crate::model::{
     BindingMode, CpuSocket, CpuTopology, DpdkPmd, FunctionType, MemoryTopology, NumaMemory,
@@ -118,19 +120,51 @@ impl ProbeError {
 pub struct Probe<'a> {
     fs: &'a dyn FsProvider,
     netlink: bool,
+    commands: Option<&'a dyn CommandRunner>,
 }
 
 impl<'a> Probe<'a> {
     /// Creates a sysfs/procfs probe over a filesystem view.
     #[must_use]
     pub const fn new(fs: &'a dyn FsProvider) -> Self {
-        Self { fs, netlink: false }
+        Self {
+            fs,
+            netlink: false,
+            commands: None,
+        }
     }
 
     /// Creates a probe that also enriches links through rtnetlink.
     #[must_use]
     pub const fn with_netlink(fs: &'a dyn FsProvider) -> Self {
-        Self { fs, netlink: true }
+        Self {
+            fs,
+            netlink: true,
+            commands: None,
+        }
+    }
+
+    /// Creates a probe with optional ethtool/devlink collectors.
+    #[must_use]
+    pub const fn with_collectors(fs: &'a dyn FsProvider, commands: &'a dyn CommandRunner) -> Self {
+        Self {
+            fs,
+            netlink: false,
+            commands: Some(commands),
+        }
+    }
+
+    /// Creates a probe with rtnetlink enrichment and optional collectors.
+    #[must_use]
+    pub const fn with_netlink_and_collectors(
+        fs: &'a dyn FsProvider,
+        commands: &'a dyn CommandRunner,
+    ) -> Self {
+        Self {
+            fs,
+            netlink: true,
+            commands: Some(commands),
+        }
     }
 
     /// Discovers platform, CPU, NUMA, memory, hugepage and PCI/NIC facts.
@@ -460,8 +494,10 @@ impl<'a> Probe<'a> {
                 continue;
             };
             let binding_mode = binding_mode_for_driver(driver.as_deref());
-            let driver_version = read_optional(self.fs, entry.join("driver/module/version"))
+            let mut driver_version = read_optional(self.fs, entry.join("driver/module/version"))
                 .or_else(|| read_optional(self.fs, entry.join("driver/version")));
+            let mut firmware_version = read_optional(self.fs, entry.join("firmware/version"));
+            let mut nvm_version = read_optional(self.fs, entry.join("firmware/nvm_version"));
             let parent_pci_bdf = self
                 .fs
                 .read_link(&entry.join("physfn"))
@@ -478,6 +514,26 @@ impl<'a> Probe<'a> {
             };
             let bdf_string = bdf.as_str().to_owned();
             let ports = netdevs.get(&bdf_string).cloned().unwrap_or_default();
+            if let Some(commands) = self.commands {
+                if let Some(ifname) = ports.first().map(|netdev| netdev.ifname.as_str()) {
+                    let facts = collect_ethtool(commands, ifname);
+                    if facts.driver_version.is_some() {
+                        driver_version = facts.driver_version;
+                    }
+                    if facts.firmware_version.is_some() {
+                        firmware_version = facts.firmware_version;
+                    }
+                    discovery_errors.extend(facts.reasons);
+                }
+                let facts = collect_devlink(commands, &bdf_string);
+                if facts.firmware_version.is_some() {
+                    firmware_version = facts.firmware_version;
+                }
+                if facts.nvm_version.is_some() {
+                    nvm_version = facts.nvm_version;
+                }
+                discovery_errors.extend(facts.reasons);
+            }
             nics.push(NicInventory {
                 bdf,
                 vendor_id,
@@ -497,8 +553,8 @@ impl<'a> Probe<'a> {
                 pcie_negotiated_lanes: read_u32(self.fs, entry.join("current_link_width")),
                 driver,
                 driver_version,
-                firmware_version: read_optional(self.fs, entry.join("firmware/version")),
-                nvm_version: read_optional(self.fs, entry.join("firmware/nvm_version")),
+                firmware_version,
+                nvm_version,
                 ddp_version: read_optional(self.fs, entry.join("ddp/version")),
                 iommu_group: self
                     .fs

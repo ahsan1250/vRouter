@@ -103,6 +103,10 @@ pub const VR_HW_1106: ErrorCode = ErrorCode::new("VR-HW-1106");
 pub const VR_HW_1107: ErrorCode = ErrorCode::new("VR-HW-1107");
 pub const VR_HW_1108: ErrorCode = ErrorCode::new("VR-HW-1108");
 pub const VR_HW_1109: ErrorCode = ErrorCode::new("VR-HW-1109");
+pub const VR_HW_1110: ErrorCode = ErrorCode::new("VR-HW-1110");
+pub const VR_HW_1111: ErrorCode = ErrorCode::new("VR-HW-1111");
+pub const VR_HW_1112: ErrorCode = ErrorCode::new("VR-HW-1112");
+pub const VR_HW_1113: ErrorCode = ErrorCode::new("VR-HW-1113");
 pub const VR_HW_1201: ErrorCode = ErrorCode::new("VR-HW-1201");
 pub const VR_HW_1202: ErrorCode = ErrorCode::new("VR-HW-1202");
 pub const VR_HW_1203: ErrorCode = ErrorCode::new("VR-HW-1203");
@@ -188,6 +192,10 @@ pub const ALL: &[ErrorCode] = &[
     VR_HW_1107,
     VR_HW_1108,
     VR_HW_1109,
+    VR_HW_1110,
+    VR_HW_1111,
+    VR_HW_1112,
+    VR_HW_1113,
     VR_HW_1201,
     VR_HW_1202,
     VR_HW_1203,
@@ -233,6 +241,6 @@ mod tests {
         let constants: BTreeSet<_> = ALL.iter().map(|code| code.as_str().to_owned()).collect();
         assert_eq!(constants.len(), ALL.len(), "duplicate error-code constants");
         assert_eq!(documented, constants, "registry and constants differ");
-        assert_eq!(constants.len(), 82, "unexpected registry size");
+        assert_eq!(constants.len(), 86, "unexpected registry size");
     }
 }

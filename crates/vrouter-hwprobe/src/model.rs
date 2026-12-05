@@ -565,12 +565,14 @@ pub struct HwcapsSnapshot {
     pub support_status: SupportStatus,
     /// Overall reasons.
     pub support_reasons: Vec<String>,
+    /// Fail-closed admission decision.
+    pub admission: AdmissionDecision,
     /// Discovery errors.
     pub discovery_errors: Vec<String>,
 }
 
 /// Dataplane admission decision.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AdmissionDecision {
     /// Whether forwarding admission is held.
     pub held: bool,

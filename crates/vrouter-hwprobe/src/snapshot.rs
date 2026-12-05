@@ -71,15 +71,22 @@ pub fn build_snapshot(
             signature_valid: false,
         },
     };
+    let matrix_invalid = matrix.is_none() && matrix_error.is_some();
     let mut nics = Vec::new();
     let mut statuses = Vec::new();
     for nic in &inventory.nics {
         let mut evaluation = evaluate(nic, matrix);
         if matrix.is_none() {
-            evaluation.status = SupportStatus::Unsupported;
-            evaluation
-                .reasons
-                .push("signed support matrix is unavailable or invalid".to_owned());
+            evaluation.status = if matrix_invalid {
+                SupportStatus::Unsupported
+            } else {
+                SupportStatus::Unvalidated
+            };
+            evaluation.reasons.push(if matrix_invalid {
+                "signed support matrix is unavailable or invalid".to_owned()
+            } else {
+                "signed support matrix not provided".to_owned()
+            });
         }
         statuses.push(evaluation.status);
         nics.push(to_capability(
@@ -93,10 +100,9 @@ pub fn build_snapshot(
     }
 
     let mut support_reasons = Vec::new();
-    let support_status = if matrix.is_none() {
+    let support_status = if matrix_invalid {
         SupportStatus::Unsupported
-    } else if nics.is_empty() {
-        support_reasons.push("no Intel/NVIDIA Ethernet adapter discovered".to_owned());
+    } else if matrix.is_none() || nics.is_empty() {
         SupportStatus::Unvalidated
     } else {
         statuses
@@ -109,13 +115,17 @@ pub fn build_snapshot(
         support_reasons.push("no Intel/NVIDIA Ethernet adapter discovered".to_owned());
     }
     if matrix.is_none() {
-        support_reasons.push("forwarding admission held: no verified support matrix".to_owned());
+        support_reasons.push(if matrix_invalid {
+            "forwarding admission held: no verified support matrix".to_owned()
+        } else {
+            "forwarding admission held: signed support matrix not provided".to_owned()
+        });
     }
     let nics_display = nics
         .iter()
         .map(|nic| format!("{} ({})", nic.model, nic.pci_bdf))
         .collect();
-    let snapshot = HwcapsSnapshot {
+    let mut snapshot = HwcapsSnapshot {
         schema_version: HWCAPS_SCHEMA_VERSION.to_owned(),
         probe_version: env!("CARGO_PKG_VERSION").to_owned(),
         generated_at,
@@ -134,9 +144,11 @@ pub fn build_snapshot(
         support_matrix,
         support_status,
         support_reasons,
+        admission: AdmissionDecision::held("admission not evaluated"),
         discovery_errors,
     };
     let admission = admission_for(&snapshot);
+    snapshot.admission = admission.clone();
     SnapshotBuild {
         snapshot,
         admission,

@@ -1,10 +1,17 @@
 //! Signed, versioned NIC support-matrix loading and exact-identity matching.
 
 use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::Write;
+use std::path::Path;
 
 use ed25519_compact::{PublicKey, Signature};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+use tempfile::NamedTempFile;
+use time::format_description::well_known::Rfc3339;
+use time::OffsetDateTime;
+use vrouter_common::time::parse_rfc3339;
 use vrouter_common::{error_codes, ErrorCode};
 
 use crate::discovery::NicInventory;
@@ -22,6 +29,10 @@ pub struct SupportMatrixFile {
     /// Signing key identifier.
     #[serde(default)]
     pub signature_key_id: Option<String>,
+    /// Monotonic matrix sequence number.
+    pub sequence: u64,
+    /// RFC 3339 timestamp after which the matrix is rejected.
+    pub not_after: String,
     /// Candidate devices.
     #[serde(default)]
     pub devices: Vec<MatrixDevice>,
@@ -139,6 +150,24 @@ pub struct MatrixDevice {
     pub per_port_mode_validation_required: bool,
 }
 
+/// Options controlling matrix verification and replay protection.
+#[derive(Debug, Clone)]
+pub struct MatrixLoadOptions<'a> {
+    /// Verification time.
+    pub now: OffsetDateTime,
+    /// Optional atomic sequence-state file.
+    pub state_path: Option<&'a Path>,
+}
+
+impl Default for MatrixLoadOptions<'_> {
+    fn default() -> Self {
+        Self {
+            now: OffsetDateTime::now_utc(),
+            state_path: None,
+        }
+    }
+}
+
 /// Verified support matrix.
 #[derive(Debug, Clone)]
 pub struct SignedMatrix {
@@ -213,13 +242,53 @@ pub enum MatrixError {
     /// The matrix has no devices.
     #[error("support matrix has no devices")]
     Empty,
+    /// The expiry timestamp is not RFC 3339.
+    #[error("support matrix not_after is not RFC 3339: {0}")]
+    InvalidTimestamp(String),
+    /// The matrix has passed its expiry timestamp.
+    #[error("support matrix expired at {not_after} (checked {now})")]
+    Expired {
+        /// Matrix expiry timestamp.
+        not_after: String,
+        /// Verification timestamp.
+        now: String,
+    },
+    /// The matrix sequence is older than the persisted sequence.
+    #[error("support matrix sequence {sequence} is older than last accepted {last_accepted}")]
+    Replay {
+        /// Matrix sequence.
+        sequence: u64,
+        /// Persisted last-accepted sequence.
+        last_accepted: u64,
+    },
+    /// Two rows carry the same exact PCI identity.
+    #[error("duplicate PCI identity in support matrix: {identity}")]
+    DuplicateIdentity {
+        /// Normalized duplicate identity.
+        identity: String,
+    },
+    /// The persisted sequence state is unreadable or cannot be written.
+    #[error("support matrix sequence state failed: {0}")]
+    State(String),
 }
 
 impl MatrixError {
     /// Returns the registered error code.
     #[must_use]
     pub const fn code(&self) -> ErrorCode {
-        error_codes::VR_HW_1106
+        match self {
+            Self::InvalidTimestamp(_) => error_codes::VR_HW_1106,
+            Self::Expired { .. } => error_codes::VR_HW_1110,
+            Self::Replay { .. } => error_codes::VR_HW_1111,
+            Self::DuplicateIdentity { .. } => error_codes::VR_HW_1112,
+            Self::State(_) => error_codes::VR_HW_1113,
+            Self::Yaml(_)
+            | Self::MissingKeyId
+            | Self::UnknownKeyId(_)
+            | Self::KeyEncoding(_)
+            | Self::InvalidSignature
+            | Self::Empty => error_codes::VR_HW_1106,
+        }
     }
 }
 
@@ -228,6 +297,39 @@ pub fn load_signed_matrix(
     matrix_bytes: &[u8],
     signature_hex: &str,
     trust: &TrustStore,
+) -> Result<SignedMatrix, MatrixError> {
+    load_signed_matrix_with_options(
+        matrix_bytes,
+        signature_hex,
+        trust,
+        MatrixLoadOptions::default(),
+    )
+}
+
+/// Verifies a matrix at a fixed time without replay-state persistence.
+pub fn load_signed_matrix_at(
+    matrix_bytes: &[u8],
+    signature_hex: &str,
+    trust: &TrustStore,
+    now: OffsetDateTime,
+) -> Result<SignedMatrix, MatrixError> {
+    load_signed_matrix_with_options(
+        matrix_bytes,
+        signature_hex,
+        trust,
+        MatrixLoadOptions {
+            now,
+            state_path: None,
+        },
+    )
+}
+
+/// Verifies a matrix, rejects expiry/replay/duplicates and persists the sequence.
+pub fn load_signed_matrix_with_options(
+    matrix_bytes: &[u8],
+    signature_hex: &str,
+    trust: &TrustStore,
+    options: MatrixLoadOptions<'_>,
 ) -> Result<SignedMatrix, MatrixError> {
     let matrix: SupportMatrixFile = serde_yaml::from_slice(matrix_bytes)
         .map_err(|error| MatrixError::Yaml(error.to_string()))?;
@@ -248,12 +350,99 @@ pub fn load_signed_matrix(
         .map_err(|error| MatrixError::KeyEncoding(error.to_string()))?;
     key.verify(matrix_bytes, &signature)
         .map_err(|_| MatrixError::InvalidSignature)?;
+    reject_duplicate_identities(&matrix)?;
+    reject_expired(&matrix, options.now)?;
+    if let Some(path) = options.state_path {
+        let last_accepted = read_last_sequence(path)?;
+        if let Some(last_accepted) = last_accepted {
+            if matrix.sequence < last_accepted {
+                return Err(MatrixError::Replay {
+                    sequence: matrix.sequence,
+                    last_accepted,
+                });
+            }
+        }
+        persist_sequence(path, matrix.sequence)?;
+    }
     let sha256 = hex::encode(Sha256::digest(matrix_bytes));
     Ok(SignedMatrix {
         matrix,
         sha256,
         key_id,
     })
+}
+
+fn reject_expired(matrix: &SupportMatrixFile, now: OffsetDateTime) -> Result<(), MatrixError> {
+    let not_after = parse_rfc3339(&matrix.not_after)
+        .map_err(|error| MatrixError::InvalidTimestamp(error.to_string()))?;
+    if now >= not_after {
+        return Err(MatrixError::Expired {
+            not_after: matrix.not_after.clone(),
+            now: now.format(&Rfc3339).unwrap_or_default(),
+        });
+    }
+    Ok(())
+}
+
+fn reject_duplicate_identities(matrix: &SupportMatrixFile) -> Result<(), MatrixError> {
+    let mut seen = BTreeMap::<String, usize>::new();
+    for (index, device) in matrix.devices.iter().enumerate() {
+        let Some(identity) = &device.pci_identity else {
+            continue;
+        };
+        let (Some(device_id), Some(subsystem_vendor), Some(subsystem_device)) = (
+            identity.device_id.as_deref(),
+            identity.subsystem_vendor_id.as_deref(),
+            identity.subsystem_device_id.as_deref(),
+        ) else {
+            continue;
+        };
+        let key = format!(
+            "{}:{}:{}:{}",
+            device.pci_vendor_id.to_ascii_lowercase(),
+            device_id.to_ascii_lowercase(),
+            subsystem_vendor.to_ascii_lowercase(),
+            subsystem_device.to_ascii_lowercase()
+        );
+        if seen.insert(key.clone(), index).is_some() {
+            return Err(MatrixError::DuplicateIdentity { identity: key });
+        }
+    }
+    Ok(())
+}
+
+fn read_last_sequence(path: &Path) -> Result<Option<u64>, MatrixError> {
+    match std::fs::read_to_string(path) {
+        Ok(text) => text
+            .trim()
+            .parse::<u64>()
+            .map(Some)
+            .map_err(|error| MatrixError::State(format!("{}: {error}", path.display()))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(MatrixError::State(format!("{}: {error}", path.display()))),
+    }
+}
+
+fn persist_sequence(path: &Path, sequence: u64) -> Result<(), MatrixError> {
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    std::fs::create_dir_all(parent)
+        .map_err(|error| MatrixError::State(format!("{}: {error}", parent.display())))?;
+    let mut temp = NamedTempFile::new_in(parent)
+        .map_err(|error| MatrixError::State(format!("{}: {error}", parent.display())))?;
+    writeln!(temp, "{sequence}")
+        .map_err(|error| MatrixError::State(format!("{}: {error}", path.display())))?;
+    temp.as_file()
+        .sync_all()
+        .map_err(|error| MatrixError::State(format!("{}: {error}", path.display())))?;
+    temp.persist(path)
+        .map_err(|error| MatrixError::State(format!("{}: {error}", path.display())))?;
+    if let Ok(directory) = File::open(parent) {
+        let _ = directory.sync_all();
+    }
+    Ok(())
 }
 
 /// Result of exact matrix matching.

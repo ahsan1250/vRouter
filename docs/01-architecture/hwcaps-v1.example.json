@@ -183,5 +183,12 @@
   "support_reasons": [
     "Synthetic example only; never use as a production inventory"
   ],
+  "admission": {
+    "held": true,
+    "allowed_bdfs": [],
+    "reasons": [
+      "Synthetic fixture only; forwarding admission is held"
+    ]
+  },
   "discovery_errors": []
 }

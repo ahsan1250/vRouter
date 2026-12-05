@@ -1,6 +1,8 @@
 schema: vrouter.nic-candidate-matrix/v1
 matrix_id: vrouter-nic-candidate-matrix
 version: 0.1.0-draft
+sequence: 1
+not_after: "2027-12-31T23:59:59Z"
 status: candidate_inventory_only
 product_release_tuple:
   vpp: unselected

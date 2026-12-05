@@ -42,6 +42,12 @@ The machine-readable candidate inventory is [nic-candidate-matrix.yaml](nic-cand
 software tuples must be captured from the actual adapter and matched against the exact vendor/DPDK
 release documentation before promotion.
 
+The matrix format is defined by [support-matrix-v1.schema.json](support-matrix-v1.schema.json).
+Every signed matrix requires a monotonic `sequence` (`u64`) and an RFC 3339 `not_after` timestamp.
+The loader rejects expired matrices, sequences older than the persisted last-accepted value and
+duplicate complete PCI identity rows. The candidate YAML carries format values only; it is unsigned
+and cannot admit a NIC.
+
 ### 3.1 Intel
 
 | Exact adapter SKU | Port configuration / vendor speed statement | Target classes | PMD | PCIe / firmware notes | Current status |

@@ -37,6 +37,7 @@ thiserror = "2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 time = { version = "0.3", features = ["formatting", "parsing"] }
+clap = { version = "4.5", features = ["derive"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 ed25519-compact = { version = "2.6", default-features = false, features = ["std"] }
 sha2 = "0.10"
