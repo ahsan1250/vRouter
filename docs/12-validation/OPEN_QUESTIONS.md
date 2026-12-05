@@ -1,11 +1,13 @@
 # Open Questions and Decisions Required
 
-> Document ID: VROUTER-VAL-003 | Version: 0.3.1-draft | Status: Decision closure proposal for owner review
+> Document ID: VROUTER-VAL-003 | Version: 0.4.0 | Status: Owner decisions recorded 2026-12-05; G0 passed with waivers W-01..W-04
 > Phase: 4 | Last updated: 2026-12-05
 
 **Recommendations in this document are not approvals.** A question moves to `APPROVED` only when
-its named owner records an explicit approval. Approved decisions are marked individually; Q-40's
-project-owner approval and Q-08 vendor/speed envelope confirmation are recorded below. This register does not declare the architecture complete.
+its named owner records an explicit approval. The 2026-12-05 owner decisions are recorded only for
+Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24; Q-30 is reclassified to G7 and remains `OPEN`. Q-40's
+project-owner approval and Q-08's candidate-manifest approval are recorded below. This register does
+not declare the architecture complete.
 
 ## 1. Purpose
 
@@ -50,16 +52,16 @@ exactly one **decision class** and exactly one **gate status**.
 | Q-02 | Per-flow vs block/binding NAT logging | HYBRID DECISION | BLOCKING — G4/G6 | Legal/Compliance + Performance | OPEN | Revise |
 | Q-03 | Lawful access procedure and authority authentication | OWNER DECISION | POST-GA | Legal/Security | DEFERRED | Keep |
 | Q-04 | Data residency, encryption and key management | OWNER DECISION | BLOCKING — G6/GA | Legal/Security | OPEN | Keep |
-| Q-05 | Multi-node HA requirement and v1 posture | HYBRID DECISION | BLOCKING — G0 (state model); POST-GA (HA feature) | Product/Architecture | RESOLVED BY ADR-0021 — single-node v1 | Revise |
+| Q-05 | Multi-node HA requirement and v1 posture | HYBRID DECISION | BLOCKING — G0 (state model); POST-GA (HA feature) | Product/Architecture | APPROVED BY PROJECT/ARCHITECTURE OWNER (2026-12-05) — ADR-0026; single-node v1 | Revise |
 | Q-06 | 200 Gbps measurement basis | ENGINEERING DECISION | BLOCKING — G1 | Performance/QA | PROPOSED | Revise |
 | Q-07 | 64-byte per-port vs aggregate target | ENGINEERING DECISION | BLOCKING — G1 | Performance/QA | PROPOSED | Revise |
-| Q-08 | Supported NIC list, firmware and DPDK | ENGINEERING DECISION | BLOCKING — G0 | Platform | VENDOR/SPEED ENVELOPE CONFIRMED; SKU QUALIFICATION OPEN | Revise |
+| Q-08 | Supported NIC list, firmware and DPDK | ENGINEERING DECISION | BLOCKING — G0 | Platform | APPROVED AS CANDIDATE MANIFEST (2026-12-05) — all SKUs candidate-only; reference adapters TBD by Platform; NIC-Q evidence waived W-03 | Revise |
 | Q-09 | SNMP enterprise number | OWNER DECISION | BLOCKING — G6 | Platform | OPEN | Change |
-| Q-10 | Durable log buffer technology | ENGINEERING DECISION | BLOCKING — G0 | Architecture | PROPOSED | Revise |
+| Q-10 | Durable log buffer technology | ENGINEERING DECISION | BLOCKING — G0 | Architecture | APPROVED (2026-12-05) — ADR-0025; WAL mandatory, broker optional; comparison waived W-01 | Revise |
 | Q-11 | IPv6 scope: native core vs transition | HYBRID DECISION | BLOCKING — G3 | Product/IPv6 | RESOLVED BY ADR-0022 — native dual-stack core | Change |
 | Q-12 | Stateful firewall roadmap | OWNER DECISION | POST-GA | Product/Security | RESOLVED BY ADR-0023 — stateless ACL v1; stateful deferred | Keep |
 | Q-13 | ML/AI features | OWNER DECISION | POST-GA | Product | DEFERRED | Keep |
-| Q-14 | Minimum hardware sizing | ENGINEERING DECISION | BLOCKING — G0 | Platform/Performance | PROPOSED | Revise |
+| Q-14 | Minimum hardware sizing | ENGINEERING DECISION | BLOCKING — G0 | Platform/Performance | APPROVED (2026-12-05) — study plan + no-minimum statement; results waived W-04 | Revise |
 | Q-15 | Upgrade window and rollback | HYBRID DECISION | BLOCKING — G8 | SRE/Product | PROPOSED | Revise |
 | Q-16 | Backup/restore RPO/RTO | HYBRID DECISION | BLOCKING — G6 | SRE/Legal | OPEN | Revise |
 | Q-17 | Tenant model | OWNER DECISION | BLOCKING — G2 | Product | OPEN | Keep |
@@ -67,15 +69,15 @@ exactly one **decision class** and exactly one **gate status**.
 | Q-19 | IPv6 transition feature decomposition | HYBRID DECISION | BLOCKING — G3/G4 | Product/IPv6 | OPEN | New audit |
 | Q-20 | IPv6 subscriber lifecycle, ND/RA and PD scale | ENGINEERING DECISION | BLOCKING — G3 | IPv6/Subscriber | PROPOSED | New audit |
 | Q-21 | Comprehensive performance benchmark model | ENGINEERING DECISION | BLOCKING — G1/G7 | Performance/QA | PROPOSED | New audit |
-| Q-22 | Exact R640 BOM, PCIe, NUMA and memory population | ENGINEERING DECISION | BLOCKING — G0 | Platform | PROPOSED | New audit |
-| Q-23 | Event pipeline option comparison and selection | ENGINEERING DECISION | BLOCKING — G0 | Architecture | PROPOSED | New audit |
-| Q-24 | HA state ownership, recovery and future sync interfaces | HYBRID DECISION | BLOCKING — G0 (state model); POST-GA (HA feature) | Architecture/Product | PROPOSED | New audit |
+| Q-22 | Exact R640 BOM, PCIe, NUMA and memory population | ENGINEERING DECISION | BLOCKING — G0 | Platform | APPROVED AS NO-BOM-CLAIM (2026-12-05) — signed BOM waived W-02; 2 x 100G defined per profile | New audit |
+| Q-23 | Event pipeline option comparison and selection | ENGINEERING DECISION | BLOCKING — G0 | Architecture | APPROVED (2026-12-05) — ADR-0025; shared with Q-10; comparison waived W-01 | New audit |
+| Q-24 | HA state ownership, recovery and future sync interfaces | HYBRID DECISION | BLOCKING — G0 (state model); POST-GA (HA feature) | Architecture/Product | APPROVED (2026-12-05) — ADR-0026; state matrix/failure domains/future interfaces | New audit |
 | Q-25 | PTA time synchronization accuracy and timestamp format | OWNER DECISION | BLOCKING — G6 | Legal/Compliance + SRE | OPEN | New audit |
 | Q-26 | Session metadata vs payload retention | OWNER DECISION | BLOCKING — G6 | Legal/Compliance | OPEN | New audit |
 | Q-27 | Legal hold authority and duration | OWNER DECISION | BLOCKING — G6 | Legal/Compliance | OPEN | New audit |
 | Q-28 | Breach notification and penalties | OWNER DECISION | POST-GA | Legal/Compliance | DEFERRED | New audit |
 | Q-29 | RADIUS IPv6 attributes and accounting | ENGINEERING DECISION | BLOCKING — G3 | Subscriber/AAA | PROPOSED | New audit |
-| Q-30 | DPDK/VPP/NIC firmware support and upgrade policy | ENGINEERING DECISION | BLOCKING — G0/G7 | Platform/Security | PROPOSED | New audit |
+| Q-30 | DPDK/VPP/NIC firmware support and upgrade policy | ENGINEERING DECISION | BLOCKING — G7 (G0 approach only) | Platform/Security | OPEN — G7 decision; G0 records approach only | New audit |
 | Q-40 | Named RADIUS group schema and VLAN steering | HYBRID DECISION | OWNER DECISION CLOSED; implementation acceptance remains G3 | Subscriber/AAA + Architecture + Product | APPROVED BY PROJECT OWNER (2026-12-04) | New design |
 
 ## 5. Detailed register
@@ -148,18 +150,19 @@ exactly one **decision class** and exactly one **gate status**.
 | If unresolved | Deployment may violate residency rules; key-management assumptions may be wrong; compliance claim blocked. |
 | References | `../06-security/SECURITY_ARCHITECTURE.md` sections 4, 5, 5.1 and 5.2; `../07-compliance/PTA_REQUIREMENTS.md` section 8.5; `../07-compliance/RETENTION_POLICY.md` section 2.1 |
 
-### Q-05 — Multi-node HA requirement and v1 posture (resolved by ADR-0021)
+### Q-05 — Multi-node HA requirement and v1 posture (ADR-0021, extended by ADR-0026)
 
 | Field | Entry |
 |---|---|
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G0 for v1 scope; POST-GA for the HA feature |
 | Owner | Product/Architecture |
-| Status | RESOLVED BY ADR-0021 — single-node v1; recovery matrix still required |
+| Status | APPROVED — single-node v1 and state matrix accepted (2026-12-05); ADR-0026 |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 3; [ADR-0026](../10-decisions/ADR-0026.md). |
 | Prior review | Revise (2026-12-03) |
 | Question | Is single-node v1 acceptable, and what state ownership, persistence, recovery, failure-domain, and future synchronization commitments must v1 make so HA is not prohibitively difficult later? |
-| Technical finding | `ADR-0021` selects single-node v1 and documents future HA state classes and synchronization principles. `PROCESS_ARCHITECTURE.md` defines process restart and A/B upgrade. `ADR-0007` makes the Subscriber Service authoritative with 30 s checkpoints. The full ownership/persistence/recovery matrix, RPO/RTO, and versioned future sync interfaces are not yet specified. |
-| Recommended decision | Confirm single-node v1 with no HA claim. Approve the state ownership and persistence matrix in `TECHNICAL_RECOMMENDATIONS.md` section 6 before G0. Require versioned future sync interfaces and a new HA ADR before any HA implementation. |
+| Technical finding | `ADR-0021` selects single-node v1 and documents future HA state classes and synchronization principles. `PROCESS_ARCHITECTURE.md` defines process restart and A/B upgrade. `ADR-0007` makes the Subscriber Service authoritative with 30 s checkpoints. ADR-0026 now records the ownership/persistence/recovery matrix, failure domains and future interfaces; RPO/RTO remain TBD. |
+| Recorded decision | Single-node v1 with no HA claim; the state matrix, failure domains and future interfaces in ADR-0026 are accepted. RPO/RTO remain TBD, and any HA implementation requires a new accepted ADR. |
 | Reasoning and trade-offs | Single-node shortens v1 but drops sessions on node loss. If state ownership and recovery boundaries are not separated now, future HA requires invasive redesign. Documenting HA hooks does not make v1 HA. |
 | Dependencies | Q-24 (state model and sync interfaces), Q-15 (upgrade), Q-16 (backup) |
 | If unresolved | Product may promise HA that v1 cannot deliver; future HA cost and risk increase; node-loss SLA remains undefined. |
@@ -199,18 +202,19 @@ exactly one **decision class** and exactly one **gate status**.
 | If unresolved | False line-rate claims; incorrect hardware sizing; acceptance disputes. |
 | References | `../05-performance/PERFORMANCE_REQUIREMENTS.md` T-01/T-01A; `../05-performance/BENCHMARK_PLAN.md` B-01/B-01A; `TECHNICAL_RECOMMENDATIONS.md` sections 3 and 4 |
 
-### Q-08 — Supported NIC list, firmware and DPDK
+### Q-08 — Supported NIC list, firmware and DPDK (candidate manifest approved 2026-12-05)
 
 | Field | Entry |
 |---|---|
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0 |
 | Owner | Platform |
-| Status | VENDOR/SPEED ENVELOPE CONFIRMED BY PROJECT OWNER; exact SKU qualification remains OPEN |
+| Status | APPROVED AS CANDIDATE MANIFEST — all SKUs candidate-only; reference adapters TBD by Platform; NIC-Q-001..014 evidence waived W-03 |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05 as a candidate manifest only. No SKU is qualified or supported. Reference adapters: TBD by Platform. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 4; waiver W-03. |
 | Prior review | Revise (2026-12-03) |
 | Question | Which exact Intel and NVIDIA/Mellanox adapter SKUs, firmware, drivers, DPDK PMDs, PCIe configurations, RSS/queue limits and offloads are qualified? |
 | Confirmed baseline | Standard PCIe Ethernet adapters from Intel and NVIDIA/Mellanox using upstream DPDK PMDs. Port-rate classes in scope: 10G, 25G, 40G, 100G, 200G and 400G. Intel candidate PMDs: `ixgbe`, `i40e`, `ice`; NVIDIA/Mellanox candidate PMD: `mlx5`. |
-| Recommended decision | Use `NIC_QUALIFICATION_MATRIX.md` as the candidate SKU inventory: Intel X520-DA2, X710-DA2, XXV710-DA2, XL710-QDA2, E810-CQDA2, E830-CQDA2; NVIDIA ConnectX-8 C8180 (900-9X81E-00EX-ST0) and C8240 (900-9X81Q-00CN-ST0). All remain candidate/unvalidated. Require NIC-Q-001..014 and exact PCI IDs/software/host tuple before promotion. No family-wide certification or throughput guarantee. |
+| Recorded decision | Use `NIC_QUALIFICATION_MATRIX.md` as the candidate SKU inventory: Intel X520-DA2, X710-DA2, XXV710-DA2, XL710-QDA2, E810-CQDA2, E830-CQDA2; NVIDIA ConnectX-8 C8180 (900-9X81E-00EX-ST0) and C8240 (900-9X81Q-00CN-ST0). All remain candidate/unvalidated. Reference adapters: TBD by Platform. NIC-Q-001..014 and the exact PCI IDs/software/host tuple are waived W-03 until G1. No family-wide certification or throughput guarantee. |
 | Reasoning and trade-offs | The owner has selected the vendor and speed-class envelope, but NIC model variants, PCIe topology and firmware combinations remain materially different. |
 | Dependencies | Q-14 (sizing), Q-22 (reference BOM), Q-30 (firmware/upgrade policy), Q-38 (compact NIC topology) |
 | If unresolved | The platform cannot publish a qualified model list or claim line-rate performance for any untested SKU. |
@@ -233,18 +237,19 @@ exactly one **decision class** and exactly one **gate status**.
 | If unresolved | SNMP OIDs are not production-safe; MIB distribution is invalid; G6 cannot claim registration. |
 | References | `../08-management/SNMP_ARCHITECTURE.md` section 4; `../11-implementation/ACCEPTANCE_GATES.md` G6; `../10-decisions/ADR-0018.md` |
 
-### Q-10 — Durable log buffer technology
+### Q-10 — Durable log buffer technology (ADR-0025)
 
 | Field | Entry |
 |---|---|
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0 |
 | Owner | Architecture |
-| Status | PROPOSED — broker abstraction selected; product not selected |
+| Status | APPROVED — WAL mandatory, broker optional, WAL + direct ClickHouse default (2026-12-05); ADR-0025 |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 5; [ADR-0025](../10-decisions/ADR-0025.md); waiver W-01. |
 | Prior review | Revise (2026-12-03) |
 | Question | Which durable log buffer architecture is selected: native bounded queues plus WAL, Kafka-compatible broker, Redpanda, or direct durable logging? |
-| Technical finding | `ADR-0014` and `ADR-0015` select a broker abstraction; Redpanda is the default candidate and Kafka the fallback; a native pipeline and direct durable logging are under evaluation. `CGNAT_LOGGING.md` shows ring -> collector -> broker -> ClickHouse with a disk spool. No measured comparison of throughput, durability, backpressure, recovery, CPU/RAM, or operational complexity exists. No design places a synchronous broker/DB write in the fast path. |
-| Recommended decision | Use the option comparison in `TECHNICAL_RECOMMENDATIONS.md` section 5. Make a bounded local WAL/spool mandatory for durability; keep the broker optional behind a Kafka-compatible abstraction; choose the sink at G0 with measured evidence. Do not make Redpanda mandatory. |
+| Technical finding | `ADR-0014` and `ADR-0015` selected a broker abstraction; `ADR-0025` now makes the local WAL mandatory, the broker optional and WAL + direct ClickHouse the G0 default. `CGNAT_LOGGING.md` shows ring -> collector -> broker -> ClickHouse with a disk spool. No measured comparison of throughput, durability, backpressure, recovery, CPU/RAM, or operational complexity exists; that comparison is waived W-01. No design places a synchronous broker/DB write in the fast path. |
+| Recorded decision | Make a bounded local WAL/spool mandatory for durability; keep the broker optional behind a Kafka-compatible abstraction; use WAL + direct ClickHouse as the G0 default. The measured comparison is waived W-01 until G4. Do not make Redpanda mandatory. |
 | Reasoning and trade-offs | A broker adds durability and replay but also CPU/RAM, operations, and license/lock-in risk. A WAL plus direct sink is simpler but must prove replay and recovery. Native queues alone lose data on process crash. |
 | Dependencies | Q-02 (per-flow volume), Q-23 (pipeline comparison) |
 | If unresolved | G0 cannot select the logging architecture; capacity and operations plans are speculative; license risk remains. |
@@ -308,11 +313,12 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0 |
 | Owner | Platform/Performance |
-| Status | PROPOSED — no minimum is asserted |
+| Status | APPROVED — study plan and no-minimum statement (2026-12-05); results waived W-04 |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 6; waiver W-04. |
 | Prior review | Revise (2026-12-03) |
 | Question | What are the supported minimum, recommended, and maximum hardware configurations for 10K, 50K, and 100K subscribers with the required feature mix? |
 | Technical finding | `PERFORMANCE_REQUIREMENTS.md` section 2 defines an R640 measurement baseline, not a minimum. `HARDWARE_ABSTRACTION.md` section 8.1 requires a sizing study but none has been run. `CPU_BUDGET.md` and `MEMORY_BUDGET.md` are design budgets, not measurements. The reference platform also has BOM ambiguities (Q-22). |
-| Recommended decision | Run the sizing study in `TECHNICAL_RECOMMENDATIONS.md` section 4.5. Publish minimum/recommended/maximum per feature mix. Do not assert 16 cores/64 GB/2x100G as universal. |
+| Recorded decision | Approve the sizing study plan and the no-minimum statement. Study results are waived W-04 until G3; no minimum, recommended or maximum configuration is asserted at G0. Do not assert 16 cores/64 GB/2x100G as universal. |
 | Reasoning and trade-offs | Subscriber scale, NAT, QoS, logging, and database placement change CPU/memory/NIC needs. A single minimum either overprices small deployments or under-sizes large ones. |
 | Dependencies | Q-08 (NIC), Q-22 (BOM), Q-30 (firmware) |
 | If unresolved | Deployment sizing is guesswork; performance failures and cost overruns; support matrix cannot be published. |
@@ -444,45 +450,48 @@ exactly one **decision class** and exactly one **gate status**.
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0 |
 | Owner | Platform |
-| Status | PROPOSED — exact BOM not defined |
+| Status | APPROVED AS NO-BOM-CLAIM — no exact BOM asserted; signed BOM waived W-02; 2 x 100G defined per profile |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05 as a no-BOM-claim only. No exact CPU SKU, DIMM population, server BOM or PCIe/NUMA map is asserted. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 7; waiver W-02. |
 | Prior review | New audit |
 | Question | What exact R640 BOM, PCIe slot/riser map, CPU, DIMM population, NIC count/ports, and NUMA layout define each supported configuration? |
 | Technical finding | R640 has up to 3 PCIe Gen3 x16 slots, 6 memory channels per CPU, 24 DIMMs, and 48 PCIe 3.0 lanes per CPU. Before this audit, the repository said "2 x Intel Xeon Gold 8280" at 2.4 GHz; 8280 is Xeon Platinum at 2.7 GHz, and the reference docs were corrected. "128 GB, 6 channels per socket" is not a valid population with standard DIMMs; 8 x 16 GB gives 128 GB at 4 channels/socket, while 12 x 16 GB gives 192 GB at 6 channels/socket. "2 x 100G" is ambiguous between two single-port NICs and one dual-port NIC. A single Gen3 x16 slot cannot carry two 100G ports at full bidirectional rate; it can carry one 100G full-duplex port or a 200G aggregate (100G in + 100G out). |
-| Recommended decision | Define exact BOMs and slot/NUMA maps. Correct the CPU name/frequency and memory population. State whether 2 x 100G means two single-port NICs or one dual-port NIC. Validate PCIe link speed/width and NUMA locality for each BOM. |
+| Recorded decision | Record a no-BOM-claim: no exact server BOM, CPU SKU, DIMM population or PCIe/NUMA map is asserted. "2 x 100G" is defined per profile: the reference 100G ingress + 100G egress profile uses one dual-port 100G NIC in a CPU-local Gen3 x16 slot (candidate); two ports at full bidirectional 100G each is a separate profile requiring two slots and two CPU-local placements. The signed BOM is waived W-02 until G1. |
 | Reasoning and trade-offs | PCIe and NUMA placement determine achievable throughput. A dual-port NIC in one slot and two single-port NICs across two CPUs have different bandwidth and locality. Memory channels affect packet-processing performance. |
 | Dependencies | Q-08 (NIC), Q-14 (sizing), Q-30 (firmware) |
 | If unresolved | Performance targets may be unachievable on the chosen BOM; NUMA bottlenecks; misleading benchmark results. |
 | References | `../05-performance/PERFORMANCE_REQUIREMENTS.md` section 2; `../01-architecture/HARDWARE_ABSTRACTION.md` sections 2-8.1; `../05-performance/CPU_BUDGET.md`; `../05-performance/MEMORY_BUDGET.md`; `TECHNICAL_RECOMMENDATIONS.md` section 4 |
 
-### Q-23 — Event pipeline option comparison and selection
+### Q-23 — Event pipeline option comparison and selection (ADR-0025)
 
 | Field | Entry |
 |---|---|
 | Decision class | ENGINEERING DECISION |
 | Gate status | BLOCKING — G0 |
 | Owner | Architecture |
-| Status | PROPOSED — comparison required |
+| Status | APPROVED — ADR-0025 shared with Q-10; comparison waived W-01 |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 8; [ADR-0025](../10-decisions/ADR-0025.md); waiver W-01. |
 | Prior review | New audit |
 | Question | Which event pipeline option wins on throughput, durability, backpressure, recovery, CPU/RAM, and operational complexity: native bounded queues, WAL, async persistence, Kafka, Redpanda, or external DB? |
-| Technical finding | `ADR-0015` lists the options and selects a broker abstraction, but no measured comparison exists. `CGNAT_LOGGING.md` defines ring -> collector -> broker -> ClickHouse and a disk spool. `MEMORY_BUDGET.md` budgets 8 GB for the broker. No sync DB/broker write is allowed in the fast path. |
-| Recommended decision | Execute the comparison plan in `TECHNICAL_RECOMMENDATIONS.md` section 5.3 at 1K/10K/50K/100K events/s. Select the sink at G0. Keep the broker optional and the WAL mandatory for durability. |
+| Technical finding | `ADR-0015` listed the options; `ADR-0025` records the shared Q-10/Q-23 decision. No measured comparison exists; it is waived W-01. `CGNAT_LOGGING.md` defines ring -> collector -> broker -> ClickHouse and a disk spool. `MEMORY_BUDGET.md` budgets 8 GB for the broker. No sync DB/broker write is allowed in the fast path. |
+| Recorded decision | ADR-0025 records the shared Q-10/Q-23 decision: WAL mandatory, broker optional, WAL + direct ClickHouse default. The measured comparison is waived W-01 until G4; a broker cannot be enabled before it is complete. |
 | Reasoning and trade-offs | A broker adds durability and replay but also operations and license risk. WAL plus direct sink is simpler but must prove replay and recovery. Native queues alone lose data on crash. |
 | Dependencies | Q-02 (per-flow volume), Q-10 (buffer technology) |
 | If unresolved | G0 cannot select the pipeline; capacity and operations plans remain speculative. |
 | References | `../10-decisions/ADR-0014.md`; `../10-decisions/ADR-0015.md`; `../07-compliance/CGNAT_LOGGING.md`; `../05-performance/MEMORY_BUDGET.md` section 7; `TECHNICAL_RECOMMENDATIONS.md` section 5 |
 
-### Q-24 — HA state ownership, recovery and future sync interfaces
+### Q-24 — HA state ownership, recovery and future sync interfaces (ADR-0026)
 
 | Field | Entry |
 |---|---|
 | Decision class | HYBRID DECISION |
 | Gate status | BLOCKING — G0 for state model; POST-GA for HA feature |
 | Owner | Architecture/Product |
-| Status | PROPOSED — matrix proposed; no HA implementation |
+| Status | APPROVED — state matrix, failure domains and future interfaces accepted (2026-12-05); ADR-0026 |
+| Owner decision | Approved by Ahsan (project owner and architecture owner) on 2026-12-05. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 9; [ADR-0026](../10-decisions/ADR-0026.md). |
 | Prior review | New audit |
 | Question | Who owns each state class, how is it persisted and recovered, what are the failure domains, and what versioned interfaces will future HA use? |
-| Technical finding | `ADR-0021` lists state classes and future sync principles. `ADR-0007` defines subscriber ownership/checkpointing. `PROCESS_ARCHITECTURE.md` defines restart and upgrade. There is no complete state ownership/persistence/recovery matrix, no RPO/RTO, no versioned sync interface, and no failure-domain table. |
-| Recommended decision | Approve the state ownership and persistence matrix in `TECHNICAL_RECOMMENDATIONS.md` section 6. Define versioned checkpoint/config/lease/NAT journal/fencing interfaces. Keep all sync out of the packet path. Require a new ADR before HA implementation. |
+| Technical finding | `ADR-0021` lists state classes and future sync principles. `ADR-0007` defines subscriber ownership/checkpointing. `PROCESS_ARCHITECTURE.md` defines restart and upgrade. `ADR-0026` now records the complete state ownership/persistence/recovery matrix, failure domains and versioned future interfaces; RPO/RTO remain TBD. |
+| Recorded decision | ADR-0026 records the state ownership/persistence matrix, failure domains and versioned future interfaces. v1 remains single-node; no HA, failover or RPO/RTO claim; any HA implementation requires a new accepted ADR. |
 | Reasoning and trade-offs | Single-node v1 is acceptable only if state ownership and recovery are explicit. Without this, future HA requires invasive changes. |
 | Dependencies | Q-05 (HA posture), Q-15 (upgrade), Q-16 (backup) |
 | If unresolved | Future HA cost/risk; recovery behavior unclear; no defensible RPO/RTO. |
@@ -578,13 +587,14 @@ exactly one **decision class** and exactly one **gate status**.
 | Field | Entry |
 |---|---|
 | Decision class | ENGINEERING DECISION |
-| Gate status | BLOCKING — G0/G7 |
+| Gate status | BLOCKING — G7; G0 records approach only |
 | Owner | Platform/Security |
-| Status | PROPOSED — exact-SKU candidate matrix published; validated tuple and patch policy remain open |
+| Status | OPEN — G7 decision; exact-SKU candidate matrix published; validated tuple and patch policy remain open |
+| Owner decision | Reclassified from G0/G7 to G7 by Ahsan on 2026-12-05. G0 records the candidate matrix and hwprobe tuple model as the approach; the validated tuple and patch/upgrade policy remain OPEN for G7. Evidence: [G0_CLOSURE_PLAN.md](../11-implementation/G0_CLOSURE_PLAN.md) section 8. |
 | Prior review | New audit |
 | Question | Which DPDK, VPP, kernel driver, and NIC firmware combinations are validated, and what is the upgrade/patch policy? |
 | Technical finding | `NIC_QUALIFICATION_MATRIX.md` now lists exact candidate SKUs and uses DPDK 26.11 PMD documentation as a current reference. No VPP/DPDK product pair is pinned; no exact adapter/host/firmware/driver/optics tuple has passed vRouter hardware tests. `SECURITY_ARCHITECTURE.md` section 9 requires SBOM/CVE monitoring. |
-| Recommended decision | Use the exact-SKU matrix and hwprobe tuple model. DPDK 26.11 PMD documentation is a current candidate reference, not an approved product pin. Select a VPP/DPDK compatible release pair; record kernel/RDMA driver, firmware/NVM/DDP, PMD and VPP version for every supported row. Define patch/upgrade cadence and rollback tests. Reject unsupported combinations. |
+| Recorded approach | Use the exact-SKU matrix and hwprobe tuple model as the G0 approach. DPDK 26.11 PMD documentation is a current candidate reference, not an approved product pin. At G7, select a VPP/DPDK compatible release pair; record kernel/RDMA driver, firmware/NVM/DDP, PMD and VPP version for every supported row; define patch/upgrade cadence and rollback tests; reject unsupported combinations. |
 | Reasoning and trade-offs | Firmware/driver drift can break offloads or cause instability. A pinned matrix is safer but needs maintenance. |
 | Dependencies | Q-08 (NIC), Q-22 (BOM) |
 | If unresolved | Instability, CVE exposure, unsupported deployments. |
@@ -600,7 +610,7 @@ recommendations for the others are in `TECHNICAL_RECOMMENDATIONS.md`.
 | Legal/Compliance | Q-01, Q-04, Q-25, Q-26, Q-27, Q-28 |
 | Product | Q-13, Q-17, Q-32, Q-33, Q-34, Q-37 |
 | Legal/Compliance + Performance + Product | Q-02 |
-| Product/Architecture | Q-24, Q-39 |
+| Product/Architecture | Q-39 |
 | Platform | Q-09 |
 | SRE + Product | Q-15 |
 | SRE + Legal/Compliance | Q-16 |
@@ -620,14 +630,21 @@ before release.
 
 ## 7. Decision log
 
-Q-05, Q-11 and Q-12 are resolved by accepted ADRs (ADR-0021, ADR-0022 and ADR-0023). Q-40's named RADIUS group design is approved by project-owner direction on 2026-12-04; contract validation is a separate engineering evidence item. Q-35 is the same
-stateful-firewall scope question and is resolved by ADR-0023. Q-31's 2 x 14 physical-core topology and
-Q-32's desired CPU objectives are owner-confirmed inputs, but their hardware/performance feasibility is
-not established. Recommended defaults for all remaining questions are consolidated in
-`DECISION_CLOSURE_PLAN.md`. The seven G0-blocking packages (Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24)
-are operationalized in `../11-implementation/G0_CLOSURE_PLAN.md`; its `D-Qxx` identifiers are working
-labels, not allocated ADR numbers, and that plan approves nothing. A question is not approved merely
-because a recommendation was documented.
+Q-05, Q-11 and Q-12 are resolved by accepted ADRs (ADR-0021/ADR-0026, ADR-0022 and ADR-0023). Q-40's
+named RADIUS group design is approved by project-owner direction on 2026-12-04; contract validation is
+a separate engineering evidence item. Q-35 is the same stateful-firewall scope question and is resolved
+by ADR-0023. Q-31's 2 x 14 physical-core topology and Q-32's desired CPU objectives are owner-confirmed
+inputs, but their hardware/performance feasibility is not established. Recommended defaults for all
+remaining questions are consolidated in `DECISION_CLOSURE_PLAN.md`.
+
+The 2026-12-05 owner decisions record Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24. Q-10 and Q-23 share
+ADR-0025; Q-05 and Q-24 share ADR-0026. Q-08 is approved only as a candidate manifest, with reference
+adapters TBD by Platform and NIC-Q evidence waived W-03. Q-22 is approved as a no-BOM-claim, with the
+signed BOM waived W-02. Q-14 approves the study plan and the no-minimum statement, with results waived
+W-04. The Q-10/Q-23 measured comparison is waived W-01. Q-30 is reclassified to G7 and remains `OPEN`.
+No other question is approved. The waivers are recorded in
+`../11-implementation/G0_CLOSURE_PLAN.md` section 11; a question is not approved merely because a
+recommendation was documented.
 
 ## Appendix A — Prior review record (2026-12-03, retained)
 
@@ -647,7 +664,7 @@ not an approval record.
 - `DOCUMENTATION_VALIDATION.md`, `COMPLETENESS_MATRIX.md`
 - `../10-decisions/ADR_INDEX.md`
 - `../11-implementation/ACCEPTANCE_GATES.md`, `../11-implementation/IMPLEMENTATION_ROADMAP.md`
-- `../11-implementation/G0_CLOSURE_PLAN.md` (VROUTER-IM-007) — G0 decision packages; approves nothing
+- `../11-implementation/G0_CLOSURE_PLAN.md` (VROUTER-IM-007) — G0 decision record and waiver register (W-01..W-04)
 
 ---
 

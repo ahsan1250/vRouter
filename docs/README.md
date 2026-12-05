@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.2.2-draft | Status: Design baseline for review; OpenAPI, protobuf compilation, Buf lint and compatibility CI passed | Updated: 2026-12-05
+> Version: 0.3.0 | Status: Design baseline for review; G0 passed with waivers W-01..W-04; contract CI passed | Updated: 2026-12-05
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
@@ -10,16 +10,16 @@ decisions, and implementation planning.
 
 - A reviewed architectural and interface baseline with explicit open decisions.
 - Machine-readable contracts: OpenAPI 3.1 and 14 protobuf files.
-- 23 existing Architecture Decision Records plus proposed ADR-0024; the proposal is not approved.
+- 25 accepted Architecture Decision Records (ADR-0001..0023, ADR-0025, ADR-0026) plus proposed ADR-0024; the proposal is not approved.
 - A traceability matrix from every requirement to design, API, and test.
 - A classified decision register and technical recommendation set.
 
 ## What this is not
 
-- Not source code, not a build, not a tested product.
+- Not a build, not a tested product. Source code is authorized only for P0 scope; none is present yet.
 - Not a performance claim: all targets are unverified until benchmarked.
 - Not a compliance claim: PTA retention and access rules require legal approval.
-- Not multi-node HA: v1 is single-node by ADR-0021.
+- Not multi-node HA: v1 is single-node by ADR-0021 and ADR-0026.
 - Not a stateful firewall: v1 provides stateless ACLs by ADR-0023.
 
 ## Reading paths
@@ -49,7 +49,7 @@ decisions, and implementation planning.
 | [07 Compliance](07-compliance/) | PTA, CGNAT logging, audit, retention | 4 |
 | [08 Management](08-management/) | CLI, web GUI, SNMP, telemetry | 4 |
 | [09 Testing](09-testing/) | Unit, integration, system, performance, failure | 5 |
-| [10 Decisions](10-decisions/) | 24 ADR files (ADR-0024 proposed) + index | 25 |
+| [10 Decisions](10-decisions/) | 26 ADR files (ADR-0024 proposed; ADR-0025/0026 accepted) + index | 27 |
 | [11 Implementation](11-implementation/) | Blueprint, modules, roadmap, risks, traceability, gates, G0 closure plan | 7 |
 | [12 Validation](12-validation/) | Validation report, completeness, open questions, technical recommendations, decision closure plan | 5 |
 
@@ -73,13 +73,13 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 - Contract CI (`.github/workflows/contracts.yml`) compiles all 14 protobuf files and validates the OpenAPI revision with Buf lint/breaking and oasdiff; run status is reported by CI.
 - Current check (2026-12-05): 82 error codes registered and referenced.
 - Current check (2026-12-05): 85/85 requirements traced at document level; supplemental rows remain draft.
-- Open questions now include Q-01..Q-40; Q-05, Q-11 and Q-12 are resolved by accepted ADRs, Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved; Q-08 vendor/speed envelope is owner-confirmed while exact SKU qualification remains open.
+- Open questions now include Q-01..Q-40. The 2026-12-05 owner decisions record Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24; Q-30 is reclassified to G7 and remains OPEN. Q-11 and Q-12 are resolved by accepted ADRs; Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved. Q-08 is approved only as a candidate manifest; exact SKU qualification remains open.
 
 See [DOCUMENTATION_VALIDATION.md](12-validation/DOCUMENTATION_VALIDATION.md).
 
 ## Decision closure
 
-Start with [DECISION_CLOSURE_PLAN.md](12-validation/DECISION_CLOSURE_PLAN.md) for the proposed v1 engineering defaults and question-by-question disposition. Then review [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) for decisions that still require Platform, Product, Legal/Compliance, SRE or Architecture owner input. The detailed technical rationale is in [TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md). For the seven G0-blocking decisions, [G0_CLOSURE_PLAN.md](11-implementation/G0_CLOSURE_PLAN.md) defines the decision package, owner, minimum evidence and a draft default; it approves nothing.
+Start with [DECISION_CLOSURE_PLAN.md](12-validation/DECISION_CLOSURE_PLAN.md) for the proposed v1 engineering defaults and question-by-question disposition. Then review [OPEN_QUESTIONS.md](12-validation/OPEN_QUESTIONS.md) for decisions that still require Platform, Product, Legal/Compliance, SRE or Architecture owner input. The detailed technical rationale is in [TECHNICAL_RECOMMENDATIONS.md](12-validation/TECHNICAL_RECOMMENDATIONS.md). [G0_CLOSURE_PLAN.md](11-implementation/G0_CLOSURE_PLAN.md) records the 2026-12-05 owner decisions for the seven G0 questions and the waivers W-01..W-04; it does not approve Q-30 or any question outside that list.
 
 ## License
 
@@ -140,3 +140,13 @@ NUMA locality, queues, optics and offloads require a passing qualification recor
 ### Exact NIC qualification and hardware discovery (2026-12-04)
 
 Added [NIC Qualification Matrix](01-architecture/NIC_QUALIFICATION_MATRIX.md) and its [machine-readable candidate inventory](01-architecture/nic-candidate-matrix.yaml) with exact Intel and NVIDIA candidate SKUs and mandatory NIC-Q-001..014 evidence, plus [Hardware Probe Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md) for the Rust `vrouter-hwprobe`, read-only C VPP plugin and versioned snapshot lifecycle. The canonical [hwcaps JSON Schema](01-architecture/hwcaps-v1.schema.json) and a [synthetic fail-closed fixture](01-architecture/hwcaps-v1.example.json) define the runtime snapshot shape. OpenAPI and protobuf now include typed CPU/NUMA/memory and per-port observations and qualification provenance. All adapter rows remain candidate until physical qualification passes; source implementation remains G0-gated.
+
+
+## G0 decision record (2026-12-05)
+
+G0 passed with waivers W-01..W-04. Owner decisions are recorded for Q-05, Q-08, Q-10, Q-14, Q-22,
+Q-23 and Q-24; ADR-0025 covers the durable log buffer and event pipeline, and ADR-0026 covers the
+state ownership, persistence and recovery matrix. Q-08 is approved only as a candidate manifest, with
+reference adapters TBD by Platform. Q-22 is approved only as a no-BOM-claim. Q-30 is reclassified to
+G7 and remains open. See [G0_CLOSURE_PLAN.md](11-implementation/G0_CLOSURE_PLAN.md) for the decision
+record and waiver expiry.

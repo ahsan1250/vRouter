@@ -1,7 +1,7 @@
 # Architecture Decision Record Index
 
-> Document ID: VROUTER-ADR-000 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-ADR-000 | Version: 0.2.0-draft | Status: Accepted ADRs recorded through ADR-0026; ADR-0024 remains proposed
+> Phase: 4 | Last updated: 2026-12-05
 
 | ADR | Title | Status | Date | Key decision |
 |---|---|---|---|---|
@@ -28,6 +28,8 @@
 | ADR-0021 | Single-node HA posture | Accepted (revised) | 2026-12-03 | Single node v1; future HA architecture documented |
 | ADR-0022 | IPv6 scope | Accepted (revised) | 2026-12-03 | Native dual-stack core; 464XLAT/NAT64/DNS64 transition subset |
 | ADR-0023 | Firewall scope | Accepted (clarified) | 2026-12-03 | ACL only; no stateful firewall v1 |
+| ADR-0025 | Durable log buffer and event pipeline | Accepted | 2026-12-05 | WAL mandatory; broker optional; WAL + direct ClickHouse default |
+| ADR-0026 | State ownership, persistence and recovery | Accepted | 2026-12-05 | Single-node v1; binding state/failure-domain matrix; new ADR for HA |
 
 ## Status definitions
 
@@ -40,14 +42,15 @@
 
 | ID | Decision | ADR |
 |---|---|---|
-| A-01 | Multi-node HA | Resolved for v1 by ADR-0021: single node; multi-node HA deferred |
+| A-01 | Multi-node HA | Resolved for v1 by ADR-0021 and ADR-0026: single node; state matrix accepted; multi-node HA requires a new ADR |
 | A-02 | IPv6 scope: native dual-stack core + transition subset | Resolved by ADR-0022 |
 | A-03 | Stateful firewall | Resolved for v1 by ADR-0023: stateless ACL only; stateful firewall deferred |
 | A-04 | PTA retention values | Not an ADR; legal input |
 | A-05 | 200 Gbps measurement basis | Proposed measurement baseline in `12-validation/DECISION_CLOSURE_PLAN.md`; benchmark evidence pending |
-| A-06 | NIC support matrix | Exact SKU/firmware/driver qualification pending; see `12-validation/DECISION_CLOSURE_PLAN.md` |
+| A-06 | NIC support matrix | Candidate manifest approved 2026-12-05; all SKUs candidate-only; reference adapters TBD by Platform; NIC-Q evidence waived W-03 |
 | A-07 | ML scope | Out of v1 |
-| A-08 | Database and broker stack | ADR-0015 accepted; local WAL requirement and optional broker refinement proposed in `12-validation/DECISION_CLOSURE_PLAN.md` |
+| A-08 | Database and broker stack | Resolved by ADR-0025: WAL mandatory; broker optional; WAL + direct ClickHouse default; measured comparison waived W-01 |
+| A-09 | Q-30 firmware/driver/DPDK/VPP support and upgrade policy | Reclassified to G7 on 2026-12-05; G0 records approach only; policy remains open |
 
 ## Related documents
 
@@ -63,4 +66,4 @@
 |---|---|---|
 | [ADR-0024](ADR-0024.md) | Stateful Carrier-Grade Firewall Scope | Proposed; not approved |
 
-ADR-0024 does not supersede accepted ADR-0023 until explicitly approved. The owner-confirmed 2 x 14 CPU topology is a hardware input, not an ADR decision and does not alter any accepted architecture decision.
+ADR-0024 does not supersede accepted ADR-0023 until explicitly approved. ADR-0025 and ADR-0026 are accepted decisions and do not change ADR-0024's proposed status. The owner-confirmed 2 x 14 CPU topology is a hardware input, not an ADR decision and does not alter any accepted architecture decision.

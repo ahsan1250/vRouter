@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> Document ID: VROUTER-IM-005 | Version: 0.1.1-draft | Status: Draft for review
+> Document ID: VROUTER-IM-005 | Version: 0.2.0 | Status: Draft for review; G0 decision and waiver traceability added
 > Phase: 4 | Last updated: 2026-12-05
 
 Every requirement maps to design, contract, test, and evidence. A requirement without a test is not
@@ -159,3 +159,21 @@ CPU and memory performance remain unverified.
 | FR-218 | `02-subsystems/RADIUS_GROUP_STEERING.md` section 6; global Filter-Id contract | Global QoS/HQoS registry | Same Filter-Id resolves identically across groups | Draft |
 
 These supplemental rows are proposed and do not yet represent implementation or test completion.
+
+
+## 7. G0 decision and waiver traceability (2026-12-05)
+
+| Decision | Accepted ADR or record | Gate | Evidence or waiver |
+|---|---|---|---|
+| Q-05 | [ADR-0026](../10-decisions/ADR-0026.md); [OPEN_QUESTIONS.md](../12-validation/OPEN_QUESTIONS.md) | G0 | State matrix accepted; no waiver |
+| Q-08 | [OPEN_QUESTIONS.md](../12-validation/OPEN_QUESTIONS.md); [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 4 | G0 | Candidate manifest approved; reference adapters TBD by Platform; W-03 |
+| Q-10 | [ADR-0025](../10-decisions/ADR-0025.md) | G0 | WAL mandatory; broker optional; W-01 |
+| Q-14 | [OPEN_QUESTIONS.md](../12-validation/OPEN_QUESTIONS.md); [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 6 | G0 | Study plan and no-minimum statement; W-04 |
+| Q-22 | [OPEN_QUESTIONS.md](../12-validation/OPEN_QUESTIONS.md); [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 7 | G0 | No-BOM-claim; W-02 |
+| Q-23 | [ADR-0025](../10-decisions/ADR-0025.md) | G0 | Shared with Q-10; W-01 |
+| Q-24 | [ADR-0026](../10-decisions/ADR-0026.md) | G0 | State matrix, failure domains and future interfaces; no waiver |
+| Q-30 | [OPEN_QUESTIONS.md](../12-validation/OPEN_QUESTIONS.md); [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 8 | G7 | G0 approach only; policy remains OPEN |
+
+No FR/NFR was added or removed; the canonical trace remains 85/85. No error code was added or removed;
+the registry remains 82 defined and referenced. Waiver expiry is recorded in
+[G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 11 and in [ACCEPTANCE_GATES.md](ACCEPTANCE_GATES.md).

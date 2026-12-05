@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-> Document ID: VROUTER-IM-003 | Version: 0.1.1-draft | Status: Draft for review
+> Document ID: VROUTER-IM-003 | Version: 0.2.0 | Status: Draft for review; G0 passed with waivers W-01..W-04
 > Phase: 3 | Last updated: 2026-12-05
 
 Durations assume a team of 10-12 engineers (4 dataplane/C, 5 control-plane/Rust, 1 frontend, 1 QA lead,
@@ -30,14 +30,16 @@ Deliverables:
 - Protobuf/OpenAPI compiled and contract tests running.
 - systemd units, hugepages, CPU isolation, Rust `vrouter-hwprobe` and read-only VPP `vrouter-hwcap` plugin.
 - Pre-VPP sysfs/netlink inventory and post-VPP DPDK runtime inventory joined by exact PCI BDF.
-- Signed/versioned NIC support matrix, atomic hwcaps snapshot, fail-closed device admission and fixture tests.
+- Versioned NIC candidate manifest, atomic hwcaps snapshot, fail-closed device admission and fixture tests; signed NIC evidence waived W-03.
 - Boot to first packet with a static interface.
 - Broker decision record: broker vs native pipeline vs direct durable logging.
-- Exact-SKU NIC qualification matrix started with PCI IDs, firmware/driver/PMD/VPP tuples and hardware evidence.
-- Blocking open questions Q-05, Q-08, Q-10, Q-14, Q-22, Q-23, Q-24 approved; decision packages and
-  evidence in [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md).
+- Exact-SKU NIC candidate matrix published; reference adapters TBD by Platform; hardware evidence waived W-03.
+- Owner decisions Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24 recorded 2026-12-05; G0 passed with
+  waivers W-01..W-04. See [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 11.
+- Source authorization: P0 scope only, as defined in `AGENTS.md`.
 
-Exit: G0 — CI green, image boots, contracts compile, no TODO in contracts, blocking decisions approved.
+Exit: G0 decision record — blocking decisions approved or waived per the waiver register. Build, boot,
+contract-test and hwprobe evidence remains P0 implementation evidence and is not claimed here.
 
 ## 3. P1 Dataplane baseline (8 weeks)
 
@@ -45,6 +47,8 @@ Exit: G0 — CI green, image boots, contracts compile, no TODO in contracts, blo
 - RSS, queue setup, per-worker counters, drop counters.
 - Session table install/remove via DPI, no PPPoE yet.
 - Telemetry snapshot and CLI `show interfaces`.
+
+Waivers W-02 (signed BOM) and W-03 (NIC-Q/reference tuple) expire at G1.
 
 Exit: G1 — 100 Gbps IMIX with synthetic sessions; counters complete; Q-21 benchmark model approved.
 
@@ -64,6 +68,8 @@ Exit: G2 — 1M routes, 10K-prefix convergence target, VRF isolation.
 - IPoE DHCPv4/v6/PD; pools; duplicate policy; timers.
 - Checkpoint/restore; 100K session ramp.
 
+Waiver W-04 (sizing study results) expires at G3.
+
 Exit: G3 — 100K sessions, 2K/s setup, 5K/s teardown, recovery targets.
 
 ## 6. P4 NAT/CGNAT (8 weeks)
@@ -72,6 +78,8 @@ Exit: G3 — 100K sessions, 2K/s setup, 5K/s teardown, recovery targets.
 - Pool management, exhaustion, alarms.
 - Logging pipeline and lookup.
 - RFC behavioral tests.
+
+Waiver W-01 (measured pipeline comparison) expires at G4.
 
 Exit: G4 — 4M NAT sessions, zero forwarding impact on log outage, lookup targets.
 
@@ -96,6 +104,8 @@ Exit: G6 — command/API coverage, compliance query targets, security review.
 - 72-hour soak; chaos suite; failure matrix.
 - Performance matrix; regression baselines.
 - Penetration test; dependency and license review.
+
+Q-30 firmware/driver/DPDK/VPP support and upgrade policy decision is due at G7.
 
 Exit: G7 — all failure tests pass, no critical/high finding, performance targets met or waived.
 

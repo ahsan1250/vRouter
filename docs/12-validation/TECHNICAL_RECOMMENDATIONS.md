@@ -1,11 +1,15 @@
 # Technical Recommendations for Open Engineering Decisions
 
-> Document ID: VROUTER-VAL-004 | Version: 0.1.0-audit | Status: Draft for owner review
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-VAL-004 | Version: 0.2.0 | Status: Technical rationale; 2026-12-05 G0 decisions recorded in OPEN_QUESTIONS and ADR-0025/0026
+> Phase: 4 | Last updated: 2026-12-05
 
 This document supports `OPEN_QUESTIONS.md` (VROUTER-VAL-003). It records the technical investigation
 behind the engineering and hybrid decisions. **Recommendations are proposals, not approvals.** No
 performance number in this document is a measured product result.
+
+**2026-12-05 update.** G0 passed with waivers W-01..W-04. The owner decisions for Q-05, Q-08, Q-10,
+Q-14, Q-22, Q-23 and Q-24 are recorded in `OPEN_QUESTIONS.md`, `ADR-0025` and `ADR-0026`; Q-30 is
+reclassified to G7. The analysis below remains technical rationale, not an additional approval.
 
 ## 1. Evidence rules
 
@@ -366,7 +370,7 @@ Before any multi-node HA claim, define:
 ### 6.4 Recommendation
 
 1. Confirm single-node v1 and no HA claim.
-2. Approve the state ownership and persistence matrix before G0.
+2. The state ownership and persistence matrix is recorded in ADR-0026 (2026-12-05).
 3. Require future sync interfaces to be versioned and out of the packet path.
 4. Require a new ADR before any HA implementation.
 

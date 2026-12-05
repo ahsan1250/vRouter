@@ -2,9 +2,9 @@
 
 ## Project
 
-Carrier-grade software-defined vRouter / vBNG / BRAS. Apache-2.0. Documentation-first: the current
-phase produces design and contracts only. Do not write implementation code until the owner authorizes
-G0.
+Carrier-grade software-defined vRouter / vBNG / BRAS. Apache-2.0. Documentation-first. The G0 decision
+record passed with waivers on 2026-12-05; source code is authorized only for the P0 scope in
+"Source authorization" below.
 
 ## Current status
 
@@ -13,12 +13,14 @@ G0.
 - No source code, build system, or tests exist.
 - `docs/12-validation/` records validation results, the decision register, and technical recommendations.
 - Open questions Q-01..Q-18 were reviewed on 2026-12-03 (7 Keep, 9 Revise, 2 Change); a full audit
-  expanded the register to Q-01..Q-40. No default is approved. See
+  expanded the register to Q-01..Q-40. No default is approved except the 2026-12-05 owner decisions. See
   `docs/12-validation/OPEN_QUESTIONS.md` and `docs/12-validation/TECHNICAL_RECOMMENDATIONS.md`.
-- Q-08 vendor/speed envelope is owner-confirmed; exact Intel/NVIDIA SKU rows are candidate only in `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
+- Q-08 is approved only as a candidate manifest (2026-12-05); all Intel/NVIDIA SKU rows remain candidate-only and reference adapters are TBD by Platform. See `docs/01-architecture/NIC_QUALIFICATION_MATRIX.md` and `nic-candidate-matrix.yaml`.
 - `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md` defines Rust host/runtime discovery and the read-only C VPP `vrouter-hwcap` plugin. OpenAPI/protobuf include per-port capability and support-matrix provenance fields.
 - Contract CI (`.github/workflows/contracts.yml`) validates OpenAPI, all 14 protobuf files, Buf lint/breaking checks, OpenAPI compatibility, the 8-SKU candidate YAML, hwcaps JSON Schema and fail-closed fixture. Run status is reported by CI; do not treat a run ID recorded in a document as current.
-- G0 is blocked until the blocking questions and owner approvals in `OPEN_QUESTIONS.md` are closed.
+- The G0 decision record passed with waivers W-01..W-04 on 2026-12-05. Owner decisions are recorded for
+  Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24. Q-30 is reclassified from G0/G7 to G7 and remains `OPEN`;
+  G0 records the approach only. No other question is approved.
 
 ## Layout
 
@@ -33,7 +35,7 @@ docs/06-security/        threat model, boundaries, test plan
 docs/07-compliance/      PTA, CGNAT logging, audit, retention
 docs/08-management/      CLI, GUI, SNMP, telemetry
 docs/09-testing/         unit, integration, system, performance, failure
-docs/10-decisions/       ADR-0001..0024 + index (ADR-0024 proposed)
+docs/10-decisions/       ADR-0001..0026 + index (ADR-0024 proposed; ADR-0025/0026 accepted)
 docs/11-implementation/  blueprint, modules, roadmap, risks, traceability, gates
 docs/12-validation/      validation, completeness, open questions, technical recommendations
 ```
@@ -81,19 +83,43 @@ python3 -c "import yaml;d=yaml.safe_load(open('docs/03-interfaces/openapi/vroute
 - Do not claim measured performance; targets are unverified.
 - Do not add multi-node HA or stateful firewall without a superseding ADR.
 - Do not link GPL code into the Apache-2.0 product; FRR is arm's-length only.
-- Do not make Redpanda mandatory; use the broker abstraction and record the G0 decision.
+- Do not make Redpanda mandatory; ADR-0025 makes the local WAL mandatory and the broker optional.
 - Do not assert a minimum hardware configuration before the sizing study.
 - Do not assert an exact R640 BOM, PCIe/NUMA map, or DIMM population without validation.
 - Do not treat the current pps targets as valid; see `TECHNICAL_RECOMMENDATIONS.md` section 3.2.
 - Do not claim 100G per port or 200G aggregate at 64 B without a benchmark record.
 - Do not restrict IPv6 to NAT64/DNS64/464XLAT; native dual-stack is core (ADR-0022).
 - Do not claim per-flow NAT logging is mandatory or optional before the impact comparison.
+- Do not claim Q-30 firmware/driver/DPDK/VPP support or upgrade policy is approved; it is a G7 decision.
+- Do not claim a BOM, NIC support, benchmark or sizing result covered by waivers W-01..W-04.
 - Do not put secrets, credentials, or real subscriber data in docs or examples.
 - Keep `docs/README.md`, `TRACEABILITY_MATRIX.md`, and `ADR_INDEX.md` current when adding documents.
 
+## Source authorization (2026-12-05)
+
+The G0 decision record passed with waivers W-01..W-04. Source code is authorized only for the P0 scope:
+
+- Rust workspace skeleton.
+- Proto codegen crate.
+- Config/validation crate.
+- `vrouter-hwprobe`, fail-closed, per `docs/01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md`.
+
+Not authorized:
+
+- VPP/DPDK plugins.
+- NIC-specific tuning.
+- Dataplane forwarding.
+- Any performance, support, compliance or HA claim.
+
+Any expansion beyond this list needs an owner decision and, where the architecture changes, an accepted
+ADR.
+
 ## Next work
 
-1. Obtain owner approvals for the blocking questions in `docs/12-validation/OPEN_QUESTIONS.md`.
-2. Do not start G0 source implementation until Q-05, Q-08 exact SKU/tuple qualification, Q-10, Q-14, Q-22, Q-23, Q-24 and the owner decisions are approved.
-3. Qualify exact candidate NIC SKUs physically; capture PCI device/subsystem IDs, firmware/NVM/DDP, kernel/RDMA driver, DPDK PMD, VPP tuple, PCIe/NUMA, optics, queues and NIC-Q-001..014 evidence. Do not promote candidates by family name.
-4. Keep documentation and contracts in the same PR as any later code changes.
+1. Implement only the P0 source scope above. Keep documentation and contracts in the same PR as code.
+2. Honor waiver expiries: W-02 and W-03 at G1, W-04 at G3, W-01 at G4; Q-30 at G7. A gate cannot pass
+   without the artifact or a new owner-approved waiver.
+3. Qualify exact candidate NIC SKUs physically before any NIC support claim; capture PCI
+   device/subsystem IDs, firmware/NVM/DDP, kernel/RDMA driver, DPDK PMD, VPP tuple, PCIe/NUMA, optics,
+   queues and NIC-Q-001..014 evidence. Do not promote candidates by family name.
+4. Keep `docs/README.md`, `TRACEABILITY_MATRIX.md` and `ADR_INDEX.md` current when adding documents.
