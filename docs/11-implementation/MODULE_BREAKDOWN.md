@@ -1,7 +1,7 @@
 # Module Breakdown
 
-> Document ID: VROUTER-IM-002 | Version: 0.1.0-draft | Status: Draft for review
-> Phase: 3 | Last updated: 2026-12-03
+> Document ID: VROUTER-IM-002 | Version: 0.2.0 | Status: Draft for review; P0 skeleton status added
+> Phase: 3 | Last updated: 2026-12-05
 
 LOC values are rough planning estimates, not commitments. Owners are roles, not named people.
 
@@ -26,7 +26,7 @@ LOC values are rough planning estimates, not commitments. Owners are roles, not 
 | `vrouter-log` | Ring drain, normalize, broker abstraction, ClickHouse, chain | common | 10,000 | Compliance |
 | `vrouter-api` | REST/OpenAPI, gRPC, WebSocket, OIDC, RBAC | all | 12,000 | Management |
 | `vrouter-cli` | Parser, registry, modes, renderer | api | 8,000 | Management |
-| `vrouter-hwprobe` | Rust read-only CPU/NUMA/PCI/NIC discovery, exact support-matrix matching, versioned hwcaps snapshots | common, VPP API client | 3,000 | Platform |
+| `vrouter-hwprobe` | Rust read-only CPU/NUMA/PCI/NIC discovery, exact support-matrix matching, versioned hwcaps snapshots | common; phase-B VPP API trait boundary | 3,000 | Platform |
 
 ### Hardware capability plugin (C; VPP process, not packet path)
 
@@ -76,7 +76,24 @@ This excludes generated code and vendored dependencies.
 - `log` and `telemetry` are consumers, never in the forwarding path.
 - No circular crate dependencies; enforced in CI.
 
-## 6. Related documents
+## 6. P0 workspace status (2026-12-05)
+
+The workspace has 19 members. Only the P0 crates below contain behavior; the rest are compileable
+stubs that establish the dependency graph.
+
+| Crate | P0 state | Evidence |
+|---|---|---|
+| `vrouter-common` | Implemented | Registered error constants, IDs, time, tracing; unit tests |
+| `vrouter-proto` | Implemented | `build.rs` compiles 14 canonical protobuf files; generated-type tests |
+| `vrouter-dp` | Implemented boundary | `DataplaneClient` dry-run/stage/apply/abort and in-memory fake |
+| `vrouter-config` | Implemented boundary | Commit/rollback, generation, compensation and storage trait; 8 integration tests |
+| `vrouter-hwprobe` | Phase A implemented | Sysfs/procfs plus opt-in rtnetlink inventory, signed matrix, schema validation, atomic snapshot, fail-closed admission; 14 tests |
+| Routing, BGP, OSPF, IS-IS, BFD, subscriber, PPPoE, IPoE, RADIUS, policy, telemetry, log, API, CLI | Stubs | Compile and crate-graph tests only |
+
+Not implemented in P0: ethtool/devlink enrichment, VPP `vrouter-hwcap`, pre/post BDF join,
+systemd ordering, boot-to-first-packet and any forwarding dataplane. See `AGENTS.md` next work.
+
+## 7. Related documents
 
 - `IMPLEMENTATION_BLUEPRINT.md`, `IMPLEMENTATION_ROADMAP.md`
 - `../01-architecture/DEPENDENCY_MAP.md`

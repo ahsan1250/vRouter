@@ -1,0 +1,80 @@
+name: Rust P0
+
+on:
+  push:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "rustfmt.toml"
+      - "deny.toml"
+      - "crates/**"
+      - "scripts/check_crate_graph.py"
+      - "docs/03-interfaces/protobuf/**"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "docs/01-architecture/nic-candidate-matrix.yaml"
+      - ".github/workflows/rust.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "rustfmt.toml"
+      - "deny.toml"
+      - "crates/**"
+      - "scripts/check_crate_graph.py"
+      - "docs/03-interfaces/protobuf/**"
+      - "docs/01-architecture/hwcaps-v1.schema.json"
+      - "docs/01-architecture/nic-candidate-matrix.yaml"
+      - ".github/workflows/rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: fmt, clippy, test, deny, crate graph
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt, clippy
+
+      - name: Confirm pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$(rustc --version | cut -d' ' -f2)" = "1.100.1"
+          rustc --version
+          cargo --version
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy with warnings denied
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test workspace
+        run: cargo test --workspace
+
+      - name: Check crate dependency graph
+        run: python3 scripts/check_crate_graph.py
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: Check licenses and advisories
+        run: cargo deny check

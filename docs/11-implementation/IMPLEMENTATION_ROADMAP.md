@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-> Document ID: VROUTER-IM-003 | Version: 0.2.0 | Status: Draft for review; G0 passed with waivers W-01..W-04
+> Document ID: VROUTER-IM-003 | Version: 0.2.1 | Status: Draft for review; G0 passed with waivers W-01..W-04; P0 skeleton started
 > Phase: 3 | Last updated: 2026-12-05
 
 Durations assume a team of 10-12 engineers (4 dataplane/C, 5 control-plane/Rust, 1 frontend, 1 QA lead,
@@ -40,6 +40,12 @@ Deliverables:
 
 Exit: G0 decision record — blocking decisions approved or waived per the waiver register. Build, boot,
 contract-test and hwprobe evidence remains P0 implementation evidence and is not claimed here.
+
+**2026-12-05 P0 status:** the Rust workspace skeleton, typed protobuf codegen, common/DP/config
+boundaries, phase-A sysfs/procfs hwprobe, signed matrix matching, schema validation, atomic snapshot
+and fail-closed admission tests are present. VPP pinned build, `vrouter-hwcap`, pre/post BDF join,
+systemd preflight ordering, boot-to-first-packet and rtnetlink/ethtool/devlink enrichment remain open.
+No performance or NIC support claim is made.
 
 ## 3. P1 Dataplane baseline (8 weeks)
 

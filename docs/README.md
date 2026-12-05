@@ -1,6 +1,6 @@
 # vRouter Documentation
 
-> Version: 0.3.0 | Status: Design baseline for review; G0 passed with waivers W-01..W-04; contract CI passed | Updated: 2026-12-05
+> Version: 0.4.0 | Status: Design baseline for review; G0 passed with waivers W-01..W-04; P0 Rust skeleton present | Updated: 2026-12-05
 
 This is the documentation-first design set for a carrier-grade software-defined vRouter / vBNG / BRAS.
 It covers architecture, interfaces, dataplane, performance, security, compliance, management, testing,
@@ -10,13 +10,15 @@ decisions, and implementation planning.
 
 - A reviewed architectural and interface baseline with explicit open decisions.
 - Machine-readable contracts: OpenAPI 3.1 and 14 protobuf files.
+- A P0 Rust workspace skeleton with 19 crates and executable unit/integration tests; no packet forwarding.
 - 25 accepted Architecture Decision Records (ADR-0001..0023, ADR-0025, ADR-0026) plus proposed ADR-0024; the proposal is not approved.
 - A traceability matrix from every requirement to design, API, and test.
 - A classified decision register and technical recommendation set.
 
 ## What this is not
 
-- Not a build, not a tested product. Source code is authorized only for P0 scope; none is present yet.
+- Not a product build or tested release. Source is authorized only for P0 scope; the skeleton is
+  present, but VPP, boot-to-first-packet and forwarding dataplane are not.
 - Not a performance claim: all targets are unverified until benchmarked.
 - Not a compliance claim: PTA retention and access rules require legal approval.
 - Not multi-node HA: v1 is single-node by ADR-0021 and ADR-0026.
@@ -71,6 +73,7 @@ The language boundary is explicit: the complete vRouter control plane is Rust; t
 
 - Current check (2026-12-05): 0 broken relative links, 0 duplicate document IDs.
 - Contract CI (`.github/workflows/contracts.yml`) compiles all 14 protobuf files and validates the OpenAPI revision with Buf lint/breaking and oasdiff; run status is reported by CI.
+- Rust P0 CI (`.github/workflows/rust.yml`) runs pinned-toolchain fmt, clippy, workspace tests, the crate-graph check and cargo-deny.
 - Current check (2026-12-05): 82 error codes registered and referenced.
 - Current check (2026-12-05): 85/85 requirements traced at document level; supplemental rows remain draft.
 - Open questions now include Q-01..Q-40. The 2026-12-05 owner decisions record Q-05, Q-08, Q-10, Q-14, Q-22, Q-23 and Q-24; Q-30 is reclassified to G7 and remains OPEN. Q-11 and Q-12 are resolved by accepted ADRs; Q-31 core topology and Q-32 desired CPU objectives are owner-confirmed; Q-40 RADIUS group design is project-owner-approved. Q-08 is approved only as a candidate manifest; exact SKU qualification remains open.
@@ -139,8 +142,7 @@ NUMA locality, queues, optics and offloads require a passing qualification recor
 
 ### Exact NIC qualification and hardware discovery (2026-12-04)
 
-Added [NIC Qualification Matrix](01-architecture/NIC_QUALIFICATION_MATRIX.md) and its [machine-readable candidate inventory](01-architecture/nic-candidate-matrix.yaml) with exact Intel and NVIDIA candidate SKUs and mandatory NIC-Q-001..014 evidence, plus [Hardware Probe Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md) for the Rust `vrouter-hwprobe`, read-only C VPP plugin and versioned snapshot lifecycle. The canonical [hwcaps JSON Schema](01-architecture/hwcaps-v1.schema.json) and a [synthetic fail-closed fixture](01-architecture/hwcaps-v1.example.json) define the runtime snapshot shape. OpenAPI and protobuf now include typed CPU/NUMA/memory and per-port observations and qualification provenance. All adapter rows remain candidate until physical qualification passes; source implementation remains G0-gated.
-
+Added [NIC Qualification Matrix](01-architecture/NIC_QUALIFICATION_MATRIX.md) and its [machine-readable candidate inventory](01-architecture/nic-candidate-matrix.yaml) with exact Intel and NVIDIA candidate SKUs and mandatory NIC-Q-001..014 evidence, plus [Hardware Probe Implementation Specification](01-architecture/HWPROBE_IMPLEMENTATION_SPEC.md) for the Rust `vrouter-hwprobe`, read-only C VPP plugin and versioned snapshot lifecycle. The canonical [hwcaps JSON Schema](01-architecture/hwcaps-v1.schema.json) and a [synthetic fail-closed fixture](01-architecture/hwcaps-v1.example.json) define the runtime snapshot shape. OpenAPI and protobuf now include typed CPU/NUMA/memory and per-port observations and qualification provenance. All adapter rows remain candidate until physical qualification passes. P0 phase-A discovery and fail-closed admission exist; phase B and physical qualification remain pending.
 
 ## G0 decision record (2026-12-05)
 
@@ -150,3 +152,22 @@ state ownership, persistence and recovery matrix. Q-08 is approved only as a can
 reference adapters TBD by Platform. Q-22 is approved only as a no-BOM-claim. Q-30 is reclassified to
 G7 and remains open. See [G0_CLOSURE_PLAN.md](11-implementation/G0_CLOSURE_PLAN.md) for the decision
 record and waiver expiry.
+
+## P0 Rust workspace skeleton (2026-12-05)
+
+The P0 skeleton is in `crates/` with 19 workspace members and no VPP binary linkage:
+
+- `vrouter-common`: registered error codes, typed IDs, RFC 3339 time and tracing initialization.
+- `vrouter-proto`: tonic/prost bindings generated from the 14 canonical protobuf files.
+- `vrouter-dp`: `DataplaneClient` dry-run/stage/apply/abort boundary plus an in-memory fake.
+- `vrouter-config`: candidate/running/startup model, commit and rollback state machine, generation
+  checks and storage trait.
+- `vrouter-hwprobe`: phase-A sysfs/procfs plus opt-in rtnetlink discovery, signed support-matrix
+  verification, exact PCI identity matching, schema validation, atomic snapshot publication and
+  fail-closed BDF admission. Phase-B VPP/DPDK joins are a trait boundary only.
+- Control-plane module stubs: routing, BGP, OSPF, IS-IS, BFD, subscriber, PPPoE, IPoE, RADIUS,
+  policy, telemetry, log, API and CLI.
+
+All NIC support state comes from the signed matrix. The repository candidate YAML is not trusted
+for attach decisions, and no SKU is hardcoded as supported. The workspace is not a performance
+claim; P0 remaining work is tracked in `AGENTS.md` and `IMPLEMENTATION_ROADMAP.md`.

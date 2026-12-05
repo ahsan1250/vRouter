@@ -1,7 +1,7 @@
 # Hardware Probe Implementation Specification
 
-> Document ID: VROUTER-AR-010 | Version: 0.1.0-draft | Status: Code-ready design; G0 source gate remains closed
-> Phase: 4 | Last updated: 2026-12-04
+> Document ID: VROUTER-AR-010 | Version: 0.2.0 | Status: P0 phase-A implemented; phase-B VPP/DPDK pending
+> Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Purpose
 
@@ -10,9 +10,9 @@ memory, PCIe, NIC, driver, firmware and runtime dataplane capabilities. The prob
 versioned, auditable hardware snapshot. It must distinguish facts observed on the running machine
 from capabilities advertised by the manufacturer and combinations qualified by vRouter.
 
-This is a design and interface specification. The repository currently has no source workspace,
-build system or executable tests. Source implementation remains gated by G0 as stated in
-`AGENTS.md` and `ACCEPTANCE_GATES.md`.
+This is the design and interface specification. The authorized P0 workspace now contains
+`vrouter-hwprobe` phase-A discovery (sysfs/procfs), signed matrix verification, schema validation,
+atomic snapshot publication and fail-closed admission. ethtool/devlink netlink, the VPP `vrouter-hwcap` plugin and the pre/post BDF join remain pending; an opt-in rtnetlink collector is present. See `AGENTS.md` source authorization.
 
 ## 2. Ownership and process boundary
 
@@ -211,7 +211,9 @@ workflow may perform those actions after explicit operator approval and audit.
 | Stale snapshot | Alarm and fail startup if age exceeds configured policy | `VR-HW-1109` |
 
 The hardware discovery error codes in this table are registered in
-`docs/03-interfaces/ERROR_CODE_REGISTRY.md`. Their runtime behavior remains unimplemented until G0.
+`docs/03-interfaces/ERROR_CODE_REGISTRY.md`. Phase A implements the PCI-inventory, unknown-ID,
+matrix-signature, NUMA and PCIe paths. The runtime BDF-join, stale-snapshot and DPDK-unavailable paths
+remain pending with phase B.
 
 ## 9. Test plan
 
@@ -243,14 +245,14 @@ Store raw logs, machine-readable results, environment manifest and SHA-256 hashe
 
 ## 10. Implementation sequence after G0
 
-1. Create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
-2. Implement PCI/sysfs and rtnetlink discovery; no shell parsing.
-3. Implement ethtool/devlink netlink collectors with explicit field provenance.
-4. Define and implement versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
-5. Add signed support-matrix loader, exact-match engine and deterministic status calculation.
-6. Add atomic JSON snapshot, Rust service API, REST/gRPC/CLI integration.
-7. Add VM fixtures and hardware-in-the-loop CI stages.
-8. Qualify each exact SKU/tuple; promote only with reviewed evidence.
+1. **Done (P0):** create Rust workspace and `vrouter-hwprobe` crate with typed model and schema tests.
+2. **Done (P0):** PCI/sysfs discovery and opt-in rtnetlink link enrichment are implemented without shell parsing.
+3. **Pending:** ethtool/devlink netlink collectors with explicit field provenance.
+4. **Pending:** versioned `vrouter-hwcap` VPP plugin using DPDK ethdev info APIs.
+5. **Done (P0):** signed support-matrix loader, exact-match engine and deterministic status calculation.
+6. **Partial (P0):** atomic JSON snapshot is implemented; service API and REST/gRPC/CLI integration are pending.
+7. **Pending:** VM fixtures and hardware-in-the-loop CI stages. Sysfs fixture tests exist.
+8. **Pending:** qualify each exact SKU/tuple; promote only with reviewed evidence.
 
 ## 11. Related documents
 
