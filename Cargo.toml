@@ -1,0 +1,66 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/vrouter-common",
+    "crates/vrouter-proto",
+    "crates/vrouter-dp",
+    "crates/vrouter-config",
+    "crates/vrouter-routing",
+    "crates/vrouter-bgp",
+    "crates/vrouter-ospf",
+    "crates/vrouter-isis",
+    "crates/vrouter-bfd",
+    "crates/vrouter-subscriber",
+    "crates/vrouter-pppoe",
+    "crates/vrouter-ipoe",
+    "crates/vrouter-radius",
+    "crates/vrouter-policy",
+    "crates/vrouter-telemetry",
+    "crates/vrouter-log",
+    "crates/vrouter-api",
+    "crates/vrouter-cli",
+    "crates/vrouter-hwprobe",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+repository = "https://github.com/ahsan1250/vRouter"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+time = { version = "0.3", features = ["formatting", "parsing"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+ed25519-compact = { version = "2.6", default-features = false, features = ["std"] }
+sha2 = "0.10"
+hex = "0.4"
+jsonschema = "0.26"
+tempfile = "3"
+ipnet = { version = "2", features = ["serde"] }
+libc = "0.2"
+netlink-packet-core = "1.0.0-rc2"
+netlink-packet-route = { version = "1.0.0-rc2", default-features = false, features = ["link"] }
+netlink-sys = "1.0.0-rc2"
+tonic = "0.12"
+prost = "0.13"
+prost-types = "0.13"
+tonic-build = "0.12"
+prost-build = "0.13"
+protoc-bin-vendored = "3"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_crate_dependencies = "allow"
+
+[workspace.lints.cargo]
+unused_dependencies = "allow"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }

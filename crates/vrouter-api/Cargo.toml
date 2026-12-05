@@ -1,0 +1,22 @@
+[package]
+name = "vrouter-api"
+description = "REST/gRPC management API skeleton."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+vrouter-common = { version = "0.1.0", path = "../vrouter-common" }
+vrouter-config = { version = "0.1.0", path = "../vrouter-config" }
+vrouter-routing = { version = "0.1.0", path = "../vrouter-routing" }
+vrouter-subscriber = { version = "0.1.0", path = "../vrouter-subscriber" }
+vrouter-policy = { version = "0.1.0", path = "../vrouter-policy" }
+vrouter-dp = { version = "0.1.0", path = "../vrouter-dp" }
+vrouter-telemetry = { version = "0.1.0", path = "../vrouter-telemetry" }
+vrouter-log = { version = "0.1.0", path = "../vrouter-log" }
+vrouter-hwprobe = { version = "0.1.0", path = "../vrouter-hwprobe" }

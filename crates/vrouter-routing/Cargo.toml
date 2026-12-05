@@ -1,0 +1,15 @@
+[package]
+name = "vrouter-routing"
+description = "Routing control-plane skeleton."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+vrouter-common = { version = "0.1.0", path = "../vrouter-common" }
+vrouter-dp = { version = "0.1.0", path = "../vrouter-dp" }

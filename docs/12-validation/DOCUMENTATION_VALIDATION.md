@@ -1,13 +1,13 @@
 # Documentation Validation
 
-> Document ID: VROUTER-VAL-001 | Version: 0.4.0-audit | Status: Draft for owner review; G0 decision record validated
+> Document ID: VROUTER-VAL-001 | Version: 0.5.0 | Status: Draft for owner review; G0 record and P0 skeleton validated
 > Phase: 4 | Last updated: 2026-12-05
 
 ## 1. Scope
 
 This report validates the design documentation set: internal consistency, link integrity, contract
-syntax, identifier hygiene, and coverage against the product requirements. It does not validate an
-implementation, because none exists.
+syntax, identifier hygiene, and coverage against the product requirements. It validates the P0
+skeleton only; no P1+ implementation, forwarding path, VPP build or physical NIC qualification exists.
 
 ## 2. Method
 
@@ -303,3 +303,29 @@ protobuf or OpenAPI file was changed.
 The G0 decision record is recorded as PASSED WITH WAIVERS (W-01..W-04). The waivers expire at G1 (W-02, W-03), G3 (W-04)
 and G4 (W-01); Q-30 remains OPEN for G7. No performance, compliance, HA, BOM or NIC support claim is
 added by this record.
+
+## 5.11 P0 Rust workspace skeleton validation (2026-12-05)
+
+Added the authorized P0 workspace: 19 crates, typed protobuf codegen, common IDs/errors/time,
+dataplane trait plus fake, config commit/rollback tests, and phase-A `vrouter-hwprobe`. The hwprobe
+performs sysfs/procfs discovery with opt-in rtnetlink enrichment, Ed25519 matrix verification,
+exact PCI identity matching, JSON Schema validation, temp+fsync+rename publication and fail-closed
+BDF admission. No VPP binary is linked and no packet forwarding exists.
+
+| Validation | Command | Result |
+|---|---|---|
+| Formatting | `cargo fmt --all -- --check` | PASS |
+| Clippy | `cargo clippy --workspace --all-targets -- -D warnings` | PASS |
+| Workspace tests | `cargo test --workspace` | PASS — 48 tests, 0 failed |
+| Crate dependency graph | `python3 scripts/check_crate_graph.py` | PASS — 19 crates, no cycles |
+| Licenses and advisories | `cargo deny check` | PASS — advisories, bans, licenses, sources |
+| Protobuf compile | `cargo test -p vrouter-proto` | PASS — 14 files generated |
+| hwprobe fail-closed fixtures | `cargo test -p vrouter-hwprobe` | PASS — candidate, supported, unknown ID, bad signature, unsigned matrix, NUMA mismatch, missing PCIe, schema rejection, atomic write, missing PCI inventory, netlink attribute parsing |
+| OpenAPI | no OpenAPI file changed | N/A — contract CI remains authoritative |
+| Buf breaking / oasdiff | no protobuf or OpenAPI file changed | N/A — contract CI remains authoritative |
+
+The P0 implementation does not implement ethtool generic netlink, devlink, the VPP
+`vrouter-hwcap` plugin, the pre/post BDF join, systemd preflight ordering or boot-to-first-packet.
+Those are recorded as P0 remaining work in `AGENTS.md` and `IMPLEMENTATION_ROADMAP.md`. No NIC is
+hardcoded as supported; the repository candidate YAML is parsed only for format tests and is not
+trusted for attach decisions.

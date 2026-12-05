@@ -1,6 +1,6 @@
 # Traceability Matrix
 
-> Document ID: VROUTER-IM-005 | Version: 0.2.0 | Status: Draft for review; G0 decision and waiver traceability added
+> Document ID: VROUTER-IM-005 | Version: 0.3.0 | Status: Draft for review; P0 foundation evidence added
 > Phase: 4 | Last updated: 2026-12-05
 
 Every requirement maps to design, contract, test, and evidence. A requirement without a test is not
@@ -177,3 +177,25 @@ These supplemental rows are proposed and do not yet represent implementation or 
 No FR/NFR was added or removed; the canonical trace remains 85/85. No error code was added or removed;
 the registry remains 82 defined and referenced. Waiver expiry is recorded in
 [G0_CLOSURE_PLAN.md](G0_CLOSURE_PLAN.md) section 11 and in [ACCEPTANCE_GATES.md](ACCEPTANCE_GATES.md).
+
+
+## 8. P0 foundation traceability (2026-12-05)
+
+These rows map the authorized P0 skeleton to executable evidence. They do not approve a NIC, a
+performance target, a BOM or any P1+ feature.
+
+| P0 item | Requirement or contract | Implementation | Test evidence | Status |
+|---|---|---|---|---|
+| Workspace and dependency rules | `MODULE_BREAKDOWN.md` section 5; `AGENTS.md` source authorization | Root `Cargo.toml`, 19 members, `scripts/check_crate_graph.py` | `python3 scripts/check_crate_graph.py` | PASS |
+| Protobuf bindings | 14 canonical files under `docs/03-interfaces/protobuf/` | `vrouter-proto/build.rs` tonic/prost codegen | `cargo test -p vrouter-proto` | PASS |
+| Error, ID and time primitives | `ERROR_CODE_REGISTRY.md`; NFR-201 time discipline | `vrouter-common` | `cargo test -p vrouter-common` | PASS |
+| Dataplane boundary | FR-005, NFR-209, NFR-210 | `vrouter-dp::DataplaneClient`, in-memory fake | `cargo test -p vrouter-dp` | PASS (boundary only) |
+| Commit/rollback | FR-005, NFR-211 | `vrouter-config` candidate/running/startup and generation checks | `cargo test -p vrouter-config` (8 integration tests) | PASS (boundary only) |
+| Phase-A hardware inventory | FR-008; `HWPROBE_IMPLEMENTATION_SPEC.md` section 3.1 | `vrouter-hwprobe::discovery` sysfs/procfs probe plus opt-in rtnetlink enrichment | `cargo test -p vrouter-hwprobe` fixture tests | PASS for sysfs/procfs and rtnetlink parsing; ethtool/devlink open |
+| Signed matrix and exact identity | FR-008; spec section 5 | `vrouter-hwprobe::matrix` Ed25519 verification and exact PCI match | Candidate, supported, unknown-ID, bad-signature and unsigned-matrix tests | PASS |
+| Snapshot schema and atomic write | FR-008; `hwcaps-v1.schema.json`; spec section 3.3 | `vrouter-hwprobe::snapshot` validation and temp+fsync+rename | Schema-violation and atomic-publish tests | PASS |
+| Fail-closed admission | FR-008; spec section 5 | `AdmissionDecision` and BDF allow-list | Candidate, unknown, NUMA mismatch, missing PCIe and missing inventory tests | PASS |
+| Rust CI | `AGENTS.md` validation commands | `.github/workflows/rust.yml`, `deny.toml` | fmt, clippy, test, crate graph, cargo-deny | Local PASS; CI status authoritative |
+
+No FR/NFR or error-code count changes. P0 evidence is code and fixture evidence only; physical NIC
+qualification remains W-03 and exact-SKU support remains open.
